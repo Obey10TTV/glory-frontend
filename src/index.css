@@ -305,7 +305,7 @@ select:focus-visible,
 
 .glory-product-grid {
   display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
+  grid-template-columns: repeat(var(--glory-product-grid-repeat, auto-fit), minmax(190px, 1fr)) !important;
   gap: clamp(14px, 2vw, 22px) !important;
 }
 
@@ -2252,6 +2252,11 @@ select:focus-visible,
   min-height: 60dvh;
 }
 
+.glory-wishlist-page .glory-product-grid {
+  --glory-product-grid-repeat: auto-fill;
+  align-items: start;
+}
+
 .glory-wishlist-page h1 {
   margin: 0;
 }
@@ -3722,7 +3727,7 @@ select:focus-visible,
   }
 
   .glory-product-grid {
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+    grid-template-columns: repeat(var(--glory-product-grid-repeat, auto-fit), minmax(170px, 1fr)) !important;
   }
 
   .glory-hero {

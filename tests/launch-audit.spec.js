@@ -442,6 +442,34 @@ test('paid sellers can open the cancellation flow directly', async ({ page }) =>
   await expect(page).toHaveURL(/\/seller\?billing=mock$/)
 })
 
+test('unsaving a product keeps the remaining Saved Beauty cards the same size', async ({ page }) => {
+  const listings = ['Keep this product', 'Remove this product', 'Remove this longer-named product with more listing details'].map((name, index) => ({
+    ...listing,
+    _id: `saved-listing-${index}`,
+    name,
+    image: '/images/products/mielle-rosemary-mint-oil.webp',
+  }))
+  await installMocks(page, { listings })
+  await page.addInitScript(ids => localStorage.setItem('gloryWishlist', JSON.stringify(ids)), listings.map(product => product._id))
+
+  for (const width of [1440, 900, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/wishlist')
+    const cards = page.locator('.glory-wishlist-page .glory-product-card')
+    await expect(cards).toHaveCount(3, { timeout: 15000 })
+    const kept = cards.filter({ hasText: 'Keep this product' })
+    const before = await kept.boundingBox()
+    await cards.filter({ hasText: 'Remove this product' }).getByRole('button', { name: 'Remove from wishlist', exact: true }).click()
+    await cards.filter({ hasText: 'Remove this longer-named product' }).getByRole('button', { name: 'Remove from wishlist', exact: true }).click()
+    await expect(cards).toHaveCount(1)
+    const after = await kept.boundingBox()
+    expect(after.width).toBeCloseTo(before.width, 0)
+    expect(after.height).toBeCloseTo(before.height, 0)
+    await kept.getByRole('button', { name: 'Remove from wishlist', exact: true }).click()
+    await expect(page.getByText('Nothing saved yet.')).toBeVisible()
+  }
+})
+
 test('catalogue filters, search and product deep links stay functional', async ({ page }) => {
   await installMocks(page)
   await page.setViewportSize({ width: 1280, height: 900 })
