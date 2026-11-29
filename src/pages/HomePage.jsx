@@ -18,6 +18,7 @@ import ProductCard from '../components/ProductCard'
 import Loader from '../components/Loader'
 import { getHomepagePromotions, getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
+import { getProductCardImageUrl } from '../utils/productImage'
 
 const HomeProductRail = ({ products }) => {
   const trackRef = useRef(null)
@@ -443,11 +444,13 @@ const HomePage = () => {
     ...Object.keys(categoryCounts).filter((category) => !categoryOrder.includes(category)),
   ], [categoryCounts])
 
-  const latestProducts = useMemo(() => sortedProducts
-    .filter((product) => arrivalCategory === 'All' || product.category === arrivalCategory)
-    .slice(0, 8), [arrivalCategory, sortedProducts])
+  const photographedProducts = useMemo(() => sortedProducts.filter(getProductCardImageUrl), [sortedProducts])
 
-  const bestsellerProducts = useMemo(() => sortedProducts
+  const latestProducts = useMemo(() => photographedProducts
+    .filter((product) => arrivalCategory === 'All' || product.category === arrivalCategory)
+    .slice(0, 8), [arrivalCategory, photographedProducts])
+
+  const bestsellerProducts = useMemo(() => photographedProducts
     .slice()
     .sort((a, b) => {
       const ratingScore = (b.rating || 0) - (a.rating || 0)
@@ -456,7 +459,7 @@ const HomePage = () => {
       if (reviewScore !== 0) return reviewScore
       return getProductTime(b) - getProductTime(a)
     })
-    .slice(0, 4), [sortedProducts])
+    .slice(0, 4), [photographedProducts])
 
   const shopCategory = (category) => {
     navigate(`/products?category=${encodeURIComponent(category)}`)
@@ -713,8 +716,8 @@ const HomePage = () => {
             {renderCatalogState(
               latestProducts,
               arrivalCategory === 'All'
-                ? `New listings for ${market.name} are being prepared.`
-                : `No new ${arrivalCategory.toLowerCase()} listings in this market yet.`,
+                ? (sortedProducts.length ? 'Product photos are being prepared.' : `New listings for ${market.name} are being prepared.`)
+                : `Browse the catalogue for ${arrivalCategory.toLowerCase()} listings.`,
               `${market.code}-${arrivalCategory}`
             )}
           </div>

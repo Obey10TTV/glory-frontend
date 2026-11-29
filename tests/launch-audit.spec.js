@@ -231,9 +231,9 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
     ...listing,
     _id: `arrival-${index}`,
     name: `New conditioner ${index + 1}`,
-    image: '',
+    image: '/images/products/mielle-rosemary-mint-oil.webp',
   }))
-  await installMocks(page, { listings })
+  await installMocks(page, { listings: [{ ...listings[0], _id: 'unphotographed', name: 'Unphotographed product', image: '' }, ...listings] })
   const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
   const cards = arrivals.locator('.glory-product-card')
 
@@ -258,9 +258,8 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
     await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
     await expect(cards.first().locator('.glory-product-card-name')).toHaveCSS('font-size', '16px')
     await expect(cards.first().locator('.glory-product-image-frame')).toHaveCSS('overflow', 'hidden')
-    await expect(cards.first().locator('.glory-product-media')).toHaveCSS('background-color', 'rgb(250, 248, 249)')
-    expect((await cards.first().locator('.glory-product-media').boundingBox()).height).toBeLessThanOrEqual(184)
-    await expect(cards.first().getByText('Product photo unavailable')).toBeVisible()
+    await expect(cards.first().locator('.glory-product-media')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(arrivals.getByText('Unphotographed product', { exact: true })).toHaveCount(0)
   }
 })
 
