@@ -217,7 +217,7 @@ const Navbar = () => {
         return (
           <Link key={product._id} className='glory-search-suggestion' to={`/products/${product._id}`} onClick={finishSearch}>
             {photo && <img src={photo} alt='' width={42} height={42} />}
-            <span><strong>{product.name}</strong><small>{[product.brand, product.category, illustrated && 'AI illustration', searchResults.outsideMarket && listingMarket.name].filter(Boolean).join(' · ')}</small></span>
+            <span><strong>{product.name}</strong><small>{[product.brand, product.category, illustrated && 'AI illustration', product.catalogueReferenceId && 'Catalogue preview', searchResults.outsideMarket && listingMarket.name].filter(Boolean).join(' · ')}</small></span>
             <b>{formatCurrency(product.price, product.currency || listingMarket.currency, listingMarket.locale)}</b>
           </Link>
         )

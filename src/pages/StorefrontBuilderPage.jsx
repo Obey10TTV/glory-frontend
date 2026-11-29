@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { FiArrowLeft, FiArrowUpRight } from 'react-icons/fi'
+import { getMySellerProducts, updateSellerProfile } from '../api'
+import Footer from '../components/Footer'
+import Message from '../components/Message'
+import Navbar from '../components/Navbar'
+import { useUser } from '../context/UserContext'
+import { getMarket } from '../data/markets'
+import { sellerStorefrontPath, storefrontThemeClass, storefrontThemes } from '../utils/sellerStorefront'
+import './SellerStorefrontPage.css'
+import './StorefrontBuilderPage.css'
+
+const StorefrontBuilderPage = () => {
+  const { user, login } = useUser()
+  const profile = user.sellerProfile || {}
+  const market = getMarket(profile.marketCode)
+  const [name, setName] = useState(profile.storeName || profile.brandName || '')
+  const [theme, setTheme] = useState(profile.storefrontTheme || 'rose')
+  const [saving, setSaving] = useState(false)
+  const [feedback, setFeedback] = useState(null)
+  const [listingCount, setListingCount] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    getMySellerProducts()
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) {
+          setListingCount(data.filter(listing => listing.approvalStatus === 'approved'
+            && listing.marketCode === market.code
+            && listing.planVisibilityStatus !== 'paused').length)
+        }
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [market.code])
+
+  const saveStorefront = async (event) => {
+    event.preventDefault()
+    const storeName = name.trim()
+    if (storeName.length < 2) {
+      setFeedback({ type: 'error', text: 'Enter a store name with at least two characters.' })
+      return
+    }
+
+    setSaving(true)
+    setFeedback(null)
+    try {
+      const { data } = await updateSellerProfile({ storeName, storefrontTheme: theme })
+      login(data)
+      setName(data.sellerProfile.storeName)
+      setFeedback({ type: 'success', text: 'Storefront saved.' })
+    } catch (error) {
+      setFeedback({ type: 'error', text: error.response?.data?.errors?.[0]?.message
+        || error.response?.data?.message || 'Your changes could not be saved. Try again.' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const previewName = name.trim() || 'Your store name'
+  const storefront = sellerStorefrontPath({ seller: user._id, marketCode: market.code })
+
+  return (
+    <div className='glory-page'>
+      <Navbar />
+      <main className='glory-storefront-builder'>
+        <Link className='glory-storefront-builder-back' to='/seller'><FiArrowLeft aria-hidden='true' /> Seller Dashboard</Link>
+        <h1>Build your storefront</h1>
+        <div className='glory-storefront-builder-layout'>
+          <form className='glory-storefront-builder-form' onSubmit={saveStorefront}>
+            <label htmlFor='storefront-name'>Public store name</label>
+            <input id='storefront-name' value={name} maxLength={80} required disabled={saving}
+              onChange={event => { setName(event.target.value); setFeedback(null) }} />
+
+            <fieldset disabled={saving}>
+              <legend>Storefront theme</legend>
+              <div className='glory-storefront-builder-themes'>
+                {storefrontThemes.map(option => (
+                  <label key={option.value}>
+                    <input type='radio' name='storefront-theme' value={option.value} checked={theme === option.value}
+                      onChange={() => { setTheme(option.value); setFeedback(null) }} />
+                    <span className={`glory-storefront-swatch ${storefrontThemeClass(option.value)}`} aria-hidden='true' />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {feedback && <Message type={feedback.type} text={feedback.text} />}
+            <button className='glory-btn' type='submit' disabled={saving}>{saving ? 'Saving…' : 'Save storefront'}</button>
+          </form>
+
+          <section className='glory-storefront-builder-preview' aria-labelledby='storefront-preview-title'>
+            <div className='glory-storefront-builder-preview-top'>
+              <h2 id='storefront-preview-title'>Storefront preview</h2>
+              {listingCount > 0 && <Link to={storefront}>View live storefront <FiArrowUpRight aria-hidden='true' /></Link>}
+            </div>
+            <div className={`glory-storefront-banner ${storefrontThemeClass(theme)}`}>
+              <div className='glory-storefront-intro'>
+                <h3>{previewName}</h3>
+                <p>{market.name}</p>
+              </div>
+            </div>
+            {listingCount === 0 && <p>Your storefront goes live once you have an approved listing. <Link to='/seller'>Manage products</Link></p>}
+            {listingCount > 0 && <p>{listingCount} {listingCount === 1 ? 'approved product' : 'approved products'} in your storefront.</p>}
+          </section>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+export default StorefrontBuilderPage

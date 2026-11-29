@@ -284,7 +284,7 @@ const HomePage = () => {
     const organicSlides = [{
       ...market.hero,
       primaryPath: market.hero.primaryPath || '/products',
-      secondaryPath: market.hero.secondaryPath || '/register?type=seller'
+      secondaryPath: market.hero.secondaryPath || '/sell-on-glory'
     }, ...(market.hero.slides || []), {
       id: `${market.slug}-fragrance-film`,
       eyebrow: `Glory fragrance · ${market.name}`,
@@ -297,7 +297,7 @@ const HomePage = () => {
       primaryLabel: 'Explore fragrance',
       primaryPath: '/products?category=Fragrance',
       secondaryLabel: 'Start selling',
-      secondaryPath: '/register?type=seller',
+      secondaryPath: '/sell-on-glory',
       tone: 'dark'
     }]
     if (!sponsoredHero?.creative?.mediaUrl || !sponsoredHero.listing) return organicSlides
@@ -700,7 +700,8 @@ const HomePage = () => {
               <div>
                 <span className='glory-home-kicker'>{regionalContent.newInEyebrow}</span>
                 <h2 id='glory-new-in-title'>{regionalContent.newInTitle}</h2>
-                <p>{regionalContent.newInCopy}</p>
+                <p>{sortedProducts.length > 0 && sortedProducts.every(product => product.catalogueReferenceId)
+                  ? 'Browse the Glory catalogue while local stock is being confirmed.' : regionalContent.newInCopy}</p>
               </div>
               <button type='button' className='glory-home-text-link' onClick={() => navigate('/products')}>
                 {regionalContent.newInLabel}
@@ -773,7 +774,8 @@ const HomePage = () => {
               <div>
                 <span className='glory-home-kicker'>The community edit</span>
                 <h2 id='glory-most-loved-title'>Most wanted.</h2>
-                <p>Top-rated pieces and current marketplace favourites.</p>
+                <p>{bestsellerProducts.length > 0 && bestsellerProducts.every(product => product.catalogueReferenceId)
+                  ? 'Product previews from the Glory catalogue.' : 'Top-rated pieces and current marketplace favourites.'}</p>
               </div>
               <button type='button' className='glory-home-text-link' onClick={() => navigate('/products')}>
                 Shop the edit
@@ -792,7 +794,7 @@ const HomePage = () => {
             </div>
             <div>
               <p>Open a verified storefront, submit products for review and meet shoppers across {market.name} and the wider Glory community.</p>
-              <button type='button' onClick={() => navigate('/register?type=seller')}>
+              <button type='button' onClick={() => navigate('/sell-on-glory')}>
                 Sell on Glory
                 <FiArrowRight size={17} aria-hidden='true' />
               </button>

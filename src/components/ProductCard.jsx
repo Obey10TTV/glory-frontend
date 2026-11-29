@@ -27,9 +27,10 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
   }, [product])
 
   const hasOptions = Boolean(product.variants?.length)
-  const soldOut = hasOptions
+  const isPreview = Boolean(product.catalogueReferenceId)
+  const soldOut = isPreview || (hasOptions
     ? product.variants.every(variant => variant.countInStock === 0)
-    : product.countInStock === 0
+    : product.countInStock === 0)
 
   const handleWishlist = () => {
     setWished(toggleWishlist(product._id))
@@ -152,10 +153,10 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
             type='button'
             className='glory-product-buy-button'
             onClick={() => navigate(checkoutPath(product._id))}
-            aria-label={soldOut ? `${product.name} is out of stock` : `Buy now: ${product.name}`}
+            aria-label={isPreview ? `Catalogue preview: ${product.name}` : soldOut ? `${product.name} is out of stock` : `Buy now: ${product.name}`}
             disabled={soldOut}
           >
-            {soldOut ? 'Out of stock' : 'Buy now'}
+            {isPreview ? 'Catalogue preview' : soldOut ? 'Out of stock' : 'Buy now'}
           </button>
           {!soldOut && (
             <button

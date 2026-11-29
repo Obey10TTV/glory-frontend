@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useUser } from '../context/UserContext'
 import {
   authenticateWithGoogle,
@@ -26,6 +26,7 @@ const passwordIsStrong = (value) => (
 
 const RegisterPage = () => {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const [searchParams] = useSearchParams()
   const { market } = useMarket()
   const { login } = useUser()
@@ -59,7 +60,8 @@ const RegisterPage = () => {
 
   const finishLogin = (data) => {
     login(data)
-    navigate(data.isSeller ? '/seller' : '/')
+    const sellerDestination = state?.afterSignup === 'storefront-builder' ? '/seller/storefront-builder' : '/seller'
+    navigate(data.isSeller ? sellerDestination : '/', { replace: true })
   }
 
   const handleAuthResponse = (data) => {

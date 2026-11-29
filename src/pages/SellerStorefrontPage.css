@@ -5,6 +5,9 @@
   color: #36232c;
 }
 
+.glory-storefront-banner.theme-ivory:not(.is-premium) { background: #f7f0e0; color: #352a24; }
+.glory-storefront-banner.theme-plum:not(.is-premium) { background: #38242e; color: #fff7fa; }
+
 .glory-storefront-banner.is-premium {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   background: #38242e;

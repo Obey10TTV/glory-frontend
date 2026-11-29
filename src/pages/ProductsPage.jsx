@@ -184,7 +184,7 @@ const ProductsPage = () => {
             <p>
               {loading
                 ? 'Loading the latest edit...'
-                : `${pagination.total} product${pagination.total === 1 ? '' : 's'} from reviewed sellers.`}
+                : `${pagination.total} product${pagination.total === 1 ? '' : 's'} in this catalogue.`}
             </p>
           </div>
           <form className='glory-catalog-search-v2' onSubmit={submitSearch} role='search'>
@@ -327,6 +327,9 @@ const ProductsPage = () => {
             <>
               {outsideMarket && (
                 <p className='glory-catalog-market-note'>No matches in {market.name}. These listings are from other marketplaces.</p>
+              )}
+              {products.some(product => product.catalogueReferenceId) && (
+                <p className='glory-catalog-market-note'>Catalogue previews are for browsing while local stock is being confirmed.</p>
               )}
               <div className='glory-product-grid glory-catalog-product-grid'>
                 {products.map(product => <ProductCard key={product._id} product={product} showMarket={outsideMarket} />)}

@@ -23,6 +23,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage'))
 const InfoPage = lazy(() => import('./pages/InfoPage'))
 const SellerPricingPage = lazy(() => import('./pages/SellerPricingPage'))
 const CartPage = lazy(() => import('./pages/CartPage'))
+const StorefrontBuilderPage = lazy(() => import('./pages/StorefrontBuilderPage'))
 const SellerStorefrontPage = lazy(() => import('./pages/SellerStorefrontPage'))
 const PurchasePage = lazy(() => import('./pages/PurchasePage'))
 const WishlistPage = lazy(() => import('./pages/WishlistPage'))
@@ -38,6 +39,13 @@ const RequireAccess = ({ children, role }) => {
   if (role === 'seller' && !user.isSeller && !user.isAdmin) return <Navigate to='/account' replace />
   if (role === 'admin' && !user.isAdmin) return <Navigate to='/' replace />
   return children
+}
+
+const SellerStorefrontEntry = () => {
+  const { user, authLoading } = useUser()
+  if (authLoading) return <div className='glory-route-loader'><Loader /></div>
+  if (!user?.isSeller) return <Navigate to='/register?type=seller' replace state={{ afterSignup: 'storefront-builder' }} />
+  return <StorefrontBuilderPage key={user._id} />
 }
 
 function AppContent() {
@@ -79,10 +87,11 @@ function AppContent() {
             <Route path='/register' element={<RegisterPage />} />
             <Route path='/account' element={<RequireAccess><AccountPage /></RequireAccess>} />
             <Route path='/seller' element={<RequireAccess role='seller'><SellerDashboardPage /></RequireAccess>} />
+            <Route path='/seller/storefront-builder' element={<SellerStorefrontEntry />} />
             <Route path='/admin' element={<RequireAccess role='admin'><AdminDashboardPage /></RequireAccess>} />
             <Route path='/about' element={<AboutPage />} />
             <Route path='/seller-pricing' element={<SellerPricingPage />} />
-            <Route path='/sell-on-glory' element={<Navigate to='/register?type=seller' replace />} />
+            <Route path='/sell-on-glory' element={<Navigate to='/seller/storefront-builder' replace />} />
             {infoPageRoutes
               .filter(slug => !['seller-pricing', 'sell-on-glory'].includes(slug))
               .map(slug => <Route key={slug} path={`/${slug}`} element={<InfoPage slug={slug} />} />)}

@@ -1218,14 +1218,17 @@ const SellerDashboardPage = () => {
             <h1>Seller Dashboard</h1>
             <p>Welcome back, {user?.name}. Set up your store, submit listings and keep stock up to date.</p>
           </div>
-          <button
-            onClick={openNewProductForm}
-            className='glory-btn glory-dashboard-primary-action'
-            disabled={!sellerCanSubmitProducts}
-            title={sellerCanSubmitProducts ? 'Add a listing' : 'Finish seller setup and activation first'}
-          >
-            <FiPlus size={16} /> Add Listing
-          </button>
+          <div className='glory-dashboard-secondary-actions'>
+            <Link to='/seller/storefront-builder' className='glory-secondary-button'>Build your storefront</Link>
+            <button
+              onClick={openNewProductForm}
+              className='glory-btn glory-dashboard-primary-action'
+              disabled={!sellerCanSubmitProducts}
+              title={sellerCanSubmitProducts ? 'Add a listing' : 'Finish seller setup and activation first'}
+            >
+              <FiPlus size={16} /> Add Listing
+            </button>
+          </div>
         </div>
 
         {error && <Message type='error' text={error} />}

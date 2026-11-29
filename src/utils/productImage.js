@@ -79,10 +79,11 @@ const catalogueIllustrations = {
 }
 
 export const getProductReferenceImage = (product) => {
-  const reference = referencePhotos[product?._id]
+  const referenceId = product?.catalogueReferenceId || product?._id
+  const reference = referencePhotos[referenceId]
   if (reference && reference.name === product.name && reference.brand === product.brand) return reference
 
-  const illustration = catalogueIllustrations[product?._id]
+  const illustration = catalogueIllustrations[referenceId]
   if (!illustration) return null
   const [name, brand, filename] = illustration
   if (name !== product.name || brand !== product.brand) return null

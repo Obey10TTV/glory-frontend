@@ -71,7 +71,8 @@ const ProductDetailPage = () => {
     return () => { active = false }
   }, [id])
 
-  const availableStock = selectedVariant ? selectedVariant.countInStock : product?.countInStock
+  const isPreview = Boolean(product?.catalogueReferenceId)
+  const availableStock = isPreview ? 0 : selectedVariant ? selectedVariant.countInStock : product?.countInStock
 
   const requireAccount = () => {
     if (!user) {
@@ -294,10 +295,11 @@ const ProductDetailPage = () => {
             <div className='glory-product-meta-line'>
               <span>{product.category}</span>
               <b className={availableStock > 0 ? 'is-available' : 'is-unavailable'}>
-                {availableStock > 0 ? `${availableStock} in stock` : 'Out of stock'}
+                {isPreview ? 'Catalogue preview' : availableStock > 0 ? `${availableStock} in stock` : 'Out of stock'}
               </b>
             </div>
 
+            {isPreview ? <p>For browsing while local stock is being confirmed. The price shown is indicative.</p> : (
             <div className='glory-listing-purchase-options' role='group' aria-label='Purchase options'>
               {product.variants?.length > 0 && (
                 <fieldset className='glory-variant-picker-v2'>
@@ -342,12 +344,13 @@ const ProductDetailPage = () => {
                 </button>
               </div>
             </div>
+            )}
 
             <button className='glory-listing-report' type='button' onClick={openReport}>
               <FiFlag size={16} /> Report listing
             </button>
 
-            <div className='glory-product-confidence'>
+            {!isPreview && <div className='glory-product-confidence'>
               {[
                 {
                   Icon: FiShield,
@@ -379,7 +382,7 @@ const ProductDetailPage = () => {
                   </span>
                 </div>
               ))}
-            </div>
+            </div>}
           </div>
         </section>
 

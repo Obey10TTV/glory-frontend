@@ -1,0 +1,80 @@
+.glory-storefront-builder {
+  padding: clamp(20px, 4vw, 54px) clamp(16px, 4vw, 64px) 72px;
+  min-height: 50vh;
+}
+
+.glory-storefront-builder h1 { margin: 12px 0 24px; font-size: clamp(1.75rem, 4vw, 3rem); }
+
+.glory-storefront-builder-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 420px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 3vw, 36px);
+}
+
+.glory-storefront-builder-form, .glory-storefront-builder-preview {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #e4d9db;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.glory-storefront-builder-form { display: grid; gap: 12px; }
+.glory-storefront-builder-form label, .glory-storefront-builder-form legend { font-weight: 650; }
+.glory-storefront-builder-form > input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #b8a6ad;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.glory-storefront-builder-form fieldset { margin: 8px 0; padding: 0; border: 0; }
+.glory-storefront-builder-themes { display: grid; margin-top: 8px; gap: 6px; }
+.glory-storefront-builder-themes label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #e4d9db;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.glory-storefront-swatch { width: 20px; height: 20px; border: 1px solid #ab929d; border-radius: 50%; background: #f5eeef; }
+.glory-storefront-swatch.theme-ivory { background: #f7f0e0; }
+.glory-storefront-swatch.theme-plum { background: #38242e; }
+.glory-storefront-builder-form > button { min-height: 46px; }
+.glory-storefront-builder-preview .glory-storefront-banner { border-radius: 8px; }
+.glory-storefront-builder-preview .glory-storefront-intro { padding: clamp(24px, 5vw, 64px); }
+.glory-storefront-builder-preview h3 {
+  margin: 0 0 10px;
+  font: 700 clamp(1.9rem, 5vw, 4rem)/1 'Cormorant Garamond', Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.glory-storefront-builder-preview-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.glory-storefront-builder-preview-top { justify-content: space-between; margin-bottom: 12px; }
+.glory-storefront-builder-preview-top h2 { margin: 0; font-size: 1.125rem; }
+.glory-storefront-builder-back, .glory-storefront-builder-preview a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  color: #6d304d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .glory-storefront-builder-layout { grid-template-columns: minmax(0, 1fr); }
+}

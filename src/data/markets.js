@@ -49,7 +49,7 @@ export const ACTIVE_MARKETS = {
           primaryLabel: 'Shop makeup',
           primaryPath: '/products?category=Makeup',
           secondaryLabel: 'Meet sellers',
-          secondaryPath: '/register?type=seller',
+          secondaryPath: '/sell-on-glory',
           tone: 'dark'
         }
       ]
@@ -104,7 +104,7 @@ export const ACTIVE_MARKETS = {
           primaryLabel: 'Shop makeup',
           primaryPath: '/products?category=Makeup',
           secondaryLabel: 'Start selling',
-          secondaryPath: '/register?type=seller',
+          secondaryPath: '/sell-on-glory',
           tone: 'light'
         }
       ]

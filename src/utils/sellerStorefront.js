@@ -1,3 +1,11 @@
+export const storefrontThemes = [
+  { value: 'rose', label: 'Soft rose' },
+  { value: 'ivory', label: 'Warm ivory' },
+  { value: 'plum', label: 'Deep plum' },
+]
+
+export const storefrontThemeClass = (value) => `theme-${storefrontThemes.some(theme => theme.value === value) ? value : 'rose'}`
+
 export const sellerStorefrontPath = (listing, fallbackMarket) => {
   const sellerId = listing.seller?._id || listing.seller
   if (typeof sellerId !== 'string') return `/products/${listing._id}`
