@@ -15,11 +15,16 @@ import {
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
+import SponsoredCampaignCard from '../components/SponsoredCampaignCard'
+import { sellerStorefrontPath } from '../utils/sellerStorefront'
 import Loader from '../components/Loader'
 import { getHomepagePromotions, getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
 
-const HomeProductRail = ({ products }) => {
+const emptyRail = []
+
+const HomeProductRail = ({ products = emptyRail, campaigns = emptyRail }) => {
+  const sponsored = campaigns.length > 0
   const trackRef = useRef(null)
   const trackId = useId()
   const [edges, setEdges] = useState({ previous: false, next: false })
@@ -39,7 +44,7 @@ const HomeProductRail = ({ products }) => {
       resize.disconnect()
       track.removeEventListener('scroll', updateEdges)
     }
-  }, [products])
+  }, [products, campaigns])
 
   const move = (direction) => {
     const track = trackRef.current
@@ -51,8 +56,9 @@ const HomeProductRail = ({ products }) => {
 
   return (
     <div className='glory-home-product-rail'>
-      <div className='glory-home-product-track' id={trackId} ref={trackRef} tabIndex={0} role='group' aria-label='Scrollable products'>
-        {products.map(product => <ProductCard key={product._id} product={product} compact />)}
+      <div className={`glory-home-product-track${sponsored ? ' glory-sponsored-track' : ''}`} id={trackId} ref={trackRef} tabIndex={0} role='group' aria-label={sponsored ? 'Scrollable sponsored promotions' : 'Scrollable products'}>
+        {sponsored ? campaigns.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} />)
+          : products.map(product => <ProductCard key={product._id} product={product} compact />)}
       </div>
       {(edges.previous || edges.next) && (
         <div className='glory-home-product-controls'>
@@ -256,9 +262,7 @@ const HomePage = () => {
   const navigate = useNavigate()
   const { market } = useMarket()
   const [products, setProducts] = useState([])
-  const [sponsoredProducts, setSponsoredProducts] = useState([])
-  const [sponsoredVideos, setSponsoredVideos] = useState([])
-  const [sponsoredHero, setSponsoredHero] = useState(null)
+  const [sponsoredResult, setSponsoredResult] = useState(null)
   const [loading, setLoading] = useState(true)
   const [catalogError, setCatalogError] = useState('')
   const [activeSlide, setActiveSlide] = useState(0)
@@ -273,6 +277,9 @@ const HomePage = () => {
   const regionalDepartments = useMemo(() => categoryTiles.filter((category) => (
     regionalContent.departmentNames.includes(category.name)
   )), [regionalContent])
+  const sponsoredCampaigns = sponsoredResult?.marketCode === market.code ? sponsoredResult.items : emptyRail
+  const sponsoredHero = sponsoredCampaigns.find(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl)
+
   const heroSlides = useMemo(() => {
     const organicSlides = [{
       ...market.hero,
@@ -299,7 +306,7 @@ const HomePage = () => {
       || sponsoredHero.listing.seller?.sellerProfile?.brandName
       || sponsoredHero.listing.seller?.sellerProfile?.storeName
       || 'this beauty brand'
-    const brandPath = `/products?market=${encodeURIComponent(market.code)}&brand=${encodeURIComponent(brandName)}`
+    const brandPath = sellerStorefrontPath(sponsoredHero.listing, market.code)
     const sponsoredSlide = {
       id: `sponsored-${sponsoredHero.id}`,
       tone: 'sponsored',
@@ -310,10 +317,8 @@ const HomePage = () => {
       mediaType: sponsoredHero.creative.type === 'image' ? 'image' : 'video',
       poster: market.hero.media,
       imagePosition: 'center',
-      primaryLabel: sponsoredHero.creative.ctaLabel || `Shop ${brandName}`,
-      primaryPath: brandPath,
-      secondaryLabel: 'View product',
-      secondaryPath: `/products/${sponsoredHero.listing._id}`
+      primaryLabel: `Shop ${brandName}`,
+      primaryPath: brandPath
     }
 
     // Glory opens the carousel; a single approved sponsor follows the first two organic slides.
@@ -357,27 +362,27 @@ const HomePage = () => {
     }
   }, [market.code])
 
-  const loadSponsoredProducts = useCallback(async () => {
-    try {
-      const { data } = await getHomepagePromotions({ market: market.code })
-      const items = Array.isArray(data?.items) ? data.items : []
-      setSponsoredProducts(items
-        .filter((item) => item?.listing && item.placement === 'homepage_featured')
-        .map((item) => ({ ...item.listing, isSponsored: true, promotionEndsAt: item.endsAt })))
-      setSponsoredVideos(items.filter((item) => item?.creative?.type === 'video' && item?.listing))
-      setSponsoredHero(items.find((item) => item?.placement === 'homepage_hero' && item?.creative?.mediaUrl && item?.listing) || null)
-    } catch (error) {
-      setSponsoredProducts([])
-      setSponsoredVideos([])
-      setSponsoredHero(null)
-    }
+  useEffect(() => {
+    const controller = new AbortController()
+    getHomepagePromotions({ market: market.code }, controller.signal)
+      .then(({ data }) => {
+        if (controller.signal.aborted) return
+        const items = Array.isArray(data?.items) ? data.items : emptyRail
+        setSponsoredResult({
+          marketCode: market.code,
+          items: items.filter(item => item?.listing).map(item => ({ ...item, marketCode: market.code }))
+        })
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSponsoredResult(null)
+      })
+    return () => controller.abort()
   }, [market.code])
 
   useEffect(() => {
     loadProducts()
-    loadSponsoredProducts()
     return () => catalogueRequest.current?.abort()
-  }, [loadProducts, loadSponsoredProducts])
+  }, [loadProducts])
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -538,15 +543,17 @@ const HomePage = () => {
                     <FiShoppingBag size={17} aria-hidden='true' />
                     {selectedHero.primaryLabel}
                   </button>
-                  <button
-                    type='button'
-                    className='is-secondary'
-                    onPointerDown={() => captureHeroAction(selectedHero.secondaryPath)}
-                    onClick={() => runHeroAction(selectedHero.secondaryPath)}
-                  >
-                    {selectedHero.secondaryLabel}
-                    <FiArrowRight size={17} aria-hidden='true' />
-                  </button>
+                  {selectedHero.secondaryPath && (
+                    <button
+                      type='button'
+                      className='is-secondary'
+                      onPointerDown={() => captureHeroAction(selectedHero.secondaryPath)}
+                      onClick={() => runHeroAction(selectedHero.secondaryPath)}
+                    >
+                      {selectedHero.secondaryLabel}
+                      <FiArrowRight size={17} aria-hidden='true' />
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -597,6 +604,17 @@ const HomePage = () => {
             </div>
           </div>
         </section>
+
+        {sponsoredCampaigns.length > 0 && (
+          <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
+            <div className='glory-home-shell-v3'>
+              <div className='glory-home-section-heading-v3'>
+                <h2 id='glory-sponsored-title'>Featured by beauty brands.</h2>
+              </div>
+              <HomeProductRail key={market.code} campaigns={sponsoredCampaigns} />
+            </div>
+          </section>
+        )}
 
         <section className={`glory-home-section-v3 glory-home-departments is-${regionalContent.departmentLayout}`} aria-labelledby='glory-departments-title'>
           <div className='glory-home-shell-v3'>
@@ -693,44 +711,6 @@ const HomePage = () => {
             )}
           </div>
         </section>
-
-        {sponsoredProducts.length > 0 && (
-          <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
-            <div className='glory-home-shell-v3'>
-              <div className='glory-home-section-heading-v3'>
-                <div>
-                  <span className='glory-home-kicker'>Sponsored</span>
-                  <h2 id='glory-sponsored-title'>Featured by beauty brands.</h2>
-                  <p>Paid placements are always labelled and never change a seller&apos;s verification status.</p>
-                </div>
-                <button type='button' className='glory-home-text-link' onClick={() => navigate('/products')}>
-                  Discover all beauty
-                  <FiArrowRight size={16} aria-hidden='true' />
-                </button>
-              </div>
-              <HomeProductRail key={market.code} products={sponsoredProducts} />
-            </div>
-          </section>
-        )}
-
-        {sponsoredVideos.length > 0 && sponsoredVideos.slice(0, 1).map((campaign) => (
-          <section className='glory-home-campaign' key={campaign.id} aria-label='Sponsored beauty campaign'>
-            <div className='glory-home-campaign-media'>
-              <video muted loop playsInline autoPlay={!reducedMotion} preload='metadata' aria-label={`Sponsored campaign from ${campaign.listing.brand}`}>
-                <source src={campaign.creative.mediaUrl} type='video/mp4' />
-              </video>
-            </div>
-            <div className='glory-home-campaign-copy'>
-              <span>Sponsored - Reviewed by Glory</span>
-              <h2>{campaign.creative.headline}</h2>
-              <p>{campaign.creative.copy}</p>
-              <button type='button' onClick={() => navigate(`/products/${campaign.listing._id}`)}>
-                {campaign.creative.ctaLabel || 'View product'}
-                <FiArrowRight size={17} aria-hidden='true' />
-              </button>
-            </div>
-          </section>
-        ))}
 
         <section className='glory-home-section-v3 glory-home-stories' aria-labelledby='glory-stories-title'>
           <div className='glory-home-shell-v3'>

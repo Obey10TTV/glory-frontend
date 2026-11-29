@@ -14,6 +14,7 @@ const HomePage = lazy(() => import('./pages/HomePage'))
 const ProductsPage = lazy(() => import('./pages/ProductsPage'))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
+const PasswordResetPage = lazy(() => import('./pages/PasswordResetPage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const SellerDashboardPage = lazy(() => import('./pages/SellerDashboardPage'))
@@ -22,6 +23,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage'))
 const InfoPage = lazy(() => import('./pages/InfoPage'))
 const SellerPricingPage = lazy(() => import('./pages/SellerPricingPage'))
 const CartPage = lazy(() => import('./pages/CartPage'))
+const SellerStorefrontPage = lazy(() => import('./pages/SellerStorefrontPage'))
 const PurchasePage = lazy(() => import('./pages/PurchasePage'))
 const WishlistPage = lazy(() => import('./pages/WishlistPage'))
 const MessagesPage = lazy(() => import('./pages/MessagesPage'))
@@ -64,6 +66,7 @@ function AppContent() {
             <Route path='/coming-soon/:marketSlug' element={<ComingSoonPage />} />
             <Route path='/products' element={<ProductsPage />} />
             <Route path='/brands/:brand' element={<ProductsPage />} />
+            <Route path='/storefront/:sellerId' element={<SellerStorefrontPage />} />
             <Route path='/products/:id' element={<ProductDetailPage />} />
             <Route path='/cart' element={<CartPage />} />
             <Route path='/wishlist' element={<WishlistPage />} />
@@ -71,6 +74,8 @@ function AppContent() {
             <Route path='/payment/verify' element={<Navigate to='/products' replace />} />
             <Route path='/messages' element={<RequireAccess><MessagesPage /></RequireAccess>} />
             <Route path='/login' element={<LoginPage />} />
+            <Route path='/forgot-password' element={<PasswordResetPage key='request' />} />
+            <Route path='/reset-password' element={<PasswordResetPage key='confirm' confirming />} />
             <Route path='/register' element={<RegisterPage />} />
             <Route path='/account' element={<RequireAccess><AccountPage /></RequireAccess>} />
             <Route path='/seller' element={<RequireAccess role='seller'><SellerDashboardPage /></RequireAccess>} />

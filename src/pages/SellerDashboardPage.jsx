@@ -1666,7 +1666,7 @@ const SellerDashboardPage = () => {
                       <label className='glory-promotion-listing-select'>
                         <span>Campaign</span>
                         <select value={selectedPromotionPlanCode} onChange={(event) => setSelectedPromotionPlanCode(event.target.value)}>
-                          {promotionPlans.map(plan => <option key={plan.code} value={plan.code}>{plan.label} · {plan.durationDays} days</option>)}
+                          {promotionPlans.map(plan => <option key={plan.code} value={plan.code}>{plan.tier ? `${plan.tier.charAt(0).toUpperCase()}${plan.tier.slice(1)} · ` : ''}{plan.label} · {plan.durationDays} days</option>)}
                         </select>
                       </label>
                       <label className='glory-promotion-listing-select'>

@@ -1,0 +1,47 @@
+.glory-storefront-banner {
+  display: grid;
+  align-items: center;
+  background: #f5eeef;
+  color: #36232c;
+}
+
+.glory-storefront-banner.is-premium {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #38242e;
+  color: #fff7fa;
+}
+
+.glory-storefront-intro { padding: clamp(28px, 6vw, 96px); }
+.glory-storefront-intro > a, .glory-storefront-support > a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: inherit; }
+.glory-storefront-intro h1 { margin-block: 12px; font: 700 clamp(2.25rem, 7vw, 6rem)/1 'Cormorant Garamond', Georgia, serif; overflow-wrap: anywhere; }
+.glory-storefront-intro p { margin: 0 0 20px; }
+.glory-storefront-sponsor-label { display: block; margin-top: 18px; font-size: 0.813rem; font-weight: 650; }
+.glory-storefront-shop { padding-inline: 16px; border: 1px solid currentColor; border-radius: 6px; font-weight: 700; }
+.glory-storefront-featured { margin-inline-start: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.glory-storefront-creative { overflow: hidden; }
+.glory-storefront-creative img, .glory-storefront-creative video { width: 100%; display: block; aspect-ratio: 16 / 10; object-fit: cover; }
+.glory-storefront-products { padding: clamp(20px, 4vw, 52px); }
+.glory-storefront-products h2, .glory-storefront-support h2 { margin: 0 0 16px; font-size: 1.45rem; }
+.glory-storefront-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr)); align-items: stretch; gap: 16px; }
+
+.glory-storefront-support {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(20px, 4vw, 52px);
+  background: #f5eeef;
+}
+
+.glory-storefront-support h2, .glory-storefront-support p { margin: 0; }
+.glory-storefront-support a { font-weight: 700; }
+.glory-storefront-pagination { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+.glory-storefront-pagination button { min-height: 44px; padding-inline: 8px; display: inline-flex; align-items: center; gap: 5px; }
+.glory-storefront-feedback { margin: 0; padding: clamp(24px, 7vw, 92px); }
+
+@media (max-width: 640px) {
+  .glory-storefront-banner.is-premium { grid-template-columns: minmax(0, 1fr); }
+  .glory-storefront-creative { order: -1; }
+  .glory-storefront-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

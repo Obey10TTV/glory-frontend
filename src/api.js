@@ -18,6 +18,8 @@ const CSRF_STORAGE_KEY = 'gloryCsrfToken'
 const mutatingMethods = new Set(['post', 'put', 'patch', 'delete'])
 const unauthenticatedPaths = [
   '/users/login',
+  '/users/forgot-password',
+  '/users/reset-password',
   '/users/register',
   '/users/google',
   '/users/verify-email',
@@ -93,6 +95,13 @@ API.interceptors.response.use(
 // USERS
 export const registerUser = (data) => API.post('/users/register', data)
 export const loginUser = (data) => API.post('/users/login', data)
+export const requestPasswordReset = (data) => API.post('/users/forgot-password', data)
+export const resetPassword = async (data) => {
+  const response = await API.post('/users/reset-password', data)
+  sessionStorage.removeItem(CSRF_STORAGE_KEY)
+  window.dispatchEvent(new Event('glory:auth-expired'))
+  return response
+}
 export const getAuthOptions = () => API.get('/users/auth-options')
 export const authenticateWithGoogle = (data) => API.post('/users/google', data)
 export const linkGoogleAccount = (data) => API.post('/users/google/link', data)
@@ -162,7 +171,8 @@ export const reportReview = (reviewId, data) => API.post(`/reviews/${reviewId}/r
 
 // PROMOTIONS
 export const getPromotionPlans = (params) => API.get('/promotions/plans', { params })
-export const getHomepagePromotions = (params) => API.get('/promotions/homepage', { params })
+export const getSellerStorefront = (id, params, signal) => API.get(`/promotions/storefront/${encodeURIComponent(id)}`, { params, signal })
+export const getHomepagePromotions = (params, signal) => API.get('/promotions/homepage', { params, signal })
 export const getPromotionAvailability = (params) => API.get('/promotions/availability', { params })
 export const getMyPromotions = () => API.get('/promotions/mine')
 export const initializeHomepagePromotion = (data) => API.post('/stripe/seller/promotions/homepage', data)

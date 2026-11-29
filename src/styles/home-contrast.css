@@ -302,3 +302,45 @@
 .glory-product-card .glory-product-card-category {
   font-size: 0.8125rem !important;
 }
+
+.glory-sponsored-track {
+  grid-auto-columns: clamp(215px, 22vw, 290px);
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+.glory-sponsored-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #e5d7db;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  scroll-snap-align: start;
+}
+
+.glory-sponsored-card a { display: flex; flex-direction: column; height: 100%; color: #2b1c22; }
+.glory-sponsored-card a:focus-visible { outline: 3px solid #913d62; outline-offset: -3px; }
+.glory-sponsored-card-media { position: relative; height: clamp(145px, 16vw, 220px); background: #fbf5f6; }
+.glory-sponsored-card-media img { width: 100%; height: 100%; padding: 16px; object-fit: contain; }
+.glory-sponsored-card-media span { position: absolute; bottom: 6px; left: 10px; color: #543844; font-size: 0.72rem; }
+
+.glory-sponsored-card-content {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 6px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+
+.glory-sponsored-card-content > span:first-child { color: #70304d; font-size: 0.75rem; font-weight: 700; }
+.glory-sponsored-card-content strong { font-size: 1.125rem; }
+.glory-sponsored-card-content p { margin: 0; font-size: 0.9375rem; }
+.glory-sponsored-card-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.875rem; font-weight: 700; }
+.glory-sponsored-card.is-basic .glory-sponsored-card-content { background: #f4e4ea; }
+.glory-sponsored-card.is-premium .glory-sponsored-card-content { background: #402634; color: #fff; }
+.glory-sponsored-card.is-premium .glory-sponsored-card-content > span:first-child { color: #ffe0ec; }
+
+
+@media (max-width: 640px) { .glory-sponsored-track { grid-auto-columns: clamp(166px, 56vw, 238px); } }

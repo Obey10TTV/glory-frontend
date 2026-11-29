@@ -379,9 +379,9 @@ const LoginPage = () => {
             </div>
 
             <div style={{ textAlign: 'right', marginTop: '-8px' }}>
-              <span style={{ fontSize: '12px', color: '#888', cursor: 'pointer', textDecoration: 'underline' }}>
+              <Link to='/forgot-password' state={{ email }} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', fontSize: '14px', color: '#652843', textDecoration: 'underline' }}>
                 Forgot password?
-              </span>
+              </Link>
             </div>
 
             <button

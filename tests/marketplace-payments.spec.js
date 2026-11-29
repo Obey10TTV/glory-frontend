@@ -70,7 +70,7 @@ const homepagePromotionPlan = {
   durationDays: 7,
 }
 
-const installApiMocks = async (page, profile) => {
+const installApiMocks = async (page, profile, campaigns) => {
   await page.route('**/api/**', async (route) => {
     const pathname = new URL(route.request().url()).pathname
     let body = {}
@@ -83,8 +83,15 @@ const installApiMocks = async (page, profile) => {
     if (pathname.endsWith('/products')) body = [approvedListing]
     if (pathname.endsWith('/promotions/plans')) body = { items: [homepagePromotionPlan] }
     if (pathname.endsWith('/promotions/mine') || pathname.endsWith('/conversations')) body = []
+    if (pathname.includes('/promotions/storefront/')) body = {
+      store: {
+        name: 'Ava Beauty', marketCode: 'GB',
+        promotion: { placement: 'homepage_hero', mediaType: 'image', mediaUrl: '/images/home/uk-ritual-hero.webp', featuredProductId: approvedListing._id }
+      },
+      items: [approvedListing], pagination: { page: 1, total: 1, pages: 1 }
+    }
     if (pathname.endsWith('/promotions/homepage')) body = {
-      items: [{ id: 'homepage-promotion', placement: 'homepage_featured', label: 'Sponsored', listing: approvedListing }],
+      items: campaigns || [{ id: 'homepage-promotion', placement: 'homepage_featured', label: 'Sponsored', listing: approvedListing }],
     }
     await route.fulfill({
       status: 200,
@@ -139,9 +146,38 @@ test('homepage clearly labels active paid placement as sponsored', async ({ page
   const sponsoredSection = page.locator('.glory-home-sponsored')
   await expect(sponsoredSection).toBeVisible({ timeout: 15000 })
   await expect(sponsoredSection.getByRole('heading', { name: 'Featured by beauty brands.' })).toBeVisible()
-  await expect(sponsoredSection.locator('.glory-product-sponsored-badge')).toHaveText('Sponsored')
+  await expect(sponsoredSection.getByText('Sponsored', { exact: true })).toHaveText('Sponsored')
   await expect(sponsoredSection.getByText('Barrier Repair Serum', { exact: true })).toBeVisible()
   expect((await sponsoredSection.locator('.glory-home-product-track').boundingBox()).width).toBe(390)
+})
+
+test('hero and second-section ads open the seller storefront with Glory-only support', async ({ page }) => {
+  const listing = { ...approvedListing, seller: { _id: '605bcca50301b661a8a5d930', sellerProfile: { storeName: 'Ava Beauty' } } }
+  await installApiMocks(page, customer, [
+    { id: 'regular', tier: 'regular', placement: 'homepage_featured', listing },
+    { id: 'basic', tier: 'basic', placement: 'homepage_featured', listing: { ...listing, name: 'Rose Face Mist' } },
+    { id: 'premium', tier: 'premium', placement: 'homepage_hero', listing, creative: {
+      type: 'image', headline: 'The Ava Beauty edit', mediaUrl: '/images/home/uk-ritual-hero.webp'
+    } }
+  ])
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/gb')
+  const adRail = page.getByRole('group', { name: 'Scrollable sponsored promotions' })
+  await expect(adRail.locator('.glory-sponsored-card')).toHaveCount(3)
+  expect(await adRail.evaluate(rail => rail.scrollWidth > rail.clientWidth)).toBe(true)
+  expect(await adRail.evaluate(rail => rail.closest('section').previousElementSibling.classList.contains('glory-home-stage'))).toBe(true)
+  await adRail.getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/storefront\/605bcca50301b661a8a5d930\?market=GB$/)
+  await expect(page.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
+  await expect(page.getByText('Sponsored storefront')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Barrier Repair Serum', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Contact Glory support' })).toHaveAttribute('href', '/contact')
+  await expect(page.getByText('Contact seller', { exact: true })).toHaveCount(0)
+
+  await page.goto('/gb')
+  await page.getByRole('tab', { name: 'Show The Ava Beauty edit' }).click()
+  await page.getByRole('button', { name: 'Shop Ava Beauty' }).click()
+  await expect(page.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
 })
 
 test('empty checkout links buyers back to the catalogue', async ({ page }) => {

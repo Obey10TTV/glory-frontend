@@ -70,7 +70,7 @@ const SeoManager = () => {
           description: `Discover beauty products and independent sellers in ${market.name}, with prices in ${market.currency}.`
         }
       : basePage
-    const privatePage = ['/account', '/admin', '/seller', '/cart', '/checkout', '/messages', '/payment/verify'].some(path => location.pathname.startsWith(path))
+    const privatePage = ['/account', '/admin', '/seller', '/cart', '/checkout', '/messages', '/forgot-password', '/reset-password', '/payment/verify'].some(path => location.pathname.startsWith(path))
     applySeo({
       ...page,
       canonical: `${window.location.origin}${location.pathname}`,
