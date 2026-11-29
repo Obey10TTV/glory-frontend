@@ -7,7 +7,7 @@ import { getProductCardImageUrls, getReferenceProductPhoto } from '../utils/prod
 import { getMarket } from '../data/markets'
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
 
-const ProductCard = ({ product, showMarket = false }) => {
+const ProductCard = ({ product, showMarket = false, compact = false }) => {
   const navigate = useNavigate()
   const [wished, setWished] = useState(() => isWishlisted(product._id))
   const [imageIndex, setImageIndex] = useState(0)
@@ -31,9 +31,21 @@ const ProductCard = ({ product, showMarket = false }) => {
     setWished(toggleWishlist(product._id))
   }
 
+  const listingButton = (
+    <button
+      type='button'
+      className='glory-product-cta'
+      onClick={handleViewListing}
+      aria-label={`View ${product.name} listing`}
+    >
+      View listing
+      <FiArrowRight size={13} aria-hidden='true' />
+    </button>
+  )
+
   return (
     <div
-      className={`glory-product-card${imageUrl ? '' : ' is-without-photo'}`}
+      className={`glory-product-card${compact ? ' is-compact' : ''}${imageUrl ? '' : ' is-without-photo'}`}
       onClick={() => navigate(`/products/${product._id}`)}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return
@@ -92,26 +104,7 @@ const ProductCard = ({ product, showMarket = false }) => {
             }}
           />
         </button>
-        <button
-          className='glory-product-cta'
-          onClick={handleViewListing}
-          aria-label={`View ${product.name} listing`}
-          style={{
-            position: 'absolute', bottom: '10px',
-            left: '10px', right: '10px',
-            background: '#171514',
-            color: '#fff', border: 'none',
-            borderRadius: '6px', padding: '10px',
-            fontSize: '11px', fontWeight: '600',
-            cursor: 'pointer', fontFamily: 'inherit',
-            display: 'flex', alignItems: 'center',
-            justifyContent: 'center', gap: '6px',
-            transition: 'background 0.25s ease'
-          }}
-        >
-          View listing
-          <FiArrowRight size={13} />
-        </button>
+        {!compact && listingButton}
       </div>
       <div className='glory-product-card-content' style={{ padding: '12px 14px' }}>
         <button
@@ -174,6 +167,7 @@ const ProductCard = ({ product, showMarket = false }) => {
             </div>
           )}
         </div>
+        {compact && listingButton}
       </div>
     </div>
   )

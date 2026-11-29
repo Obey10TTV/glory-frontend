@@ -238,7 +238,7 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
   const cards = arrivals.locator('.glory-product-card')
 
   const track = arrivals.getByRole('group', { name: 'Scrollable products' })
-  for (const width of [1920, 375]) {
+  for (const width of [1920, 430, 390, 320]) {
     await page.setViewportSize({ width, height: 780 })
     await page.goto('/gb')
     await expect(cards).toHaveCount(8, { timeout: 15000 })
@@ -262,10 +262,21 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
     expect(await page.evaluate(() => window.scrollX)).toBe(0)
     await arrivals.getByRole('button', { name: 'Previous products' }).click()
     await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
-    await expect(cards.first().locator('.glory-product-card-name')).toHaveCSS('font-size', '16px')
+    await expect(cards.first().locator('.glory-product-card-name')).toHaveCSS('font-size', width <= 640 ? '15px' : '16px')
     await expect(cards.first().locator('.glory-product-image-frame')).toHaveCSS('overflow', 'hidden')
     await expect(cards.first().locator('.glory-product-media')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     await expect(arrivals.getByText('Unphotographed product', { exact: true })).toHaveCount(0)
+
+    const favourite = page.getByRole('region', { name: 'Most wanted.' }).locator('.glory-product-card').first()
+    const picture = await favourite.locator('.glory-product-media').boundingBox()
+    const listingButton = await favourite.locator('.glory-product-cta').boundingBox()
+    expect(picture.width).toBeGreaterThanOrEqual(146)
+    expect(picture.height).toBeLessThanOrEqual(width <= 640 ? 195 : 280)
+    expect(listingButton.height).toBeGreaterThanOrEqual(44)
+    expect(listingButton.y).toBeGreaterThan(picture.y + picture.height)
+    const price = await favourite.locator('.glory-product-card-prices strong').boundingBox()
+    const badge = await favourite.getByText('New', { exact: true }).boundingBox()
+    expect(price.x + price.width <= badge.x || price.y + price.height <= badge.y).toBe(true)
   }
 })
 

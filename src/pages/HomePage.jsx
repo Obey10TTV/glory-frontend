@@ -53,7 +53,7 @@ const HomeProductRail = ({ products }) => {
   return (
     <div className='glory-home-product-rail'>
       <div className='glory-home-product-track' id={trackId} ref={trackRef} tabIndex={0} role='group' aria-label='Scrollable products'>
-        {products.map(product => <ProductCard key={product._id} product={product} />)}
+        {products.map(product => <ProductCard key={product._id} product={product} compact />)}
       </div>
       {(edges.previous || edges.next) && (
         <div className='glory-home-product-controls'>
