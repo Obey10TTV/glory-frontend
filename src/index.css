@@ -10441,6 +10441,13 @@ button {
   align-content: start;
 }
 
+.glory-promotion-consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
 .glory-promotion-listing-select {
   display: grid;
   gap: 6px;

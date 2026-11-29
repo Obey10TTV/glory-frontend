@@ -303,6 +303,19 @@
   font-size: 0.8125rem !important;
 }
 
+.glory-ad-policy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #642942;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+
+.glory-home-seller-v3 .glory-ad-policy-link { color: #fff; margin-inline-start: 14px; }
+
 .glory-sponsored-track {
   grid-auto-columns: clamp(215px, 22vw, 290px);
   grid-auto-rows: 1fr;

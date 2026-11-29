@@ -285,17 +285,24 @@ export const infoPages = {
   'paid-promotion-terms': {
     group: 'Policy',
     eyebrow: 'Commercial terms',
-    title: 'Seller plans and paid visibility.',
-    intro: 'These working commercial terms explain how Glory charges sellers for catalogue capacity and clearly labelled promotion, while keeping trust decisions independent from payment.',
+    title: 'Advertising policy and paid promotion terms.',
+    intro: 'Glory offers optional paid advertising to eligible beauty sellers. These draft terms describe the placement you buy, how Glory reviews it and what happens if it cannot run.',
     primaryAction: { label: 'View seller pricing', to: '/seller-pricing' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
     sections: [
       { title: 'Plans and renewal', body: 'Studio, Scale and Brand Partner are billed in advance through Stripe and renew monthly until cancelled. Checkout shows the current price and payment terms before payment.' },
       { title: 'Cancel a paid seller plan', body: 'Open the seller dashboard, go to Grow on Glory, and select Cancel paid plan. Stripe shows the effective date before you confirm. If the cancellation page cannot open, contact Glory support.' },
-      { title: 'Paid visibility', body: 'Homepage Spotlight is a time-limited advertising placement for one approved listing. Paid placements are labelled Sponsored. Payment does not guarantee sales, engagement, listing approval or a trust badge.' },
-      { title: 'Eligibility and interruption', body: 'Only approved, in-stock listings may be promoted. Glory may pause an advertisement that becomes unsafe, misleading, unavailable or non-compliant. The final terms must specify replacement time or refund treatment when Glory causes a material interruption.' },
+      { title: 'Choose a placement', items: [
+        'Regular gives one approved listing a seven-day block in the homepage ad row.',
+        'Basic gives one approved listing a 30-day block in the homepage ad row.',
+        'Premium gives a reviewed brand feature in the homepage carousel for seven days or a reviewed video campaign in the ad row for seven or 30 days. The campaign links to a premium storefront while it is active.'
+      ] },
+      { title: 'Pricing and campaign dates', body: 'An advertising booking is a one-time charge. The selected package, marketplace, price and start date are shown before you open Stripe Checkout. Glory schedules the campaign after Stripe confirms payment. Bookings end on the booked date and do not auto-renew.' },
+      { title: 'Review and eligibility', body: 'Only eligible sellers with approved, in-stock products may advertise. Glory reviews Premium creative before payment. Use content you own or have permission to use, show the actual product, and hold evidence for objective beauty claims. Misleading claims, prohibited products and details directing shoppers to contact the seller privately are prohibited.' },
+      { title: 'Ad labels and storefronts', body: 'Paid placements are labelled Ad and take shoppers to a Glory storefront. Glory support handles listing concerns. A paid placement buys visibility for the booked period. Reviews, verification, organic ranking and sales remain independent of payment.' },
+      { title: 'Changes, cancellations and refunds', body: 'Contact Glory support with your campaign reference for changes or cancellations. If Glory cannot deliver a paid booking, the proposed remedy is equivalent replacement time with your agreement or a refund for the undelivered portion. Glory may pause a campaign for safety, eligibility or policy issues. Applicable rights still apply.' },
       { title: 'Price changes', body: 'Glory may change prices prospectively with clear notice. A change does not alter a promotion already purchased or a subscription period already paid for.' },
-      { title: 'Final review required', body: 'Tax treatment, cancellation rights, invoices, refunds and renewal notices require review by qualified legal and accounting advisers in each launch market before live billing is enabled there.' },
+      { title: 'Launch status', body: 'Advertising terms are available for review while live billing is unavailable. Final refund, tax, invoicing and cancellation terms are subject to legal and accounting review in each launch market.' },
     ],
   },
   'seller-faq': {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
@@ -186,6 +186,7 @@ const SellerDashboardPage = () => {
   const [selectedPromotionPlanCode, setSelectedPromotionPlanCode] = useState('')
   const [promotionStartDates, setPromotionStartDates] = useState([])
   const [selectedPromotionStartDate, setSelectedPromotionStartDate] = useState('')
+  const [acceptedPromotionTerms, setAcceptedPromotionTerms] = useState('')
   const [promotionAvailabilityLoading, setPromotionAvailabilityLoading] = useState(false)
   const [paymentAction, setPaymentAction] = useState('')
   const [documentUploading, setDocumentUploading] = useState('')
@@ -1042,12 +1043,18 @@ const SellerDashboardPage = () => {
         && item.planCode === plan.code
         && item.status === 'approved_for_payment'
       )) : null
+      if (!sellerPayments.promotionBillingEnabled || !promotionTermsAccepted) {
+        setError('Review and accept the advertising terms when campaign checkout is available.')
+        setPaymentAction('')
+        return
+      }
       const { data } = await initializeHomepagePromotion({
         listingId: selectedPromotionListingId,
         planCode: plan.code,
         promotionId: approvedDraft?._id,
         marketCode: sellerPayments.marketCode,
-        startDate: selectedPromotionStartDate
+        startDate: selectedPromotionStartDate,
+        termsVersion: sellerPayments.promotionTermsVersion
       })
       if (data.alreadyActive) {
         await refreshPromotions()
@@ -1126,6 +1133,9 @@ const SellerDashboardPage = () => {
         && ['pending_review', 'approved_for_payment', 'pending_payment', 'scheduled', 'active'].includes(promotion.status)
       ))
     : null
+  const promotionNeedsPayment = !homepagePromotionPlan?.requiresCreative || selectedVideoPromotion?.status === 'approved_for_payment'
+  const promotionTermsKey = JSON.stringify([sellerPayments.promotionTermsVersion, sellerPayments.marketCode, selectedPromotionPlanCode, selectedPromotionListingId, selectedPromotionStartDate])
+  const promotionTermsAccepted = Boolean(sellerPayments.promotionTermsVersion && acceptedPromotionTerms === promotionTermsKey)
   const promotionActionLabel = homepagePromotionPlan?.requiresCreative
     ? selectedVideoPromotion?.status === 'pending_review'
       ? 'Campaign in review'
@@ -1771,6 +1781,13 @@ const SellerDashboardPage = () => {
                       )}
                     </fieldset>
                   )}
+                  <Link to='/paid-promotion-terms' target='_blank' rel='noopener noreferrer'>Read the advertising policy</Link>
+                  {promotionNeedsPayment && (sellerPayments.promotionBillingEnabled ? (
+                    <label className='glory-promotion-consent'>
+                      <input type='checkbox' checked={promotionTermsAccepted} onChange={event => setAcceptedPromotionTerms(event.target.checked ? promotionTermsKey : '')} />
+                      I accept the advertising terms for this one-time booking.
+                    </label>
+                  ) : <p role='status'>Advertising checkout is currently unavailable.</p>)}
                   <button
                     type='button'
                     onClick={handleHomepagePromotion}
@@ -1778,6 +1795,7 @@ const SellerDashboardPage = () => {
                       paymentAction !== ''
                       || !sellerCanSubmitProducts
                       || !selectedPromotionListingId
+                      || (promotionNeedsPayment && (!sellerPayments.promotionBillingEnabled || !promotionTermsAccepted))
                       || ['pending_review', 'pending_payment', 'scheduled', 'active'].includes(selectedVideoPromotion?.status)
                       || ((!homepagePromotionPlan.requiresCreative || selectedVideoPromotion?.status === 'approved_for_payment') && !selectedPromotionStartDate)
                       || (homepagePromotionPlan.requiresCreative

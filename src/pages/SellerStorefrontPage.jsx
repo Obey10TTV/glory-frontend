@@ -59,7 +59,7 @@ const SellerStorefrontPage = () => {
             <header className={`glory-storefront-banner${promotion ? ' is-premium' : ''}`}>
               <div className='glory-storefront-intro'>
                 <Link to={'/' + market.slug}><FiArrowLeft aria-hidden='true' /> Glory {market.name}</Link>
-                {promotion && <span className='glory-storefront-sponsor-label'>Sponsored storefront</span>}
+                {promotion && <span className='glory-storefront-sponsor-label'>Ad · Premium storefront</span>}
                 <h1>{store.name}</h1>
                 <p>{pagination.total} {pagination.total === 1 ? 'product' : 'products'} · {market.name}</p>
                 <a className='glory-storefront-shop' href='#storefront-products'>Shop products <FiArrowDown aria-hidden='true' /></a>

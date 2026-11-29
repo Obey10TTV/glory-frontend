@@ -21,7 +21,7 @@ const SponsoredCampaignCard = ({ campaign }) => {
           {reference && reference.image === photo && <span>{reference.illustration ? 'AI illustration' : 'Reference photo'}</span>}
         </div>
         <div className='glory-sponsored-card-content'>
-          <span>Sponsored</span>
+          <span>Ad</span>
           <strong>{name}</strong>
           <p>{listing.name}</p>
           <span className='glory-sponsored-card-action'>Shop storefront <FiArrowRight size={16} aria-hidden='true' /></span>

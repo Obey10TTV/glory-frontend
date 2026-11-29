@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -310,7 +310,7 @@ const HomePage = () => {
     const sponsoredSlide = {
       id: `sponsored-${sponsoredHero.id}`,
       tone: 'sponsored',
-      eyebrow: `Sponsored · ${brandName}`,
+      eyebrow: `Ad · ${brandName}`,
       title: sponsoredHero.creative.headline || brandName,
       copy: sponsoredHero.creative.copy || `Discover the latest from ${brandName}.`,
       media: sponsoredHero.creative.mediaUrl,
@@ -609,7 +609,11 @@ const HomePage = () => {
           <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
             <div className='glory-home-shell-v3'>
               <div className='glory-home-section-heading-v3'>
-                <h2 id='glory-sponsored-title'>Featured by beauty brands.</h2>
+                <div>
+                  <span className='glory-home-kicker'>Paid placements</span>
+                  <h2 id='glory-sponsored-title'>Featured by beauty brands.</h2>
+                </div>
+                <Link className='glory-ad-policy-link' to='/paid-promotion-terms'>Advertising policy</Link>
               </div>
               <HomeProductRail key={market.code} campaigns={sponsoredCampaigns} />
             </div>
@@ -792,6 +796,7 @@ const HomePage = () => {
                 Sell on Glory
                 <FiArrowRight size={17} aria-hidden='true' />
               </button>
+              <Link className='glory-ad-policy-link' to='/paid-promotion-terms'>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
             </div>
           </div>
         </section>
