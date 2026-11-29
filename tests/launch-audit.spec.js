@@ -353,6 +353,24 @@ test('a seeded listing has a labelled AI cutout and a seller photo takes precede
   await expect(page.getByText('AI illustration.', { exact: false })).toHaveCount(0)
 })
 
+test('regional hero photography fills the viewport on desktop and mobile', async ({ page }) => {
+  await installMocks(page)
+  for (const width of [390, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const region of ['gb', 'us', 'ca']) {
+      await page.goto(`/${region}`)
+      const hero = page.locator('.glory-home-stage')
+      const photo = hero.locator('img.is-active')
+      await expect(photo).toBeVisible()
+      await expect(photo).toHaveCSS('object-fit', 'cover')
+      const bounds = await photo.boundingBox()
+      expect(bounds.x).toBe(0)
+      expect(bounds.width).toBe(width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
+  }
+})
+
 test('regional heroes start with WebP images and play the film only when selected', async ({ page }) => {
   await installMocks(page)
   await page.setViewportSize({ width: 390, height: 830 })
@@ -373,6 +391,7 @@ test('regional heroes start with WebP images and play the film only when selecte
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const film = stage.locator('video.is-active')
   await expect.poll(() => film.evaluate(video => video.currentTime)).toBeGreaterThan(0)
+  expect((await film.boundingBox()).width).toBe(390)
   await stage.getByRole('button', { name: 'Pause hero motion' }).click()
   await expect(stage.locator('video')).toHaveCount(0)
 })
@@ -541,22 +560,23 @@ test('buy now selects a variant independently of the cart', async ({ page }) => 
 
 test('mobile category row keeps its position when a filter changes', async ({ page }) => {
   await installMocks(page)
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize({ width: 320, height: 844 })
   await page.goto('/products')
   const rail = page.getByRole('navigation', { name: 'Product categories' })
-  const haircare = rail.getByRole('button', { name: 'Haircare', exact: true })
+  const tools = rail.getByRole('button', { name: 'Tools & Accessories', exact: true })
   await expect(page.locator('.glory-product-card')).toHaveCount(1)
-  await haircare.scrollIntoViewIfNeeded()
+  await tools.scrollIntoViewIfNeeded()
   await rail.evaluate(el => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 170))
-  const before = await rail.evaluate(el => ({ x: el.scrollLeft, y: window.scrollY, width: el.clientWidth }))
-  await haircare.click()
-  await expect(haircare).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('heading', { name: 'Haircare', exact: true })).toBeVisible()
+  const bounds = el => ({ x: el.scrollLeft, top: el.getBoundingClientRect().top, width: el.clientWidth })
+  const before = await rail.evaluate(bounds)
+  await tools.click()
+  await expect(tools).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { name: 'Tools & Accessories', exact: true })).toBeVisible()
   await expect(page.locator('.glory-product-card')).toHaveCount(1)
-  const after = await rail.evaluate(el => ({ x: el.scrollLeft, y: window.scrollY, width: el.clientWidth }))
-  expect(before.width).toBe(390)
+  const after = await rail.evaluate(bounds)
+  expect(before.width).toBe(320)
   expect(after.x).toBeCloseTo(before.x, 0)
-  expect(after.y).toBeCloseTo(before.y, 0)
+  expect(Math.abs(after.top - before.top)).toBeLessThan(2)
 })
 
 test('catalogue filters, search and product deep links stay functional', async ({ page }) => {

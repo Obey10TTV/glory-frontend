@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   FiChevronLeft,
@@ -56,6 +56,8 @@ const ProductsPage = () => {
   const [outsideMarket, setOutsideMarket] = useState(false)
   const [searchDraft, setSearchDraft] = useState(searchParams.get('q') || '')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const categoryRail = useRef(null)
+  const previousRailTop = useRef(null)
 
   const category = searchParams.get('category') || ''
   const productType = searchParams.get('productType') || ''
@@ -65,6 +67,28 @@ const ProductsPage = () => {
   const sort = searchParams.get('sort') || 'newest'
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
   const priceRanges = getPriceRanges(market)
+
+  useLayoutEffect(() => {
+    const previousTop = previousRailTop.current
+    previousRailTop.current = null
+    if (previousTop === null || !categoryRail.current) return
+
+    // Keep the tapped tab in place when the new title wraps on narrow screens.
+    const shift = categoryRail.current.getBoundingClientRect().top - previousTop
+    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' })
+  }, [category, productType])
+
+  const selectCategory = (value) => {
+    if (value !== category || productType) {
+      previousRailTop.current = categoryRail.current.getBoundingClientRect().top
+    }
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set('category', value)
+    else next.delete('category')
+    next.delete('productType')
+    next.delete('page')
+    setSearchParams(next, { state: { preserveScroll: true } })
+  }
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams)
@@ -189,23 +213,13 @@ const ProductsPage = () => {
         </div>
       </header>
 
-      <nav className='glory-category-rail' aria-label='Product categories'>
+      <nav ref={categoryRail} className='glory-category-rail' aria-label='Product categories'>
         <div className='glory-catalog-shell'>
-          <button type='button' aria-pressed={!category} className={!category ? 'active' : ''} onClick={() => {
-            const next = new URLSearchParams(searchParams)
-            next.delete('category')
-            next.delete('productType')
-            next.delete('page')
-            setSearchParams(next, { state: { preserveScroll: true } })
-          }}>All beauty</button>
+          <button type='button' aria-pressed={!category} className={!category ? 'active' : ''} onClick={() => selectCategory('')}>
+            All beauty
+          </button>
           {catalogueCategories.map(item => (
-            <button type='button' key={item} aria-pressed={category === item} className={category === item ? 'active' : ''} onClick={() => {
-              const next = new URLSearchParams(searchParams)
-              next.set('category', item)
-              next.delete('productType')
-              next.delete('page')
-              setSearchParams(next, { state: { preserveScroll: true } })
-            }}>
+            <button type='button' key={item} aria-pressed={category === item} className={category === item ? 'active' : ''} onClick={() => selectCategory(item)}>
               {item}
             </button>
           ))}

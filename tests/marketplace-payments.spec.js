@@ -119,7 +119,7 @@ test('seller sees growth plans and archived conversations', async ({ page }) => 
   await expect(page.getByText('£149.00', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Brand Partner' })).toBeVisible()
   await expect(page.getByText('£399.00', { exact: true })).toBeVisible()
-  await expect(page.getByText('Homepage featured', { exact: true })).toBeVisible()
+  await expect(page.getByText('Homepage advertising', { exact: true })).toBeVisible()
   await expect(page.getByText('£89.00', { exact: true })).toBeVisible()
   await expect(page.getByText('Seller activation', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Archived conversations', { exact: true })).toBeVisible()

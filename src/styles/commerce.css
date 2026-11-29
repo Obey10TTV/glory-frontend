@@ -14,7 +14,7 @@
 
 .glory-category-rail button::after { bottom: 0; }
 
-.glory-home-v3 main > section > .glory-home-shell-v3 {
+:where(.glory-home-v3 main > section) > .glory-home-shell-v3 {
   width: calc(100% - 2 * clamp(16px, 3vw, 48px));
 }
 

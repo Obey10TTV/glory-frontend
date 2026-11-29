@@ -407,7 +407,7 @@ const Navbar = () => {
                     </div>
                     {[
                       { label: 'My Account', path: '/account' },
-                      { label: 'Messages', path: '/messages' },
+                      { label: 'Archived conversations', path: '/messages' },
                       ...(user.isSeller ? [{ label: 'Seller Dashboard', path: '/seller' }] : []),
                       ...(user.isAdmin ? [{ label: 'Admin Dashboard', path: '/admin' }] : []),
                     ].map(item => (
@@ -479,7 +479,7 @@ const Navbar = () => {
                 type='button'
                 className='glory-navbar-action glory-navbar-icon-button'
                 onClick={() => navigate('/messages')}
-                aria-label='Open Glory messages'
+                aria-label='Open archived conversations'
                 style={{
                   background: 'none', border: 'none', position: 'relative', cursor: 'pointer',
                   minWidth: '44px', minHeight: '44px', padding: 0,
@@ -697,7 +697,7 @@ const Navbar = () => {
                     borderBottom: '1px solid #f5f5f5'
                   }}
                 >
-                  <FiMessageCircle size={17} /> MESSAGES
+                  <FiMessageCircle size={17} /> ARCHIVED CONVERSATIONS
                 </Link>
               )}
               <Link
