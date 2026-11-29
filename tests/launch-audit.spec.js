@@ -238,18 +238,23 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
   const cards = arrivals.locator('.glory-product-card')
 
   const track = arrivals.getByRole('group', { name: 'Scrollable products' })
-  for (const width of [1280, 375]) {
+  for (const width of [1920, 375]) {
     await page.setViewportSize({ width, height: 780 })
     await page.goto('/gb')
     await expect(cards).toHaveCount(8, { timeout: 15000 })
     const layout = await track.evaluate(element => ({
       overflowing: element.scrollWidth > element.clientWidth,
       pageWidth: document.documentElement.scrollWidth,
+      trackLeft: element.getBoundingClientRect().left,
+      trackWidth: element.getBoundingClientRect().width,
+      viewportWidth: document.documentElement.clientWidth,
       cardTops: [...element.children].map(card => card.offsetTop),
       visibleCards: [...element.children].filter(card => card.offsetLeft < element.clientWidth).length,
     }))
     expect(layout.overflowing).toBe(true)
-    expect(layout.pageWidth).toBe(width)
+    expect(layout.pageWidth).toBe(layout.viewportWidth)
+    expect(layout.trackLeft).toBe(0)
+    expect(layout.trackWidth).toBe(layout.viewportWidth)
     expect(layout.cardTops.every(top => top === layout.cardTops[0])).toBe(true)
     expect(layout.visibleCards).toBeLessThan(8)
     await arrivals.getByRole('button', { name: 'Next products' }).click()

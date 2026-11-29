@@ -682,7 +682,7 @@ const HomePage = () => {
           </div>
         </section>
 
-        <section className={`glory-home-section-v3 glory-home-new-in is-${market.code.toLowerCase()}`} aria-labelledby='glory-new-in-title'>
+        <section className={`glory-home-section-v3 glory-home-product-section glory-home-new-in is-${market.code.toLowerCase()}`} aria-labelledby='glory-new-in-title'>
           <div className='glory-home-shell-v3'>
             <div className='glory-home-section-heading-v3'>
               <div>
@@ -724,7 +724,7 @@ const HomePage = () => {
         </section>
 
         {sponsoredProducts.length > 0 && (
-          <section className='glory-home-section-v3 glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
+          <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
             <div className='glory-home-shell-v3'>
               <div className='glory-home-section-heading-v3'>
                 <div>
@@ -812,7 +812,7 @@ const HomePage = () => {
           </div>
         </section>
 
-        <section className='glory-home-section-v3 glory-home-most-loved' aria-labelledby='glory-most-loved-title'>
+        <section className='glory-home-section-v3 glory-home-product-section glory-home-most-loved' aria-labelledby='glory-most-loved-title'>
           <div className='glory-home-shell-v3'>
             <div className='glory-home-section-heading-v3'>
               <div>
