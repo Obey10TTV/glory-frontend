@@ -259,6 +259,7 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
     expect(layout.visibleCards).toBeLessThan(8)
     await arrivals.getByRole('button', { name: 'Next products' }).click()
     await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeGreaterThan(100)
+    expect(await page.evaluate(() => window.scrollX)).toBe(0)
     await arrivals.getByRole('button', { name: 'Previous products' }).click()
     await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
     await expect(cards.first().locator('.glory-product-card-name')).toHaveCSS('font-size', '16px')

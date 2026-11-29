@@ -93,7 +93,7 @@
   }
 
   .glory-home-product-controls {
-    inset-inline: 4px;
+    inset-inline: var(--glory-product-gutter);
   }
 
   .glory-home-product-controls button {
