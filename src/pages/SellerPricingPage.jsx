@@ -4,6 +4,7 @@ import { FiArrowRight, FiCheck, FiShield, FiTrendingUp } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
+import SellerActivationNotice from '../components/SellerActivationNotice'
 import { getMarketplaceConfig } from '../api'
 import { useMarket } from '../context/MarketContext'
 import { formatMinorCurrency } from '../utils/currency'
@@ -52,8 +53,9 @@ const SellerPricingPage = () => {
             <span>Seller pricing · {market.name}</span>
             <h1>Build reach before you pay for more of it.</h1>
             <p>
-              Start free, then invest in catalogue capacity and clearly labelled visibility when your beauty business is ready. Glory takes no commission from private buyer-to-seller payments.
+              Choose catalogue capacity and paid visibility when your beauty business needs them.
             </p>
+            <SellerActivationNotice config={config} market={market} />
             <div className='glory-pricing-actions'>
               <Link to='/register?type=seller' className='is-primary'>Start selling <FiArrowRight aria-hidden='true' /></Link>
               <Link to='/paid-promotion-terms'>Read commercial terms</Link>
@@ -87,7 +89,7 @@ const SellerPricingPage = () => {
                       {index === 1 && <small>Popular next step</small>}
                     </div>
                     <strong>
-                      {plan.feeMinor === 0 ? 'Free' : formatMinorCurrency(plan.feeMinor, plan.currency, market.locale)}
+                      {plan.feeMinor === 0 ? 'No monthly fee' : formatMinorCurrency(plan.feeMinor, plan.currency, market.locale)}
                       {plan.feeMinor > 0 && <small> / month</small>}
                     </strong>
                     <p>{plan.description}</p>

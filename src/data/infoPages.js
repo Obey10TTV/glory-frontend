@@ -271,7 +271,7 @@ export const infoPages = {
     primaryAction: { label: 'Start selling', to: '/register?type=seller' },
     secondaryAction: { label: 'Contact sales', to: '/contact' },
     cards: [
-      { title: 'Starter · Free', text: 'Up to 5 active listings and standard listing review.' },
+      { title: 'Starter · No monthly fee', text: 'Up to 5 active listings and standard listing review after seller activation.' },
       { title: 'Studio', text: 'Up to 50 active listings, 10% off paid visibility and priority placement in the listing-review queue.' },
       { title: 'Scale', text: 'Up to 200 active listings, 20% off paid visibility and priority listing review for established catalogues.' },
       { title: 'Brand Partner', text: 'Up to 750 active listings, 25% off paid visibility and managed campaign support.' },
@@ -290,6 +290,7 @@ export const infoPages = {
     primaryAction: { label: 'View seller pricing', to: '/seller-pricing' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
     sections: [
+      { title: 'One-time seller activation', body: 'Creating a seller account is free. After verification, new sellers pay the activation price shown for their market before their first product upload. Activation is a one-time platform access fee. Paid monthly catalogue plans and advertising are priced separately.' },
       { title: 'Plans and renewal', body: 'Studio, Scale and Brand Partner are billed in advance through Stripe and renew monthly until cancelled. Checkout shows the current price and payment terms before payment.' },
       { title: 'Cancel a paid seller plan', body: 'Open the seller dashboard, go to Grow on Glory, and select Cancel paid plan. Stripe shows the effective date before you confirm. If the cancellation page cannot open, contact Glory support.' },
       { title: 'Choose a placement', items: [
@@ -364,7 +365,7 @@ export const infoPages = {
       { title: 'Marketplace use', body: 'Users should provide accurate account information, follow marketplace rules and use Glory for lawful shopping and selling activity.' },
       { title: 'Buying through an independent seller', body: 'Glory hosts independent seller listings and marketplace reporting. Online payments are currently unavailable. Contact Glory support for help with a previous purchase.' },
       { title: 'Product safety and reviews', body: 'Report unsafe products, misleading listings or suspicious reviews through Glory. Buyers can leave reviews after a confirmed marketplace interaction. Glory reviews reports and can remove listings or reviews that break marketplace rules.' },
-      { title: 'Seller fees', body: 'Glory may charge sellers for paid plans and sponsored placements. Checkout shows the fees and billing terms before payment.' },
+      { title: 'Seller fees', body: 'Glory may charge sellers a one-time activation fee before their first product upload and separately charge for optional subscriptions and ad placements. Checkout shows the fees and billing terms before payment.' },
     ],
   },
   cookies: {

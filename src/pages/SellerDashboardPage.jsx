@@ -89,8 +89,9 @@ const emptySellerPayments = {
   billingProvider: 'stripe',
   billingEnabled: false,
   activation: {
-    required: false,
-    feePence: 4900,
+    required: true,
+    paymentAvailable: false,
+    feePence: 0,
     currency: 'GBP',
     status: 'unpaid'
   },
@@ -389,14 +390,15 @@ const SellerDashboardPage = () => {
     let active = true
     setPaymentAction('activation-verify')
     verifySellerActivation(sessionId)
-      .then(async () => {
+      .then(async ({ data: payment }) => {
         if (!active) return
         await refreshSellerPaymentStatus()
         const { data } = await getUserProfile()
         if (!active) return
         setSellerProfile(normalizeSellerProfile(data.sellerProfile))
         login(data)
-        setSuccess('Seller activation payment confirmed.')
+        if (['paid', 'waived'].includes(payment.activationStatus)) setSuccess('Seller activation confirmed. You can now upload products.')
+        else setError('Your activation payment is still being confirmed. Refresh the dashboard shortly.')
         setSearchParams({}, { replace: true })
       })
       .catch((err) => {
@@ -911,6 +913,7 @@ const SellerDashboardPage = () => {
   }
 
   const handleSellerActivation = async () => {
+    if (paymentAction || !sellerPayments.activation.paymentAvailable) return
     setPaymentAction('activation')
     setError('')
     try {
@@ -1104,6 +1107,7 @@ const SellerDashboardPage = () => {
   const inventoryValue = products.reduce((sum, product) => sum + Number(product.price || 0) * Number(product.countInStock || 0), 0)
   const sellerMeta = sellerStatusMeta(sellerProfile.verificationStatus)
   const twoFactorEnabled = Boolean(user?.twoFactorEnabled)
+  const activationPrice = formatMinorCurrency(sellerPayments.activation.feePence, sellerPayments.activation.currency)
   const activationReady = !sellerPayments.activation.required
     || ['paid', 'waived'].includes(sellerPayments.activation.status)
   const sellerPlans = Array.isArray(sellerPayments.sellerPlans) ? sellerPayments.sellerPlans : []
@@ -1218,7 +1222,7 @@ const SellerDashboardPage = () => {
             onClick={openNewProductForm}
             className='glory-btn glory-dashboard-primary-action'
             disabled={!sellerCanSubmitProducts}
-            title={sellerCanSubmitProducts ? 'Add a listing' : 'Complete seller verification and 2FA first'}
+            title={sellerCanSubmitProducts ? 'Add a listing' : 'Finish seller setup and activation first'}
           >
             <FiPlus size={16} /> Add Listing
           </button>
@@ -1246,9 +1250,10 @@ const SellerDashboardPage = () => {
           <div className='glory-dashboard-callout glory-dashboard-security-gate'>
             <span className='glory-dashboard-security-icon'><FiShield size={21} /></span>
             <div>
-              <strong>Finish seller security before listing products.</strong>
+              <strong>{sellerProfile.verificationStatus === 'verified' && twoFactorEnabled && !activationReady ? 'Activate selling before uploading products.' : 'Finish seller security before listing products.'}</strong>
               <span>
                 Glory requires a hosted identity check, approved store evidence, verified email and 2FA before listing submissions open.
+                {!activationReady && sellerPayments.activation.feePence > 0 && ` A one-time activation fee of ${activationPrice} is due before your first upload.`}
               </span>
             </div>
             <div className='glory-dashboard-security-actions'>
@@ -1266,9 +1271,9 @@ const SellerDashboardPage = () => {
                 </button>
               )}
               {sellerProfile.verificationStatus === 'verified' && twoFactorEnabled && !activationReady && (
-                <button type='button' onClick={handleSellerActivation}>
-                  Activate selling
-                </button>
+                sellerPayments.activation.paymentAvailable
+                  ? <button type='button' onClick={handleSellerActivation} disabled={paymentAction !== ''}>Pay {activationPrice} and activate selling</button>
+                  : <span>Seller activation checkout is currently unavailable.</span>
               )}
             </div>
           </div>
@@ -1629,9 +1634,10 @@ const SellerDashboardPage = () => {
                   <span><FiDollarSign size={18} /></span>
                   <div><strong>Seller activation</strong><small>One-time platform access</small></div>
                 </div>
-                <div className='glory-commerce-amount'>{formatMinorCurrency(sellerPayments.activation.feePence, sellerPayments.activation.currency)}</div>
-                <p>This separate access fee only applies when Glory enables paid activation.</p>
-                {!activationReady && (
+                {!activationReady && <div className='glory-commerce-amount'>{activationPrice}</div>}
+                <p>{activationReady ? 'Your selling access is active.' : 'Pay once after verification to unlock product uploads.'} Starter has no monthly subscription fee.</p>
+                {!activationReady && !sellerPayments.activation.paymentAvailable && <p role='status'>Seller activation checkout is currently unavailable.</p>}
+                {!activationReady && sellerPayments.activation.paymentAvailable && (
                   <button type='button' onClick={handleSellerActivation} disabled={paymentAction !== '' || sellerProfile.verificationStatus !== 'verified' || !twoFactorEnabled} className='glory-btn'>
                     {paymentAction.startsWith('activation') ? 'Checking payment...' : 'Pay activation fee'}
                   </button>

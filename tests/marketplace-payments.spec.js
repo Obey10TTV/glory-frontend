@@ -111,6 +111,34 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+test('registration discloses the activation fee and payment unlocks the first listing', async ({ page }) => {
+  await installApiMocks(page, seller)
+  await page.route('**/api/marketplace/config?**', route => route.fulfill({ json: {
+    marketCode: 'GB', sellerActivationRequired: true, sellerActivationFeeMinor: 5000
+  } }))
+  await page.goto('/register?type=seller')
+  await expect(page.getByText('Creating a seller account is free. Pay a one-time activation fee of £50.00 after verification, before your first product upload.')).toBeVisible({ timeout: 15000 })
+  await expect(page.getByRole('button', { name: 'Create Account' })).toBeVisible()
+
+  let activated = false
+  await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), seller)
+  await page.route('**/api/marketplace/seller/status', route => route.fulfill({ json: {
+    ...sellerAccessStatus, activation: { required: true, paymentAvailable: true, status: activated ? 'paid' : 'unpaid', feePence: 5000, currency: 'GBP' },
+    promotionPlans: [homepagePromotionPlan]
+  } }))
+  await page.route('**/api/stripe/seller/activation', route => route.fulfill({ json: { url: '/seller?activation=success&session_id=cs_test' } }))
+  await page.route('**/api/stripe/seller/activation/verify/cs_test', route => {
+    activated = true
+    return route.fulfill({ json: { paymentStatus: 'paid', activationStatus: 'paid' } })
+  })
+  await page.goto('/seller')
+  await expect(page.getByRole('heading', { name: 'Seller Dashboard' })).toBeVisible({ timeout: 20000 })
+  await expect(page.getByRole('button', { name: 'Add Listing' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Pay £50.00 and activate selling' }).click({ timeout: 20000 })
+  await expect(page.getByText('Seller activation confirmed. You can now upload products.')).toBeVisible({ timeout: 15000 })
+  await expect(page.getByRole('button', { name: 'Add Listing' })).toBeEnabled()
+})
+
 test('seller sees growth plans and archived conversations', async ({ page }) => {
   await page.addInitScript((profile) => {
     localStorage.setItem('gloryUser', JSON.stringify(profile))

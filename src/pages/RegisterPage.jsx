@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useUser } from '../context/UserContext'
 import {
   authenticateWithGoogle,
+  getMarketplaceConfig,
   linkGoogleAccount,
   registerUser,
   resendVerificationOtp,
@@ -10,6 +11,7 @@ import {
   verifyLoginTwoFactor
 } from '../api'
 import Message from '../components/Message'
+import SellerActivationNotice from '../components/SellerActivationNotice'
 import { FiEye, FiEyeOff, FiMail, FiPackage, FiRefreshCw, FiShield, FiShoppingBag } from 'react-icons/fi'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useMarket } from '../context/MarketContext'
@@ -35,6 +37,7 @@ const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isSeller, setIsSeller] = useState(() => searchParams.get('type') === 'seller')
+  const [activationConfig, setActivationConfig] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -44,6 +47,15 @@ const RegisterPage = () => {
   const [linkPassword, setLinkPassword] = useState('')
   const [showLinkPassword, setShowLinkPassword] = useState(false)
   const [otp, setOtp] = useState('')
+
+  useEffect(() => {
+    if (!isSeller) return undefined
+    let active = true
+    getMarketplaceConfig(market.code)
+      .then(({ data }) => { if (active) setActivationConfig(data) })
+      .catch(() => { if (active) setActivationConfig(null) })
+    return () => { active = false }
+  }, [isSeller, market.code])
 
   const finishLogin = (data) => {
     login(data)
@@ -377,6 +389,7 @@ const RegisterPage = () => {
               </div>
             )}
 
+            {isSeller && <div className='glory-form-help'><SellerActivationNotice config={activationConfig} market={market} /></div>}
             <p className='glory-form-help'>
               Read the <Link to='/privacy'>Privacy Policy</Link> to learn how Glory uses your account and seller information.
             </p>
