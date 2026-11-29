@@ -226,14 +226,24 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('UK latest arrivals scroll within one row on desktop and phones', async ({ page }) => {
+test('both UK product rows scroll independently on desktop and phones without category chips', async ({ page }) => {
   const listings = Array.from({ length: 8 }, (_, index) => ({
     ...listing,
     _id: `arrival-${index}`,
     name: `New conditioner ${index + 1}`,
     image: '/images/products/mielle-rosemary-mint-oil.webp',
   }))
-  await installMocks(page, { listings: [{ ...listings[0], _id: 'unphotographed', name: 'Unphotographed product', image: '' }, ...listings] })
+  await installMocks(page)
+  await page.route('**/api/products?*', route => {
+    const { searchParams } = new URL(route.request().url())
+    if (searchParams.get('limit') !== '48') return route.fallback()
+    const secondPage = searchParams.get('page') === '2'
+    const unphotographed = { ...listings[0], _id: 'unphotographed', name: 'Unphotographed product', image: '' }
+    return route.fulfill({ json: {
+      items: secondPage ? listings.slice(4) : [unphotographed, ...listings.slice(0, 4)],
+      pagination: { pages: 2, total: 9 },
+    } })
+  })
   const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
   const cards = arrivals.locator('.glory-product-card')
 
@@ -241,7 +251,8 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
   for (const width of [1920, 430, 390, 320]) {
     await page.setViewportSize({ width, height: 780 })
     await page.goto('/gb')
-    await expect(cards).toHaveCount(8, { timeout: 15000 })
+    await expect(cards).toHaveCount(9, { timeout: 15000 })
+    await expect(arrivals.getByLabel('Filter new arrivals by category')).toHaveCount(0)
     const layout = await track.evaluate(element => ({
       overflowing: element.scrollWidth > element.clientWidth,
       pageWidth: document.documentElement.scrollWidth,
@@ -256,18 +267,27 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
     expect(layout.trackLeft).toBe(0)
     expect(layout.trackWidth).toBe(layout.viewportWidth)
     expect(layout.cardTops.every(top => top === layout.cardTops[0])).toBe(true)
-    expect(layout.visibleCards).toBeLessThan(8)
+    expect(layout.visibleCards).toBeLessThan(9)
     await arrivals.getByRole('button', { name: 'Next products' }).click()
     await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeGreaterThan(100)
     expect(await page.evaluate(() => window.scrollX)).toBe(0)
     await arrivals.getByRole('button', { name: 'Previous products' }).click()
     await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
-    await expect(cards.first().locator('.glory-product-card-name')).toHaveCSS('font-size', width <= 640 ? '15px' : '16px')
-    await expect(cards.first().locator('.glory-product-image-frame')).toHaveCSS('overflow', 'hidden')
-    await expect(cards.first().locator('.glory-product-media')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
-    await expect(arrivals.getByText('Unphotographed product', { exact: true })).toHaveCount(0)
+    const photographed = cards.filter({ hasText: 'New conditioner 1' }).first()
+    await expect(photographed.locator('.glory-product-card-name')).toHaveCSS('font-size', width <= 640 ? '15px' : '16px')
+    await expect(photographed.locator('.glory-product-image-frame')).toHaveCSS('overflow', 'hidden')
+    await expect(photographed.locator('.glory-product-media')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(arrivals.getByText('Unphotographed product', { exact: true })).toHaveCount(1)
 
-    const favourite = page.getByRole('region', { name: 'Most wanted.' }).locator('.glory-product-card').first()
+    const wanted = page.getByRole('region', { name: 'Most wanted.' })
+    await expect(wanted.locator('.glory-product-card')).toHaveCount(9)
+    const wantedTrack = wanted.getByRole('group', { name: 'Scrollable products' })
+    await wanted.getByRole('button', { name: 'Next products' }).click()
+    await expect.poll(() => wantedTrack.evaluate(element => element.scrollLeft)).toBeGreaterThan(100)
+    expect(await track.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
+    await wanted.getByRole('button', { name: 'Previous products' }).click()
+    await expect.poll(() => wantedTrack.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
+    const favourite = wanted.locator('.glory-product-card').filter({ hasText: 'New conditioner 1' }).first()
     const picture = await favourite.locator('.glory-product-media').boundingBox()
     const listingButton = await favourite.locator('.glory-compact-listing-link').boundingBox()
     expect(picture.width).toBeGreaterThanOrEqual(146)
@@ -306,6 +326,31 @@ test('a product reference photo renders on desktop and mobile when the listing h
     expect(photoBounds.width).toBeLessThan(width)
     expect(listingButton.y - (photoBounds.y + photoBounds.height)).toBeGreaterThanOrEqual(10)
   }
+})
+
+test('a seeded listing has a labelled AI cutout and a seller photo takes precedence', async ({ page }) => {
+  const illustrated = {
+    ...listing,
+    _id: '6a1aec0cfab7706bebb46e34',
+    name: 'Gua Sha & Jade Roller Set',
+    brand: 'Mount Lai',
+    category: 'Tools & Accessories',
+    marketCode: 'GB',
+    image: '',
+  }
+  await installMocks(page, { listings: [illustrated] })
+  await page.route('**/api/products/' + illustrated._id, route => route.fulfill({ json: {
+    ...illustrated, image: '/images/flags/gb.svg'
+  } }))
+  await page.goto('/gb')
+  const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
+  const image = arrivals.getByRole('img', { name: 'Gua Sha & Jade Roller Set, AI illustration' })
+  await image.scrollIntoViewIfNeeded()
+  await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+  await expect(arrivals.getByText('AI illustration', { exact: true })).toBeVisible()
+  await arrivals.getByRole('button', { name: 'View Gua Sha & Jade Roller Set listing', exact: true }).click()
+  await expect(page.getByRole('img', { name: 'Gua Sha & Jade Roller Set', exact: true })).toHaveAttribute('src', '/images/flags/gb.svg')
+  await expect(page.getByText('AI illustration.', { exact: false })).toHaveCount(0)
 })
 
 test('regional heroes start with WebP images and play the film only when selected', async ({ page }) => {

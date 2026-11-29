@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { FiArrowRight, FiHeart, FiStar } from 'react-icons/fi'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
-import { getProductCardImageUrls, getReferenceProductPhoto } from '../utils/productImage'
+import { getProductCardImageUrls, getProductReferenceImage } from '../utils/productImage'
 import { getMarket } from '../data/markets'
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
 
@@ -13,8 +13,10 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
   const [imageIndex, setImageIndex] = useState(0)
   const imageUrls = getProductCardImageUrls(product)
   const imageUrl = imageUrls[imageIndex]
-  const reference = getReferenceProductPhoto(product)
+  const reference = getProductReferenceImage(product)
   const showsReference = Boolean(reference && imageUrl === reference.image)
+  const referenceLabel = reference?.illustration ? 'AI illustration' : 'Reference photo'
+  const referenceAlt = reference?.illustration ? `${product.name}, AI illustration` : `${product.name}, ${reference?.description} reference photo`
   const listingMarket = showMarket ? getMarket(product.marketCode) : null
 
   useEffect(() => {
@@ -69,7 +71,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
         <div className='glory-product-image-frame'>
           {imageUrl ? <img
             src={imageUrl}
-            alt={showsReference ? `${product.name}, ${reference.description} reference photo` : product.name}
+            alt={showsReference ? referenceAlt : product.name}
             loading='lazy'
             width='600'
             height='800'
@@ -104,7 +106,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
             }}
           />
         </button>
-        {compact && showsReference && <span className='glory-product-reference-label'>Reference photo</span>}
+        {compact && showsReference && <span className='glory-product-reference-label'>{referenceLabel}</span>}
         {!compact && listingButton}
       </div>
       <div className='glory-product-card-content' style={{ padding: '12px 14px' }}>
@@ -134,7 +136,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
             fontSize: '13px', color: '#635852', marginBottom: '8px'
           }}>
             {product.category}{listingMarket && ` · ${listingMarket.name}`}
-            {showsReference && <span className='glory-product-reference-label'>Reference photo</span>}
+            {showsReference && <span className='glory-product-reference-label'>{referenceLabel}</span>}
           </div>
         )}
         <div className='glory-product-card-footer' style={{

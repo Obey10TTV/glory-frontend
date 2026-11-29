@@ -19,7 +19,7 @@ import { getProduct, getReviews, reportListing, reportReview, startConversation 
 import { useUser } from '../context/UserContext'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
-import { getProductImageBackground, getProductImageUrl, getProductOriginalImageUrl, getReferenceProductPhoto } from '../utils/productImage'
+import { getProductImageBackground, getProductImageUrl, getProductOriginalImageUrl, getProductReferenceImage } from '../utils/productImage'
 import { ProductSeo } from '../components/Seo'
 
 const paymentMethodLabels = {
@@ -176,7 +176,7 @@ const ProductDetailPage = () => {
     ...(product.images || []),
     ...(product.variants || []).map(variant => variant.image),
   ].filter(Boolean))]
-  const referencePhoto = getReferenceProductPhoto(product)
+  const referencePhoto = getProductReferenceImage(product)
   const showsReference = Boolean(referencePhoto && activeImage === referencePhoto.image)
   const displayPrice = selectedVariant?.price || product.price
   const hasReviews = Number(product.numReviews || reviews.length) > 0
@@ -226,7 +226,9 @@ const ProductDetailPage = () => {
             <div className={`glory-product-primary-image${activeImage ? '' : ' is-without-photo'}`}>
               {activeImage ? <img
                 src={activeImage}
-                alt={showsReference ? `${product.name}, ${referencePhoto.description} reference photo` : product.name}
+                alt={showsReference
+                  ? (referencePhoto.illustration ? `${product.name}, AI illustration` : `${product.name}, ${referencePhoto.description} reference photo`)
+                  : product.name}
                 width='900'
                 height='900'
                 fetchPriority='high'
@@ -254,9 +256,15 @@ const ProductDetailPage = () => {
 
             {showsReference && (
               <p className='glory-product-reference-credit'>
-                Reference photo shown for the {referencePhoto.description} version. Confirm packaging and size with the seller.
-                {' Photo by '}<a href={referencePhoto.source}>{referencePhoto.credit}</a>
-                {' · '}<a href={referencePhoto.license}>CC BY-SA 3.0</a>{' · Background removed.'}
+                {referencePhoto.illustration ? (
+                  <>AI illustration. Confirm the exact product and packaging with the seller.</>
+                ) : (
+                  <>
+                    Reference photo shown for the {referencePhoto.description} version. Confirm packaging and size with the seller.
+                    {' Photo by '}<a href={referencePhoto.source}>{referencePhoto.credit}</a>
+                    {' · '}<a href={referencePhoto.license}>CC BY-SA 3.0</a>{' · Background removed.'}
+                  </>
+                )}
               </p>
             )}
 

@@ -23,7 +23,6 @@
 }
 
 .glory-home-product-section .glory-home-section-heading-v3,
-.glory-home-product-section .glory-home-filter-v3,
 .glory-home-product-section .glory-home-empty-v3,
 .glory-home-product-section .glory-home-catalog-alert {
   margin-inline: var(--glory-product-gutter);
@@ -301,7 +300,6 @@
   font-size: clamp(1rem, 1.3vw, 1.125rem);
 }
 
-.glory-home-v3 .glory-home-filter-v3 button,
 .glory-home-v3 .glory-home-text-link,
 .glory-product-card .glory-product-cta {
   font-size: 0.875rem !important;

@@ -10,7 +10,7 @@ import { useMarket } from '../context/MarketContext'
 import { getMarket } from '../data/markets'
 import { formatCurrency } from '../utils/currency'
 import { getWishlistIds } from '../utils/wishlist'
-import { getProductCardImageUrl } from '../utils/productImage'
+import { getProductCardImageUrl, getProductReferenceImage } from '../utils/productImage'
 
 const Navbar = () => {
   const { user, logout } = useUser()
@@ -210,10 +210,12 @@ const Navbar = () => {
       {searchResults?.items.map((product) => {
         const listingMarket = product.marketCode ? getMarket(product.marketCode) : market
         const photo = getProductCardImageUrl(product)
+        const reference = getProductReferenceImage(product)
+        const illustrated = reference?.illustration && reference.image === photo
         return (
           <Link key={product._id} className='glory-search-suggestion' to={`/products/${product._id}`} onClick={finishSearch}>
             {photo && <img src={photo} alt='' width={42} height={42} />}
-            <span><strong>{product.name}</strong><small>{[product.brand, product.category, searchResults.outsideMarket && listingMarket.name].filter(Boolean).join(' · ')}</small></span>
+            <span><strong>{product.name}</strong><small>{[product.brand, product.category, illustrated && 'AI illustration', searchResults.outsideMarket && listingMarket.name].filter(Boolean).join(' · ')}</small></span>
             <b>{formatCurrency(product.price, product.currency || listingMarket.currency, listingMarket.locale)}</b>
           </Link>
         )

@@ -18,7 +18,6 @@ import ProductCard from '../components/ProductCard'
 import Loader from '../components/Loader'
 import { getHomepagePromotions, getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
-import { getProductCardImageUrl } from '../utils/productImage'
 
 const HomeProductRail = ({ products }) => {
   const trackRef = useRef(null)
@@ -168,17 +167,7 @@ const marketSectionContent = {
   }
 }
 
-const categoryOrder = [
-  'Skincare',
-  'Makeup',
-  'Haircare',
-  'Nails',
-  'Lashes',
-  'Fragrance',
-  'Body Care',
-  'Body Liquid',
-  'Tools & Accessories',
-]
+const HOME_PRODUCT_LIMIT = 12
 
 const editorialStories = [
   {
@@ -272,12 +261,12 @@ const HomePage = () => {
   const [sponsoredHero, setSponsoredHero] = useState(null)
   const [loading, setLoading] = useState(true)
   const [catalogError, setCatalogError] = useState('')
-  const [arrivalCategory, setArrivalCategory] = useState('All')
   const [activeSlide, setActiveSlide] = useState(0)
   const [readyHeroMedia, setReadyHeroMedia] = useState(() => new Set())
   const [heroPaused, setHeroPaused] = useState(false)
   const [heroMotionPaused, setHeroMotionPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const catalogueRequest = useRef(null)
   const heroSwipeStartX = useRef(null)
   const heroActionPath = useRef('')
   const regionalContent = marketSectionContent[market.code] || marketSectionContent.GB
@@ -343,16 +332,28 @@ const HomePage = () => {
   }, [market.code, sponsoredHero?.id])
 
   const loadProducts = useCallback(async () => {
+    catalogueRequest.current?.abort()
+    const controller = new AbortController()
+    catalogueRequest.current = controller
     setLoading(true)
     try {
-      const { data } = await getProducts({ market: market.code }, { timeout: 8000 })
-      setProducts(Array.isArray(data) ? data : (data.items || []))
+      const params = { market: market.code, limit: 48 }
+      const options = { timeout: 12000, signal: controller.signal }
+      const { data } = await getProducts(params, options)
+      const listings = new Map((Array.isArray(data) ? data : (data.items || [])).map(product => [product._id, product]))
+      for (let page = 2; page <= data.pagination?.pages; page++) {
+        const result = await getProducts({ ...params, page }, options)
+        for (const product of result.data.items || []) listings.set(product._id, product)
+      }
+      if (controller.signal.aborted) return
+      setProducts([...listings.values()])
       setCatalogError('')
-    } catch (error) {
+    } catch {
+      if (controller.signal.aborted) return
       setProducts([])
       setCatalogError('Live products are temporarily unavailable. The rest of Glory is still open to explore.')
     } finally {
-      setLoading(false)
+      if (!controller.signal.aborted) setLoading(false)
     }
   }, [market.code])
 
@@ -375,6 +376,7 @@ const HomePage = () => {
   useEffect(() => {
     loadProducts()
     loadSponsoredProducts()
+    return () => catalogueRequest.current?.abort()
   }, [loadProducts, loadSponsoredProducts])
 
   useEffect(() => {
@@ -438,19 +440,7 @@ const HomePage = () => {
     return counts
   }, {}), [sortedProducts])
 
-  const arrivalCategories = useMemo(() => [
-    'All',
-    ...categoryOrder.filter((category) => categoryCounts[category]),
-    ...Object.keys(categoryCounts).filter((category) => !categoryOrder.includes(category)),
-  ], [categoryCounts])
-
-  const photographedProducts = useMemo(() => sortedProducts.filter(getProductCardImageUrl), [sortedProducts])
-
-  const latestProducts = useMemo(() => photographedProducts
-    .filter((product) => arrivalCategory === 'All' || product.category === arrivalCategory)
-    .slice(0, 8), [arrivalCategory, photographedProducts])
-
-  const bestsellerProducts = useMemo(() => photographedProducts
+  const bestsellerProducts = useMemo(() => sortedProducts
     .slice()
     .sort((a, b) => {
       const ratingScore = (b.rating || 0) - (a.rating || 0)
@@ -459,7 +449,7 @@ const HomePage = () => {
       if (reviewScore !== 0) return reviewScore
       return getProductTime(b) - getProductTime(a)
     })
-    .slice(0, 4), [photographedProducts])
+    .slice(0, HOME_PRODUCT_LIMIT), [sortedProducts])
 
   const shopCategory = (category) => {
     navigate(`/products?category=${encodeURIComponent(category)}`)
@@ -696,29 +686,10 @@ const HomePage = () => {
               </button>
             </div>
 
-            {arrivalCategories.length > 1 && (
-              <div className='glory-home-filter-v3' aria-label='Filter new arrivals by category'>
-                {arrivalCategories.map((category) => (
-                  <button
-                    key={category}
-                    type='button'
-                    className={arrivalCategory === category ? 'is-active' : ''}
-                    onClick={() => setArrivalCategory(category)}
-                    aria-pressed={arrivalCategory === category}
-                  >
-                    {category}
-                    {category !== 'All' && <span>{categoryCounts[category]}</span>}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {renderCatalogState(
-              latestProducts,
-              arrivalCategory === 'All'
-                ? (sortedProducts.length ? 'Product photos are being prepared.' : `New listings for ${market.name} are being prepared.`)
-                : `Browse the catalogue for ${arrivalCategory.toLowerCase()} listings.`,
-              `${market.code}-${arrivalCategory}`
+              sortedProducts,
+              `New listings for ${market.name} are being prepared.`,
+              market.code
             )}
           </div>
         </section>

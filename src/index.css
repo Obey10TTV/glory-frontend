@@ -8656,65 +8656,7 @@ button {
 .glory-home-new-in.is-us { background: #fff1f0; border-top: 0; }
 .glory-home-new-in.is-ca { background: #f7fbfb; border-top: 0; }
 
-.glory-home-new-in.is-gb .glory-home-filter-v3 button.is-active { background: #4a363d; border-color: #4a363d; }
-.glory-home-new-in.is-us .glory-home-filter-v3 button.is-active { background: #9f254f; border-color: #9f254f; }
-.glory-home-new-in.is-ca .glory-home-filter-v3 button.is-active { background: #285661; border-color: #285661; }
-
-.glory-home-filter-v3 {
-  margin: -4px 0 28px;
-  padding: 0 0 3px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.glory-home-filter-v3::-webkit-scrollbar,
-.glory-home-department-rail::-webkit-scrollbar {
-  display: none;
-}
-
-.glory-home-filter-v3 button {
-  min-height: 40px;
-  flex: 0 0 auto;
-  border: 1px solid var(--glory-home-line);
-  border-radius: 999px;
-  padding: 0 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  color: #5f5853;
-  background: #fff;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
-}
-
-.glory-home-filter-v3 button:hover,
-.glory-home-filter-v3 button.is-active {
-  border-color: #171514;
-  color: #fff;
-  background: #171514;
-}
-
-.glory-home-filter-v3 button span {
-  min-width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: inherit;
-  background: rgba(23, 21, 20, 0.08);
-  font-size: 10px;
-}
-
-.glory-home-filter-v3 button.is-active span {
-  background: rgba(255, 255, 255, 0.17);
-}
+.glory-home-department-rail::-webkit-scrollbar { display: none; }
 
 .glory-home-product-grid-v3 {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
