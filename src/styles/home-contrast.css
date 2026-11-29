@@ -14,26 +14,75 @@
   text-shadow: 0 1px 12px rgba(20, 14, 12, 0.56);
 }
 
-/* Arrivals wrap into rows. Sponsored listings retain their horizontal rail. */
-.glory-home-arrivals-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 20px);
-}
-
-@media (min-width: 901px) {
-  .glory-home-new-in.is-us .glory-home-arrivals-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.glory-home-arrivals-grid > .glory-product-card {
+.glory-home-product-rail {
+  position: relative;
   min-width: 0;
 }
 
-@media (max-width: 900px) {
-  .glory-home-new-in .glory-home-arrivals-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.glory-home-product-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(220px, 29%, 350px);
+  gap: clamp(12px, 1.6vw, 22px);
+  padding-block: 5px 18px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.glory-home-product-track::-webkit-scrollbar { display: none; }
+
+.glory-home-product-track > .glory-product-card {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.glory-home-product-track:focus-visible {
+  outline: 2px solid #8a3557;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.glory-home-product-controls {
+  position: absolute;
+  inset: 38% 6px auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.glory-home-product-controls button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e6d9de;
+  border-radius: 50%;
+  background: #fff9fb;
+  color: #642942;
+  box-shadow: 0 4px 14px #30162422;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.glory-home-product-controls button:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .glory-home-product-track {
+    grid-auto-columns: clamp(154px, 55%, 236px);
+  }
+
+  .glory-home-product-controls {
+    inset-inline: 4px;
+  }
+
+  .glory-home-product-controls button {
+    width: 40px;
+    height: 40px;
   }
 }
 
@@ -83,7 +132,7 @@
 
 .glory-product-image-frame {
   position: absolute;
-  inset: 5%;
+  inset: clamp(14px, 3vw, 32px) clamp(16px, 4vw, 46px) calc(54px + clamp(8px, 1.6vw, 20px));
   border-radius: 10px;
   overflow: hidden;
 }

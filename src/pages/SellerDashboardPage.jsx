@@ -130,6 +130,7 @@ const emptyListingEvidence = {
 const emptyImageProcessing = {
   originalImageUrl: '',
   sourcePublicId: '',
+  cutoutPublicId: '',
   processedImageUrl: '',
   thumbnailImageUrl: '',
   cardImageUrl: '',
@@ -579,6 +580,7 @@ const SellerDashboardPage = () => {
   const handleImageUpload = async (event) => {
     const file = event.target.files[0]
     if (!file) return
+    event.target.value = ''
 
     setUploading(true)
     setError('')
@@ -604,19 +606,65 @@ const SellerDashboardPage = () => {
     try {
       const { data } = await reprocessProductImage({
         sourcePublicId: imageProcessing.sourcePublicId,
+        cutoutPublicId: imageProcessing.cutoutPublicId,
         originalImageUrl: image,
         presentationBackground: imageProcessing.presentationBackground,
         useProcessedImage: imageProcessing.useProcessedImage
       })
-      setImageProcessing(current => ({ ...current, ...data.imageProcessing }))
+      setImageProcessing(current => current.originalImageUrl === image ? { ...current, ...data.imageProcessing } : current)
     } catch (err) {
-      setImageProcessing(current => ({
+      setImageProcessing(current => current.originalImageUrl === image ? {
         ...current,
         processingStatus: 'failed',
         processingError: err.response?.data?.message || 'Glory Optimised could not be prepared.'
-      }))
+      } : current)
     }
   }
+
+  const { processingStatus, processedImageUrl, cardImageUrl } = imageProcessing
+  useEffect(() => {
+    if (!showProductForm || processingStatus !== 'processing' || !processedImageUrl) return undefined
+    let active = true
+    let retryTimer
+    let attempts = 0
+    const checks = [new Image(), new Image()]
+    const urls = [processedImageUrl, cardImageUrl || processedImageUrl]
+
+    const check = () => {
+      attempts++
+      const ready = checks.map(() => false)
+      checks.forEach((preview, index) => {
+        preview.onload = () => {
+          ready[index] = true
+          if (active && ready.every(Boolean)) {
+            window.clearTimeout(retryTimer)
+            setImageProcessing(current => current.processedImageUrl === processedImageUrl ? {
+              ...current, processingStatus: 'completed', backgroundRemoved: true, processingError: ''
+            } : current)
+          }
+        }
+        preview.src = urls[index]
+      })
+      retryTimer = window.setTimeout(() => {
+        if (attempts < 12) {
+          check()
+        } else if (active) {
+          setImageProcessing(current => current.processedImageUrl === processedImageUrl
+            ? { ...current, processingStatus: 'pending' }
+            : current)
+        }
+      }, 4000)
+    }
+    check()
+    return () => {
+      active = false
+      window.clearTimeout(retryTimer)
+      checks.forEach(preview => {
+        preview.onload = null
+        preview.removeAttribute('src')
+      })
+    }
+  }, [showProductForm, processingStatus, processedImageUrl, cardImageUrl])
 
   const handleGalleryUpload = async (event) => {
     const files = Array.from(event.target.files || []).slice(0, Math.max(0, 6 - images.length))
@@ -1908,10 +1956,12 @@ const SellerDashboardPage = () => {
                         <strong>Glory Optimised</strong>
                         <span>
                           {imageProcessing.processingStatus === 'processing'
-                            ? 'Optimising your product image...'
-                            : imageProcessing.processingStatus === 'failed'
-                              ? 'Your original is available in the listing gallery. Try another photo for the product card.'
-                              : 'Your product image is ready.'}
+                            ? 'Removing the background and preparing your cutout…'
+                            : imageProcessing.processingStatus === 'pending'
+                              ? 'The cutout is taking longer than usual. Check again or save the listing with the original for now.'
+                              : imageProcessing.processingStatus === 'failed'
+                                ? 'Glory kept the original photo. Retry background removal or upload a photo on a plain backdrop.'
+                                : 'Your product image is ready.'}
                         </span>
                       </div>
                       <span className={`glory-image-processing-status is-${imageProcessing.processingStatus}`}>
@@ -1925,22 +1975,15 @@ const SellerDashboardPage = () => {
                         <figcaption>Original</figcaption>
                       </figure>
                       <figure style={{ background: PRODUCT_IMAGE_BACKGROUNDS[imageProcessing.presentationBackground] }}>
-                        {imageProcessing.processedImageUrl && imageProcessing.processingStatus !== 'failed' && !imageProcessing.processingError ? (
+                        {imageProcessing.processedImageUrl && imageProcessing.processingStatus === 'completed' ? (
                           <img
                             src={imageProcessing.processedImageUrl}
                             alt='Glory optimised product preview'
-                            onLoad={() => setImageProcessing(current => (
-                              current.processingStatus === 'processing'
-                                ? { ...current, processingStatus: 'completed', backgroundRemoved: true, processingError: '' }
-                                : current
-                            ))}
-                            onError={() => setImageProcessing(current => (
-                              current.processingStatus === 'processing'
-                                ? { ...current, processingError: 'The product card will show the cutout when it is ready.' }
-                                : current
-                            ))}
+                            onError={() => setImageProcessing(current => current.processedImageUrl === imageProcessing.processedImageUrl
+                              ? { ...current, processingStatus: 'processing' }
+                              : current)}
                           />
-                        ) : <span>Original fallback</span>}
+                        ) : <span>{imageProcessing.processingStatus === 'processing' ? 'Preparing cutout…' : 'Original fallback'}</span>}
                         <figcaption>Glory Optimised</figcaption>
                       </figure>
                     </div>
@@ -1963,7 +2006,7 @@ const SellerDashboardPage = () => {
                           className={!imageProcessing.useProcessedImage ? 'is-active' : ''}
                           onClick={() => setImageProcessing(current => ({ ...current, useProcessedImage: false }))}
                         >Use original in gallery</button>
-                        <button type='button' onClick={handleReprocessImage} disabled={!imageProcessing.sourcePublicId || imageProcessing.processingStatus === 'processing'}>Reprocess image</button>
+                        <button type='button' onClick={handleReprocessImage} disabled={uploading || !imageProcessing.sourcePublicId || imageProcessing.processingStatus === 'processing'}>Reprocess image</button>
                       </div>
                       <div className='glory-image-processing-backgrounds' role='group' aria-label='Listing gallery backdrop'>
                         <span>Gallery backdrop</span>

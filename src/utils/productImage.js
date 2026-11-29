@@ -5,6 +5,33 @@ export const PRODUCT_IMAGE_BACKGROUNDS = {
 }
 
 const referencePhotos = {
+  '6a1aec0cfab7706bebb46e1e': {
+    name: 'Gentle Foaming Cleanser',
+    brand: 'Neutrogena',
+    image: '/images/products/neutrogena-ultra-gentle-foaming-cleanser.webp',
+    description: 'Ultra Gentle Daily Cleanser, Foaming Formula, 12 fl oz',
+    source: 'https://world.openbeautyfacts.org/product/0070501872956',
+    credit: 'openfoodfacts-contributors via Open Beauty Facts',
+    license: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  '6a1aec0cfab7706bebb46e20': {
+    name: 'Deep Moisture Hair Mask',
+    brand: 'Shea Moisture',
+    image: '/images/products/shea-moisture-raw-shea-deep-treatment-masque.webp',
+    description: 'Raw Shea Butter Deep Treatment Masque, 326 ml',
+    source: 'https://world.openbeautyfacts.org/product/7643022211660',
+    credit: 'openfoodfacts-contributors via Open Beauty Facts',
+    license: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  '6a1aec0cfab7706bebb46e22': {
+    name: 'Curl Defining Cream',
+    brand: 'Cantu',
+    image: '/images/products/cantu-coconut-curling-cream.webp',
+    description: 'Shea Butter Coconut Curling Cream, 12 oz',
+    source: 'https://world.openbeautyfacts.org/product/0817513010033',
+    credit: 'smoothie-app via Open Beauty Facts',
+    license: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
   '6a1aec0cfab7706bebb46e1f': {
     name: 'Rosemary Mint Hair Growth Oil',
     brand: 'Mielle',
@@ -34,8 +61,7 @@ export const getReferenceProductPhoto = (product) => {
 const isProcessedImageAvailable = (product) => {
   const processing = product?.imageProcessing
   return Boolean(
-    processing?.useProcessedImage !== false
-    && processing?.processedImageUrl
+    processing?.processedImageUrl
     && processing?.processingStatus !== 'failed'
     && processing?.processingStatus !== 'not_requested'
   )
@@ -43,7 +69,7 @@ const isProcessedImageAvailable = (product) => {
 
 export const getProductImageUrl = (product, size = 'card') => {
   const processing = product?.imageProcessing
-  if (!isProcessedImageAvailable(product)) {
+  if (processing?.useProcessedImage === false || !isProcessedImageAvailable(product)) {
     return getProductOriginalImageUrl(product) || getReferenceProductPhoto(product)?.image || ''
   }
 

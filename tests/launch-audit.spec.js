@@ -226,7 +226,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('UK latest arrivals wrap into full cards on desktop and phones', async ({ page }) => {
+test('UK latest arrivals scroll within one row on desktop and phones', async ({ page }) => {
   const listings = Array.from({ length: 8 }, (_, index) => ({
     ...listing,
     _id: `arrival-${index}`,
@@ -237,16 +237,25 @@ test('UK latest arrivals wrap into full cards on desktop and phones', async ({ p
   const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
   const cards = arrivals.locator('.glory-product-card')
 
-  for (const [width, columns] of [[1280, 3], [375, 2]]) {
+  const track = arrivals.getByRole('group', { name: 'Scrollable products' })
+  for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 780 })
     await page.goto('/gb')
     await expect(cards).toHaveCount(8)
-    const boxes = await cards.evaluateAll((items) => items.map((item) => {
-      const rect = item.getBoundingClientRect()
-      return { x: rect.x, y: rect.y, width: rect.width }
+    const layout = await track.evaluate(element => ({
+      overflowing: element.scrollWidth > element.clientWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      cardTops: [...element.children].map(card => card.offsetTop),
+      visibleCards: [...element.children].filter(card => card.offsetLeft < element.clientWidth).length,
     }))
-    expect(boxes.every((box) => box.width > 120 && box.x + box.width <= width)).toBe(true)
-    expect(boxes[columns].y).toBeGreaterThan(boxes[0].y)
+    expect(layout.overflowing).toBe(true)
+    expect(layout.pageWidth).toBe(width)
+    expect(layout.cardTops.every(top => top === layout.cardTops[0])).toBe(true)
+    expect(layout.visibleCards).toBeLessThan(8)
+    await arrivals.getByRole('button', { name: 'Next products' }).click()
+    await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeGreaterThan(100)
+    await arrivals.getByRole('button', { name: 'Previous products' }).click()
+    await expect.poll(() => track.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
     await expect(cards.first().locator('.glory-product-card-name')).toHaveCSS('font-size', '16px')
     await expect(cards.first().locator('.glory-product-image-frame')).toHaveCSS('overflow', 'hidden')
     await expect(cards.first().locator('.glory-product-media')).toHaveCSS('background-color', 'rgb(250, 248, 249)')
@@ -274,7 +283,10 @@ test('a product reference photo renders on desktop and mobile when the listing h
     await photo.scrollIntoViewIfNeeded()
     await expect.poll(() => photo.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
     await expect(arrivals.getByText('Reference photo', { exact: true })).toBeVisible()
-    expect((await photo.boundingBox()).width).toBeLessThan(width)
+    const photoBounds = await photo.boundingBox()
+    const listingButton = await arrivals.getByRole('button', { name: 'View African Black Soap Body Wash listing', exact: true }).boundingBox()
+    expect(photoBounds.width).toBeLessThan(width)
+    expect(listingButton.y - (photoBounds.y + photoBounds.height)).toBeGreaterThanOrEqual(10)
   }
 })
 
@@ -543,6 +555,44 @@ test('seller can report a missing payment and decline transaction confirmation',
   await page.getByRole('button', { name: 'Send confidential report' }).click()
   await expect(page.getByText(/Reference test-case/)).toBeVisible()
   expect(confirmationRequests).toHaveLength(0)
+})
+
+test('seller cutout preview recovers when the first processed image request is pending', async ({ page }) => {
+  const profile = makeSeller()
+  const original = '/images/flags/gb.svg'
+  const processed = '/test-seller-cutout.svg'
+  await page.addInitScript(user => localStorage.setItem('gloryUser', JSON.stringify(user)), profile)
+  await installMocks(page, { profile })
+  await page.route('**/api/upload', route => route.fulfill({ json: {
+    url: original,
+    imageProcessing: {
+      originalImageUrl: original,
+      sourcePublicId: 'glory-store/products/launch-seller/test-image',
+      processedImageUrl: processed,
+      cardImageUrl: processed,
+      processingStatus: 'processing',
+    }
+  } }))
+  let checks = 0
+  await page.route('**/test-seller-cutout.svg', route => {
+    checks++
+    if (checks === 1) return route.fulfill({ status: 423 })
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect x="10" y="10" width="20" height="20"/></svg>'
+    })
+  })
+  await page.goto('/seller')
+  await page.getByRole('button', { name: 'Add Listing', exact: true }).click()
+  await page.locator('.glory-upload-box input').setInputFiles({
+    name: 'product.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('upload fixture'),
+  })
+  await expect(page.getByText('Preparing cutout…', { exact: true })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Glory optimised product preview' })).toBeVisible({ timeout: 12000 })
+  await expect(page.getByRole('button', { name: 'Reprocess image' })).toBeEnabled()
+  expect(checks).toBeGreaterThanOrEqual(2)
 })
 
 test('unverified seller is gated while verified seller sees plans and cancelled checkout state', async ({ page }) => {

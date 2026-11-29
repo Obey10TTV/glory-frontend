@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
   FiArrowLeft,
@@ -18,6 +18,55 @@ import ProductCard from '../components/ProductCard'
 import Loader from '../components/Loader'
 import { getHomepagePromotions, getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
+
+const HomeProductRail = ({ products }) => {
+  const trackRef = useRef(null)
+  const trackId = useId()
+  const [edges, setEdges] = useState({ previous: false, next: false })
+
+  useEffect(() => {
+    const track = trackRef.current
+    const updateEdges = () => setEdges({
+      previous: track.scrollLeft > 2,
+      next: track.scrollLeft + track.clientWidth < track.scrollWidth - 2,
+    })
+    const resize = new ResizeObserver(updateEdges)
+    resize.observe(track)
+    Array.from(track.children).forEach(card => resize.observe(card))
+    track.addEventListener('scroll', updateEdges, { passive: true })
+    updateEdges()
+    return () => {
+      resize.disconnect()
+      track.removeEventListener('scroll', updateEdges)
+    }
+  }, [products])
+
+  const move = (direction) => {
+    const track = trackRef.current
+    const [first, second] = track.children
+    const step = second ? second.offsetLeft - first.offsetLeft : track.clientWidth
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    track.scrollBy({ left: direction * step, behavior: reduceMotion ? 'instant' : 'smooth' })
+  }
+
+  return (
+    <div className='glory-home-product-rail'>
+      <div className='glory-home-product-track' id={trackId} ref={trackRef} tabIndex={0} role='group' aria-label='Scrollable products'>
+        {products.map(product => <ProductCard key={product._id} product={product} />)}
+      </div>
+      {(edges.previous || edges.next) && (
+        <div className='glory-home-product-controls'>
+          <button type='button' aria-label='Previous products' aria-controls={trackId} disabled={!edges.previous} onClick={() => move(-1)}>
+            <FiArrowLeft size={19} aria-hidden='true' />
+          </button>
+          <button type='button' aria-label='Next products' aria-controls={trackId} disabled={!edges.next} onClick={() => move(1)}>
+            <FiArrowRight size={19} aria-hidden='true' />
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
 
 const categoryTiles = [
   {
@@ -413,7 +462,7 @@ const HomePage = () => {
     navigate(`/products?category=${encodeURIComponent(category)}`)
   }
 
-  const renderCatalogState = (items, emptyCopy, className = 'glory-product-grid glory-home-product-grid-v3') => {
+  const renderCatalogState = (items, emptyCopy, railKey) => {
     if (loading) return <Loader />
 
     if (catalogError) {
@@ -441,11 +490,7 @@ const HomePage = () => {
       )
     }
 
-    return (
-      <div className={className}>
-        {items.map((product) => <ProductCard key={product._id} product={product} />)}
-      </div>
-    )
+    return <HomeProductRail key={railKey} products={items} />
   }
 
   const selectedHero = heroSlides[activeSlide]
@@ -670,7 +715,7 @@ const HomePage = () => {
               arrivalCategory === 'All'
                 ? `New listings for ${market.name} are being prepared.`
                 : `No new ${arrivalCategory.toLowerCase()} listings in this market yet.`,
-              'glory-home-arrivals-grid'
+              `${market.code}-${arrivalCategory}`
             )}
           </div>
         </section>
@@ -689,9 +734,7 @@ const HomePage = () => {
                   <FiArrowRight size={16} aria-hidden='true' />
                 </button>
               </div>
-              <div className='glory-product-grid glory-home-product-grid-v3 glory-home-sponsored-grid'>
-                {sponsoredProducts.map((product) => <ProductCard key={`sponsored-${product._id}`} product={product} />)}
-              </div>
+              <HomeProductRail key={market.code} products={sponsoredProducts} />
             </div>
           </section>
         )}
@@ -779,7 +822,7 @@ const HomePage = () => {
                 <FiArrowRight size={16} aria-hidden='true' />
               </button>
             </div>
-            {renderCatalogState(bestsellerProducts, 'Community favourites are coming soon.')}
+            {renderCatalogState(bestsellerProducts, 'Community favourites are coming soon.', market.code)}
           </div>
         </section>
 
