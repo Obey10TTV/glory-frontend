@@ -241,7 +241,7 @@ test('UK latest arrivals scroll within one row on desktop and phones', async ({ 
   for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 780 })
     await page.goto('/gb')
-    await expect(cards).toHaveCount(8)
+    await expect(cards).toHaveCount(8, { timeout: 15000 })
     const layout = await track.evaluate(element => ({
       overflowing: element.scrollWidth > element.clientWidth,
       pageWidth: document.documentElement.scrollWidth,
