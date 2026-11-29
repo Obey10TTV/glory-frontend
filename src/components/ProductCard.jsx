@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { FiArrowRight, FiHeart, FiStar } from 'react-icons/fi'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
-import { getProductCardImageUrls } from '../utils/productImage'
+import { getProductCardImageUrls, getReferenceProductPhoto } from '../utils/productImage'
 import { getMarket } from '../data/markets'
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
 
@@ -13,6 +13,8 @@ const ProductCard = ({ product, showMarket = false }) => {
   const [imageIndex, setImageIndex] = useState(0)
   const imageUrls = getProductCardImageUrls(product)
   const imageUrl = imageUrls[imageIndex]
+  const reference = getReferenceProductPhoto(product)
+  const showsReference = Boolean(reference && imageUrl === reference.image)
   const listingMarket = showMarket ? getMarket(product.marketCode) : null
 
   useEffect(() => {
@@ -31,7 +33,7 @@ const ProductCard = ({ product, showMarket = false }) => {
 
   return (
     <div
-      className='glory-product-card'
+      className={`glory-product-card${imageUrl ? '' : ' is-without-photo'}`}
       onClick={() => navigate(`/products/${product._id}`)}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return
@@ -51,15 +53,11 @@ const ProductCard = ({ product, showMarket = false }) => {
         border: '0.5px solid #f0f0f0',
       }}
     >
-      <div className='glory-product-media' style={{
-        width: '100%', aspectRatio: '3/4',
-        overflow: 'hidden',
-        position: 'relative'
-      }}>
+      <div className={`glory-product-media${imageUrl ? '' : ' is-without-photo'}`}>
         <div className='glory-product-image-frame'>
           {imageUrl ? <img
             src={imageUrl}
-            alt={product.name}
+            alt={showsReference ? `${product.name}, ${reference.description} reference photo` : product.name}
             loading='lazy'
             width='600'
             height='800'
@@ -142,6 +140,7 @@ const ProductCard = ({ product, showMarket = false }) => {
           marginBottom: '8px'
         }}>
           {product.category}{listingMarket && ` · ${listingMarket.name}`}
+          {showsReference && <span className='glory-product-reference-label'>Reference photo</span>}
         </div>
         <div className='glory-product-card-footer' style={{
           display: 'flex', alignItems: 'center',

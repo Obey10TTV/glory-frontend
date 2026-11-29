@@ -231,6 +231,7 @@ test('UK latest arrivals wrap into full cards on desktop and phones', async ({ p
     ...listing,
     _id: `arrival-${index}`,
     name: `New conditioner ${index + 1}`,
+    image: '',
   }))
   await installMocks(page, { listings })
   const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
@@ -248,8 +249,32 @@ test('UK latest arrivals wrap into full cards on desktop and phones', async ({ p
     expect(boxes[columns].y).toBeGreaterThan(boxes[0].y)
     await expect(cards.first().locator('.glory-product-card-name')).toHaveCSS('font-size', '16px')
     await expect(cards.first().locator('.glory-product-image-frame')).toHaveCSS('overflow', 'hidden')
-    await expect(cards.first().locator('.glory-product-media')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(cards.first().locator('.glory-product-media')).toHaveCSS('background-color', 'rgb(250, 248, 249)')
+    expect((await cards.first().locator('.glory-product-media').boundingBox()).height).toBeLessThanOrEqual(184)
     await expect(cards.first().getByText('Product photo unavailable')).toBeVisible()
+  }
+})
+
+test('a product reference photo renders on desktop and mobile when the listing has no photo', async ({ page }) => {
+  const referenceListing = {
+    ...listing,
+    _id: '6a1aec0cfab7706bebb46e32',
+    name: 'African Black Soap Body Wash',
+    brand: 'Shea Moisture',
+    marketCode: 'GB',
+    category: 'Body Liquid',
+    image: '',
+  }
+  await installMocks(page, { listings: [referenceListing] })
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 780 })
+    await page.goto('/gb')
+    const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
+    const photo = arrivals.getByRole('img', { name: /African Black Soap Body Wash.*reference photo/ })
+    await photo.scrollIntoViewIfNeeded()
+    await expect.poll(() => photo.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
+    await expect(arrivals.getByText('Reference photo', { exact: true })).toBeVisible()
+    expect((await photo.boundingBox()).width).toBeLessThan(width)
   }
 })
 

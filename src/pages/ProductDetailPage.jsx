@@ -19,7 +19,7 @@ import { getProduct, getReviews, reportListing, reportReview, startConversation 
 import { useUser } from '../context/UserContext'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
-import { getProductImageBackground, getProductImageUrl, getProductOriginalImageUrl } from '../utils/productImage'
+import { getProductImageBackground, getProductImageUrl, getProductOriginalImageUrl, getReferenceProductPhoto } from '../utils/productImage'
 import { ProductSeo } from '../components/Seo'
 
 const paymentMethodLabels = {
@@ -176,6 +176,8 @@ const ProductDetailPage = () => {
     ...(product.images || []),
     ...(product.variants || []).map(variant => variant.image),
   ].filter(Boolean))]
+  const referencePhoto = getReferenceProductPhoto(product)
+  const showsReference = Boolean(referencePhoto && activeImage === referencePhoto.image)
   const displayPrice = selectedVariant?.price || product.price
   const hasReviews = Number(product.numReviews || reviews.length) > 0
   const sellerProfile = product.seller?.sellerProfile || {}
@@ -221,10 +223,10 @@ const ProductDetailPage = () => {
 
         <section className='glory-product-stage'>
           <div className='glory-product-gallery'>
-            <div className='glory-product-primary-image'>
+            <div className={`glory-product-primary-image${activeImage ? '' : ' is-without-photo'}`}>
               {activeImage ? <img
                 src={activeImage}
-                alt={product.name}
+                alt={showsReference ? `${product.name}, ${referencePhoto.description} reference photo` : product.name}
                 width='900'
                 height='900'
                 fetchPriority='high'
@@ -235,8 +237,9 @@ const ProductDetailPage = () => {
                   filter: 'drop-shadow(0 14px 20px rgba(23, 21, 20, 0.12))'
                 }}
                 onError={(event) => {
+                  const current = event.currentTarget.getAttribute('src')
                   const original = getProductOriginalImageUrl(product)
-                  setActiveImage(event.currentTarget.src !== original ? original : '')
+                  setActiveImage(current === referencePhoto?.image ? '' : (original !== current && original) || referencePhoto?.image || '')
                 }}
               /> : <ProductPhotoPlaceholder />}
               <button
@@ -248,6 +251,14 @@ const ProductDetailPage = () => {
                 <FiHeart size={19} />
               </button>
             </div>
+
+            {showsReference && (
+              <p className='glory-product-reference-credit'>
+                Reference photo shown for the {referencePhoto.description} version. Confirm packaging and size with the seller.
+                {' Photo by '}<a href={referencePhoto.source}>{referencePhoto.credit}</a>
+                {' · '}<a href={referencePhoto.license}>CC BY-SA 3.0</a>{' · Background removed.'}
+              </p>
+            )}
 
             {galleryImages.length > 1 && (
               <div className='glory-product-thumbnail-rail' aria-label='Product gallery'>
