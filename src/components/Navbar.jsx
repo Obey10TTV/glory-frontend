@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router'
+import { useCart } from '../context/CartContext'
 import { useUser } from '../context/UserContext'
 import { useState, useEffect, useRef } from 'react'
-import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiMessageCircle, FiSearch } from 'react-icons/fi'
+import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiMessageCircle, FiSearch, FiShoppingBag } from 'react-icons/fi'
 import { getProductSuggestions } from '../api'
 import useIsMobile from '../hooks/useIsMobile'
 import MarketFlag from './MarketFlag'
@@ -14,6 +15,7 @@ import { getProductCardImageUrl, getProductReferenceImage } from '../utils/produ
 
 const Navbar = () => {
   const { user, logout } = useUser()
+  const { totalItems } = useCart()
   const { market } = useMarket()
   const navigate = useNavigate()
   const isMobile = useIsMobile(1024)
@@ -449,6 +451,11 @@ const Navbar = () => {
                 {!isMobile && <span style={{ fontSize: '12px', fontWeight: '600', color: '#111' }}>Sign In</span>}
               </div>
             )}
+
+            <Link className='glory-navbar-cart' to='/cart' aria-label={`Open cart with ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`}>
+              <FiShoppingBag size={20} aria-hidden='true' />
+              {totalItems > 0 && <span className='glory-nav-count'>{totalItems}</span>}
+            </Link>
 
             {!isMobile && (
               <div

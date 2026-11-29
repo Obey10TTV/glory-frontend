@@ -133,8 +133,6 @@ export const deleteProduct = (id) => API.delete(`/products/${id}`)
 // MARKETPLACE CONVERSATIONS
 export const getConversations = () => API.get('/conversations')
 export const getConversation = (id) => API.get(`/conversations/${id}`)
-export const startConversation = (data) => API.post('/conversations', data)
-export const sendConversationMessage = (id, data) => API.post(`/conversations/${id}/messages`, data)
 export const closeConversation = (id) => API.patch(`/conversations/${id}/close`)
 export const confirmConversationTransaction = (id, data) => API.post(`/conversations/${id}/transaction-confirmation`, data)
 

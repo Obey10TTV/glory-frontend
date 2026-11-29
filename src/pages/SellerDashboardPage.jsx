@@ -1202,7 +1202,7 @@ const SellerDashboardPage = () => {
         <div className='glory-dashboard-header'>
           <div>
             <h1>Seller Dashboard</h1>
-            <p>Welcome back, {user?.name}. Set up your store, submit listings and manage buyer enquiries.</p>
+            <p>Welcome back, {user?.name}. Set up your store, submit listings and keep stock up to date.</p>
           </div>
           <button
             onClick={openNewProductForm}
@@ -1374,7 +1374,7 @@ const SellerDashboardPage = () => {
 
             <fieldset className='glory-payment-method-picker'>
               <legend>Default listing payment methods</legend>
-              <p>Choose methods you can genuinely offer. Buyers will see these on each listing and agree payment with you in Glory messages.</p>
+              <p>These preferences are saved in your seller profile. Online buyer payments are currently unavailable.</p>
               <div>
                 {(sellerPayments.sellerAcceptedPaymentMethods || []).map(method => (
                   <label key={method.code}>
@@ -1798,19 +1798,19 @@ const SellerDashboardPage = () => {
               <div className='glory-commerce-card-heading'>
                 <span><FiMessageCircle size={18} /></span>
                 <div>
-                  <strong>Buyer enquiries</strong>
-                  <small>Keep every listing conversation on Glory</small>
+                  <strong>Archived conversations</strong>
+                  <small>Review your past marketplace activity</small>
                 </div>
               </div>
               <p>
-                Buyers contact you through Glory. Agree collection, delivery and payment directly, and never ask for passwords, card details or one-time codes.
+                Read previous conversations or report a problem with an earlier transaction.
               </p>
               <button
                 type='button'
                 className='glory-secondary-button'
                 onClick={() => navigate('/messages')}
               >
-                <FiMessageCircle size={15} /> Open messages
+                <FiMessageCircle size={15} /> View archive
               </button>
             </article>
           </div>

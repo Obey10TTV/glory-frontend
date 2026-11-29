@@ -18,21 +18,19 @@ export const infoPages = {
       },
       {
         title: 'Before you contact us',
-        items: ['Use the email connected to your Glory account.', 'Keep your seller conversation on Glory where possible.', 'For seller requests, include your store name and product category.'],
+        items: ['Use the email connected to your Glory account.', 'Include a link to the listing if your question is about a product.', 'For seller requests, include your store name and product category.'],
       },
     ],
   },
   'track-order': {
     group: 'Help',
     eyebrow: 'Buying safely',
-    title: 'Arrange delivery with care.',
-    intro: 'Glory lists independent sellers. Confirm availability, delivery and any collection plan directly with the seller in your Glory conversation.',
+    title: 'Order and delivery help.',
+    intro: 'You can browse products and review your cart. Online payments and delivery tracking are currently unavailable.',
     primaryAction: { label: 'Read marketplace safety', to: '/marketplace-safety' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
     cards: [
-      { title: 'Confirm the listing', text: 'Ask for the details, condition and packaging information you need before agreeing anything.' },
-      { title: 'Agree delivery directly', text: 'The seller is responsible for any delivery or collection arrangement and its tracking.' },
-      { title: 'Keep a clear record', text: 'Use Glory messages and save the information you need to resolve an issue.' },
+      { title: 'Get help with an earlier purchase', text: 'Send Glory support the listing link and keep any existing records.' },
     ],
     sections: [
       {
@@ -45,41 +43,39 @@ export const infoPages = {
     group: 'Help',
     eyebrow: 'Returns',
     title: 'Resolving a seller dispute.',
-    intro: 'Because independent sellers arrange their own sales, returns and refunds must be agreed with the seller. Glory can review reports about unsafe, misleading or suspected scam listings.',
+    intro: 'Contact Glory support for help with an earlier purchase. Glory can review reports about unsafe, misleading or suspected scam listings.',
     primaryAction: { label: 'Start with support', to: '/contact' },
     secondaryAction: { label: 'Read shipping info', to: '/shipping' },
     cards: [
-      { title: 'Talk to the seller first', text: 'Use the Glory conversation to explain the issue and keep the exchange factual.' },
+      { title: 'Contact Glory support', text: 'Share the listing and explain what happened.' },
       { title: 'Keep evidence', text: 'Save relevant listing details, messages and product photos before you report a concern.' },
       { title: 'Report serious issues', text: 'Report suspected scams, counterfeit products, unsafe cosmetics or misleading listings to Glory.' },
     ],
     sections: [
       {
         title: 'How the process works',
-        items: ['Contact the seller through Glory messages.', 'Report the listing if you believe marketplace rules were broken.', 'Trust & Safety reviews the report and may pause or remove a listing when evidence supports it.'],
+        items: ['Contact Glory support with the listing link.', 'Report the listing if you believe marketplace rules were broken.', 'Trust & Safety reviews the report and may pause or remove a listing when evidence supports it.'],
       },
       {
         title: 'Faulty, unsafe or misdescribed products',
-        body: 'If a product arrives damaged, differs from the description, or appears unsafe, stop using it and contact the seller. Keep the label, packaging, batch details and messages. Report unsafe or counterfeit products to Glory. Your rights against the seller depend on your location and the circumstances of the sale.',
+        body: 'If a product arrives damaged, differs from the description, or appears unsafe, stop using it and report the issue to Glory. Keep the label, packaging, batch details and messages. Report unsafe or counterfeit products to Glory. Your rights against the seller depend on your location and the circumstances of the sale.',
       },
     ],
   },
   shipping: {
     group: 'Help',
     eyebrow: 'Shipping',
-    title: 'Delivery is arranged with your seller.',
-    intro: 'Glory displays prices in pounds, US dollars or Canadian dollars for the selected market. Independent sellers decide where they deliver and arrange each delivery directly with the buyer.',
+    title: 'Delivery information.',
+    intro: 'Glory displays prices in pounds, US dollars or Canadian dollars for the selected market. Delivery options are currently unavailable because online payments are paused.',
     primaryAction: { label: 'Shop products', to: '/products' },
     secondaryAction: { label: 'Marketplace safety', to: '/marketplace-safety' },
     cards: [
       { title: 'Local marketplaces', text: 'Choose the United Kingdom, the United States or Canada to browse listings in the local currency.' },
-      { title: 'Worldwide destinations', text: 'Customers outside a seller\'s home market can ask whether delivery to their destination is available.' },
-      { title: 'Delivery costs', text: 'Delivery pricing and terms are set by each seller and should be agreed before payment.' },
     ],
     sections: [
       {
         title: 'Delivery timing',
-        body: 'Delivery windows and charges can vary by seller, destination and carrier. Confirm the arrangement in your Glory conversation before you commit.',
+        body: 'For help with a delivery from an earlier purchase, contact Glory support.',
       },
     ],
   },
@@ -92,10 +88,10 @@ export const infoPages = {
     secondaryAction: { label: 'Become a seller', to: '/register?type=seller' },
     sections: [
       { title: 'Where is Glory available?', body: 'Glory is being built for the United Kingdom, the United States and Canada, with more regional marketplaces planned. Select a market to see its listings and currency.' },
-      { title: 'Who am I buying from?', body: 'Independent sellers supply the products. Use Glory to browse and message the seller. Before paying, confirm the final price, exact shade or size, delivery costs and return terms. Glory only collects fees for its own seller services.' },
-      { title: 'How can I check a product before buying?', body: 'Ask the seller for clear photos of the exact product, shade or size, the ingredient and warning labels, and the batch details where relevant. Glory reviews seller and listing evidence. If a product photo is unavailable or the details are unclear, ask for more information before paying.', links: [{ label: 'Marketplace safety', to: '/marketplace-safety' }] },
-      { title: 'What if an item is missing, damaged or different from the photo?', body: 'Contact the seller through your Glory conversation and keep the listing, messages and packaging. The seller handles delivery, returns and refunds. Seller policies cannot take away rights the law gives you. If the listing looks misleading or unsafe, report it to Glory.', links: [{ label: 'Delivery information', to: '/shipping' }, { label: 'Returns and refunds', to: '/returns' }] },
-      { title: 'How do I report a scam, unsafe item or counterfeit?', body: 'Use Report listing on the product page, or report suspected payment fraud from your Glory conversation. If money is missing or a payment was disputed, contact your bank or payment provider through its official channel. Glory can review the case and take action on a listing. Your payment provider handles payment disputes.' },
+      { title: 'Who am I buying from?', body: 'Independent sellers list the products. You can browse, add products to your cart and review them at checkout. Online payments are currently unavailable.' },
+      { title: 'How can I check a product before buying?', body: 'Review the product photos, shade or size, ingredients and warnings shown on the listing. Glory reviews seller and listing evidence. If something looks inaccurate, use Report listing.', links: [{ label: 'Marketplace safety', to: '/marketplace-safety' }] },
+      { title: 'What if an item is missing, damaged or different from the photo?', body: 'For an earlier purchase, contact Glory support and keep the listing, records and packaging. Seller policies cannot take away rights the law gives you. If the listing looks misleading or unsafe, report it to Glory.', links: [{ label: 'Delivery information', to: '/shipping' }, { label: 'Returns and refunds', to: '/returns' }] },
+      { title: 'How do I report a scam, unsafe item or counterfeit?', body: 'Use Report listing on the product page, or contact Glory support about suspected payment fraud. If money is missing or a payment was disputed, contact your bank or payment provider through its official channel. Glory can review the case and take action on a listing. Your payment provider handles payment disputes.' },
       { title: 'What does Verified interaction mean on a review?', body: 'The buyer and seller both confirmed through Glory that their exchange took place. Glory moderates reviews using the same standards for positive and negative feedback.', links: [{ label: 'Reviews policy', to: '/reviews-policy' }] },
       { title: 'How do I manage or delete my account data?', body: 'Use your account privacy settings or contact Glory support. A deletion request starts a privacy review. Glory considers what records are still needed for active disputes, fraud reviews or legal obligations.', links: [{ label: 'Privacy policy', to: '/privacy' }] },
       { title: 'Can I sell my beauty brand here?', body: 'Yes. Create a seller account and prepare your store details, real product photos and listing evidence for review.', links: [{ label: 'Seller FAQ', to: '/seller-faq' }] },
@@ -118,11 +114,11 @@ export const infoPages = {
     group: 'Help',
     eyebrow: 'Trust and safety',
     title: 'Buy and sell with care.',
-    intro: 'Glory hosts independent seller listings and private marketplace conversations. We review identity and listing evidence, but buyers and sellers must still make careful decisions.',
+    intro: 'Glory hosts independent seller listings and reviews identity and listing evidence. You can report a concern directly to Glory.',
     primaryAction: { label: 'Explore listings', to: '/products' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
     cards: [
-      { title: 'Keep chat on Glory', text: 'Use Glory messages so there is a clear record if you need to report a concern.' },
+      { title: 'Keep your records', text: 'Save the listing link and any existing documentation if you need to report a concern.' },
       { title: 'Inspect before you commit', text: 'Check product condition, labels, packaging and delivery details before agreeing a transaction.' },
       { title: 'Never share secrets', text: 'No genuine buyer, seller or Glory teammate needs your password, card PIN or one-time code.' },
     ],
@@ -133,7 +129,7 @@ export const infoPages = {
       },
       {
         title: 'What Glory can and cannot do',
-        body: 'Glory can verify seller information, review listing evidence, host messages and pause or remove listings. Glory does not hold buyer money, deliver products or guarantee a private transaction between a buyer and seller.',
+        body: 'Glory can verify seller information, review listing evidence and pause or remove listings. Glory does not hold buyer money, deliver products or guarantee a private transaction between a buyer and seller.',
       },
     ],
   },
@@ -236,7 +232,7 @@ export const infoPages = {
     sections: [
       {
         title: 'Seller flow',
-        items: ['Create and secure your account with email verification and 2FA.', 'Prepare product photos, packaging evidence, prices and inventory.', 'Submit listings for review and respond to buyers in Glory messages.'],
+        items: ['Create and secure your account with email verification and 2FA.', 'Prepare product photos, packaging evidence, prices and inventory.', 'Submit listings for review and keep product details and stock up to date.'],
       },
     ],
   },
@@ -275,7 +271,7 @@ export const infoPages = {
     primaryAction: { label: 'Start selling', to: '/register?type=seller' },
     secondaryAction: { label: 'Contact sales', to: '/contact' },
     cards: [
-      { title: 'Starter · Free', text: 'Up to 5 active listings, buyer enquiries, verified-interaction reviews and standard listing review.' },
+      { title: 'Starter · Free', text: 'Up to 5 active listings and standard listing review.' },
       { title: 'Studio', text: 'Up to 50 active listings, 10% off paid visibility and priority placement in the listing-review queue.' },
       { title: 'Scale', text: 'Up to 200 active listings, 20% off paid visibility and priority listing review for established catalogues.' },
       { title: 'Brand Partner', text: 'Up to 750 active listings, 25% off paid visibility and managed campaign support.' },
@@ -359,7 +355,7 @@ export const infoPages = {
     secondaryAction: { label: 'Contact support', to: '/contact' },
     sections: [
       { title: 'Marketplace use', body: 'Users should provide accurate account information, follow marketplace rules and use Glory for lawful shopping and selling activity.' },
-      { title: 'Buying through an independent seller', body: 'Before you pay, confirm the item, total price, delivery and returns with the seller. The seller supplies the product and handles payment, delivery, returns and refunds. Glory hosts listings, messages and reporting.' },
+      { title: 'Buying through an independent seller', body: 'Glory hosts independent seller listings and marketplace reporting. Online payments are currently unavailable. Contact Glory support for help with a previous purchase.' },
       { title: 'Product safety and reviews', body: 'Report unsafe products, misleading listings or suspicious reviews through Glory. Buyers can leave reviews after a confirmed marketplace interaction. Glory reviews reports and can remove listings or reviews that break marketplace rules.' },
       { title: 'Seller fees', body: 'Glory may charge sellers for paid plans and sponsored placements. Checkout shows the fees and billing terms before payment.' },
     ],

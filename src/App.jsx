@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from 'react-router'
 import './App.css'
+import CartNotice from './components/CartNotice'
 import CookieConsent from './components/CookieConsent'
 import ScrollToTop from './components/ScrollToTop'
 import Loader from './components/Loader'
@@ -20,6 +21,8 @@ const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const InfoPage = lazy(() => import('./pages/InfoPage'))
 const SellerPricingPage = lazy(() => import('./pages/SellerPricingPage'))
+const CartPage = lazy(() => import('./pages/CartPage'))
+const PurchasePage = lazy(() => import('./pages/PurchasePage'))
 const WishlistPage = lazy(() => import('./pages/WishlistPage'))
 const MessagesPage = lazy(() => import('./pages/MessagesPage'))
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'))
@@ -62,9 +65,9 @@ function AppContent() {
             <Route path='/products' element={<ProductsPage />} />
             <Route path='/brands/:brand' element={<ProductsPage />} />
             <Route path='/products/:id' element={<ProductDetailPage />} />
-            <Route path='/cart' element={<Navigate to='/products' replace />} />
+            <Route path='/cart' element={<CartPage />} />
             <Route path='/wishlist' element={<WishlistPage />} />
-            <Route path='/checkout' element={<Navigate to='/products' replace />} />
+            <Route path='/checkout' element={<PurchasePage />} />
             <Route path='/payment/verify' element={<Navigate to='/products' replace />} />
             <Route path='/messages' element={<RequireAccess><MessagesPage /></RequireAccess>} />
             <Route path='/login' element={<LoginPage />} />
@@ -82,6 +85,7 @@ function AppContent() {
         </Suspense>
       </div>
       {user && <Suspense fallback={null}><ChatBot /></Suspense>}
+      <CartNotice />
       <CookieConsent />
     </>
   )

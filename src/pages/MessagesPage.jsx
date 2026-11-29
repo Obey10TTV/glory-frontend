@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { FiAlertTriangle, FiArrowLeft, FiCheck, FiMessageCircle, FiSend, FiShield, FiStar, FiX } from 'react-icons/fi'
+import { FiAlertTriangle, FiArrowLeft, FiCheck, FiMessageCircle, FiShield, FiStar, FiX } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
-import { addReview, closeConversation, confirmConversationTransaction, getConversations, reportPaymentFraud, sendConversationMessage } from '../api'
+import { addReview, closeConversation, confirmConversationTransaction, getConversations, reportPaymentFraud } from '../api'
 import { useUser } from '../context/UserContext'
 
 const formatTimestamp = (value) => {
@@ -22,11 +22,9 @@ const MessagesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams()
   const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
-  const [sending, setSending] = useState(false)
   const [closing, setClosing] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [reviewSending, setReviewSending] = useState(false)
-  const [message, setMessage] = useState('')
   const [reviewRating, setReviewRating] = useState(0)
   const [reviewComment, setReviewComment] = useState('')
   const [reviewFeedback, setReviewFeedback] = useState('')
@@ -61,22 +59,6 @@ const MessagesPage = () => {
   }, [])
 
   const selectConversation = (id) => setSearchParams({ thread: id })
-
-  const sendMessage = async (event) => {
-    event.preventDefault()
-    if (!activeConversation || !message.trim()) return
-    setSending(true)
-    try {
-      const { data } = await sendConversationMessage(activeConversation._id, { message: message.trim() })
-      setConversations(current => current.map(item => item._id === data._id ? data : item))
-      setMessage('')
-      setError('')
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || 'We could not send that message.')
-    } finally {
-      setSending(false)
-    }
-  }
 
   const closeThread = async () => {
     if (!activeConversation) return
@@ -148,7 +130,7 @@ const MessagesPage = () => {
           </button>
           <div>
             <span>Glory messages</span>
-            <h1>Keep the conversation on Glory.</h1>
+            <h1>Archived conversations</h1>
           </div>
         </header>
 
@@ -168,7 +150,7 @@ const MessagesPage = () => {
           <section className='glory-messages-empty'>
             <FiMessageCircle size={34} aria-hidden='true' />
             <h2>No conversations yet.</h2>
-            <p>When you contact a seller from a listing, the conversation will appear here.</p>
+            <p>Previous conversations appear here. For help, contact Glory support.</p>
             <button type='button' onClick={() => navigate('/products')}>Explore listings</button>
           </section>
         ) : (
@@ -188,7 +170,7 @@ const MessagesPage = () => {
                     <span className='glory-conversation-list-copy'>
                       <strong>{other?.sellerProfile?.storeName || other?.name || 'Glory member'}</strong>
                       <small>{conversation.listing?.name || 'Listing unavailable'}</small>
-                      <em>{latest?.body || 'Start the conversation'}</em>
+                      <em>{latest?.body || 'No messages'}</em>
                     </span>
                     <time>{formatTimestamp(conversation.lastMessageAt)}</time>
                   </button>
@@ -275,24 +257,7 @@ const MessagesPage = () => {
                 </section>
               )}
 
-              {activeConversation?.status === 'open' ? (
-                <form onSubmit={sendMessage} className='glory-conversation-compose'>
-                  <label className='sr-only' htmlFor='glory-message-body'>Write a message</label>
-                  <textarea
-                    id='glory-message-body'
-                    value={message}
-                    onChange={event => setMessage(event.target.value)}
-                    placeholder='Write a clear question about this listing...'
-                    maxLength={1200}
-                    rows={2}
-                  />
-                  <button type='submit' disabled={sending || !message.trim()} aria-label='Send message'>
-                    <FiSend size={18} />
-                  </button>
-                </form>
-              ) : (
-                <p className='glory-conversation-closed-copy'>This conversation is closed. Start a new enquiry from the listing if you still need help.</p>
-              )}
+              <p className='glory-conversation-closed-copy'>Messages are read-only. For help, contact Glory support.</p>
             </article>
           </section>
         )}

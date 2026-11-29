@@ -42,8 +42,8 @@ const AboutPage = () => {
               <span>without borders.</span>
             </h1>
             <p className='glory-about-hero-copy'>
-              Glory is a global classified beauty marketplace. Independent sellers publish reviewed listings,
-              shoppers ask questions directly, and each region keeps the currency and context that make it feel local.
+              Glory is a global beauty marketplace. Independent sellers publish reviewed listings, and each
+              region keeps the currency and context that make it feel local.
             </p>
           </div>
         </section>
@@ -58,7 +58,7 @@ const AboutPage = () => {
             <p className='glory-about-body'>
               Beauty businesses often begin in messages and social feeds. Glory gives those sellers a structured
               catalogue, brand identity, trust signals and paid visibility without taking over their customer relationship.
-              Glory hosts discovery and conversation; buyers and sellers arrange payment and delivery directly.
+              Shoppers can browse products and review their cart. Online payments are currently unavailable.
             </p>
           </div>
         </section>
@@ -104,11 +104,10 @@ const AboutPage = () => {
           <FiMessageCircle size={25} aria-hidden='true' />
           <div>
             <p className='glory-about-eyebrow'>The Glory model</p>
-            <h2 id='glory-about-trust-title'>Discovery and safer conversation, not a hidden checkout.</h2>
+            <h2 id='glory-about-trust-title'>Beauty discovery and marketplace support.</h2>
             <p>
-              Glory does not collect the product purchase money or deliver products. Payment methods, returns and
-              fulfilment are stated by each seller. Keeping questions and agreements inside Glory creates a clearer
-              interaction history if something needs to be reported.
+              Glory reviews independent seller listings and gives shoppers a direct way to report concerns. Glory
+              support can help with questions about a listing or an earlier purchase.
             </p>
           </div>
           <FiGlobe size={38} aria-hidden='true' />

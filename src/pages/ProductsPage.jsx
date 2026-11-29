@@ -14,7 +14,10 @@ import ProductCard from '../components/ProductCard'
 import Loader from '../components/Loader'
 import { getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
+import { categoryProductTypes } from '../utils/catalogTaxonomy'
 import { formatCurrency } from '../utils/currency'
+
+const catalogueCategories = Object.keys(categoryProductTypes).sort()
 
 const priceBreaks = {
   GBP: [25, 50, 100],
@@ -188,20 +191,20 @@ const ProductsPage = () => {
 
       <nav className='glory-category-rail' aria-label='Product categories'>
         <div className='glory-catalog-shell'>
-          <button className={!category ? 'active' : ''} onClick={() => {
+          <button type='button' aria-pressed={!category} className={!category ? 'active' : ''} onClick={() => {
             const next = new URLSearchParams(searchParams)
             next.delete('category')
             next.delete('productType')
             next.delete('page')
-            setSearchParams(next)
+            setSearchParams(next, { state: { preserveScroll: true } })
           }}>All beauty</button>
-          {facets.categories.map(item => (
-            <button key={item} className={category === item ? 'active' : ''} onClick={() => {
+          {catalogueCategories.map(item => (
+            <button type='button' key={item} aria-pressed={category === item} className={category === item ? 'active' : ''} onClick={() => {
               const next = new URLSearchParams(searchParams)
               next.set('category', item)
               next.delete('productType')
               next.delete('page')
-              setSearchParams(next)
+              setSearchParams(next, { state: { preserveScroll: true } })
             }}>
               {item}
             </button>
@@ -309,7 +312,7 @@ const ProductsPage = () => {
           ) : (
             <>
               {outsideMarket && (
-                <p className='glory-catalog-market-note'>No matches in {market.name}. These listings are from other marketplaces. Check delivery with the seller.</p>
+                <p className='glory-catalog-market-note'>No matches in {market.name}. These listings are from other marketplaces.</p>
               )}
               <div className='glory-product-grid glory-catalog-product-grid'>
                 {products.map(product => <ProductCard key={product._id} product={product} showMarket={outsideMarket} />)}

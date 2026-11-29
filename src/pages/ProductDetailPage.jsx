@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
-  FiAlertTriangle,
+  FiShoppingBag,
   FiChevronRight,
   FiFlag,
   FiHeart,
-  FiMessageCircle,
   FiShield,
   FiStar,
   FiX,
@@ -15,24 +14,19 @@ import Footer from '../components/Footer'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
 import ProductPhotoPlaceholder from '../components/ProductPhotoPlaceholder'
-import { getProduct, getReviews, reportListing, reportReview, startConversation } from '../api'
+import { getProduct, getReviews, reportListing, reportReview } from '../api'
+import { useCart } from '../context/CartContext'
+import { checkoutPath, productCartItem } from '../utils/purchase'
 import { useUser } from '../context/UserContext'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
 import { getProductImageBackground, getProductImageUrl, getProductOriginalImageUrl, getProductReferenceImage } from '../utils/productImage'
 import { ProductSeo } from '../components/Seo'
 
-const paymentMethodLabels = {
-  card: 'Card or seller payment link',
-  bank_transfer: 'Bank transfer',
-  ussd: 'USSD',
-  cash_on_delivery: 'Pay on collection or delivery',
-  crypto: 'Crypto'
-}
-
 const ProductDetailPage = () => {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { addToCart } = useCart()
   const { user } = useUser()
 
   const [product, setProduct] = useState(null)
@@ -42,10 +36,6 @@ const ProductDetailPage = () => {
   const [activeTab, setActiveTab] = useState('description')
   const [activeImage, setActiveImage] = useState('')
   const [selectedVariant, setSelectedVariant] = useState(null)
-  const [enquiryOpen, setEnquiryOpen] = useState(false)
-  const [enquiryMessage, setEnquiryMessage] = useState('')
-  const [enquirySending, setEnquirySending] = useState(false)
-  const [enquiryError, setEnquiryError] = useState('')
   const [reportOpen, setReportOpen] = useState(false)
   const [reportReason, setReportReason] = useState('')
   const [reportDetail, setReportDetail] = useState('')
@@ -58,21 +48,27 @@ const ProductDetailPage = () => {
   const [reviewReportFeedback, setReviewReportFeedback] = useState('')
 
   useEffect(() => {
+    let active = true
+    setLoading(true)
+    setReviews([])
     const fetchProduct = async () => {
       try {
         const { data } = await getProduct(id)
+        if (!active) return
         setProduct(data)
         setActiveImage(getProductImageUrl(data, 'detail'))
         setSelectedVariant(data.variants?.find(variant => variant.countInStock > 0) || data.variants?.[0] || null)
-        const { data: reviewData } = await getReviews(id)
-        setReviews(reviewData)
       } catch {
-        setProduct(null)
+        if (active) setProduct(null)
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     }
     fetchProduct()
+    getReviews(id).then(({ data }) => {
+      if (active) setReviews(data)
+    }).catch(() => {})
+    return () => { active = false }
   }, [id])
 
   const availableStock = selectedVariant ? selectedVariant.countInStock : product?.countInStock
@@ -83,29 +79,6 @@ const ProductDetailPage = () => {
       return false
     }
     return true
-  }
-
-  const openEnquiry = () => {
-    if (!requireAccount()) return
-    const option = selectedVariant?.name ? ` (${selectedVariant.name})` : ''
-    setEnquiryMessage(`Hi, I am interested in ${product.name}${option}. Is it still available?`)
-    setEnquiryError('')
-    setEnquiryOpen(true)
-  }
-
-  const submitEnquiry = async (event) => {
-    event.preventDefault()
-    if (!enquiryMessage.trim()) return
-    setEnquirySending(true)
-    setEnquiryError('')
-    try {
-      const { data } = await startConversation({ listingId: id, message: enquiryMessage.trim() })
-      navigate(`/messages?thread=${data._id}`)
-    } catch (error) {
-      setEnquiryError(error.response?.data?.message || 'We could not start this conversation.')
-    } finally {
-      setEnquirySending(false)
-    }
   }
 
   const openReport = () => {
@@ -178,20 +151,14 @@ const ProductDetailPage = () => {
   ].filter(Boolean))]
   const referencePhoto = getProductReferenceImage(product)
   const showsReference = Boolean(referencePhoto && activeImage === referencePhoto.image)
-  const displayPrice = selectedVariant?.price || product.price
+  const displayPrice = selectedVariant?.price ?? product.price
   const hasReviews = Number(product.numReviews || reviews.length) > 0
   const sellerProfile = product.seller?.sellerProfile || {}
   const returnPolicyLabels = {
     returns_accepted: 'Returns accepted',
     final_sale: 'Final sale',
-    contact_seller: 'Contact seller about returns',
+    contact_seller: 'See the listing’s return policy',
     not_specified: 'Return policy not specified'
-  }
-  const responseTimeLabels = {
-    within_24_hours: 'Usually replies within 24 hours',
-    within_48_hours: 'Usually replies within 48 hours',
-    within_3_days: 'Usually replies within 3 days',
-    not_specified: 'Response time not specified'
   }
 
   return (
@@ -234,7 +201,6 @@ const ProductDetailPage = () => {
                 fetchPriority='high'
                 style={{
                   objectFit: 'contain',
-                  padding: '6%',
                   background: getProductImageBackground(product),
                   filter: 'drop-shadow(0 14px 20px rgba(23, 21, 20, 0.12))'
                 }}
@@ -257,10 +223,10 @@ const ProductDetailPage = () => {
             {showsReference && (
               <p className='glory-product-reference-credit'>
                 {referencePhoto.illustration ? (
-                  <>AI illustration. Confirm the exact product and packaging with the seller.</>
+                  <>AI illustration. Actual packaging may vary.</>
                 ) : (
                   <>
-                    Reference photo shown for the {referencePhoto.description} version. Confirm packaging and size with the seller.
+                    Reference photo shown for the {referencePhoto.description} version. Actual packaging may vary.
                     {' Photo by '}<a href={referencePhoto.source}>{referencePhoto.credit}</a>
                     {' · '}<a href={referencePhoto.license}>CC BY-SA 3.0</a>{' · Background removed.'}
                   </>
@@ -332,59 +298,54 @@ const ProductDetailPage = () => {
               </b>
             </div>
 
-            {product.variants?.length > 0 && (
-              <fieldset className='glory-variant-picker-v2'>
-                <legend>Choose an option</legend>
-                <div>
-                  {product.variants.map(variant => (
-                    <button
-                      key={variant._id}
-                      type='button'
-                      className={selectedVariant?._id === variant._id ? 'active' : ''}
-                      disabled={variant.countInStock === 0}
-                      onClick={() => {
-                        setSelectedVariant(variant)
-                        if (variant.image) setActiveImage(variant.image)
-                      }}
-                    >
-                      {variant.name}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            )}
+            <div className='glory-listing-purchase-options' role='group' aria-label='Purchase options'>
+              {product.variants?.length > 0 && (
+                <fieldset className='glory-variant-picker-v2'>
+                  <legend>Choose an option</legend>
+                  <div>
+                    {product.variants.map(variant => (
+                      <button
+                        key={variant._id}
+                        type='button'
+                        className={selectedVariant?._id === variant._id ? 'active' : ''}
+                        aria-pressed={selectedVariant?._id === variant._id}
+                        disabled={variant.countInStock === 0}
+                        onClick={() => {
+                          setSelectedVariant(variant)
+                          if (variant.image) setActiveImage(variant.image)
+                        }}
+                      >
+                        {variant.name}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
 
-            <div className='glory-product-actions-v2 glory-listing-actions'>
-              <button
-                type='button'
-                className='is-primary'
-                onClick={openEnquiry}
-                disabled={availableStock === 0}
-              >
-                <FiMessageCircle size={17} />
-                Contact seller
-              </button>
-              <button
-                type='button'
-                className='is-secondary'
-                onClick={openReport}
-              >
-                <FiFlag size={16} />
-                Report listing
-              </button>
-            </div>
-
-            <p className='glory-listing-payment-note'>Glory hosts this listing and conversation. Payment and delivery are agreed directly with the seller.</p>
-
-            <div className='glory-listing-payment-methods'>
-              <span>Seller accepts</span>
-              <div>
-                {(product.acceptedPaymentMethods?.length ? product.acceptedPaymentMethods : ['card']).map((method) => (
-                  <small key={method}>{paymentMethodLabels[method] || method}</small>
-                ))}
+              <div className='glory-product-actions-v2 glory-listing-actions'>
+                <button
+                  type='button'
+                  className='is-primary'
+                  onClick={() => navigate(checkoutPath(id, selectedVariant?._id))}
+                  disabled={!(availableStock > 0)}
+                >
+                  Buy now
+                </button>
+                <button
+                  type='button'
+                  className='is-secondary'
+                  onClick={() => addToCart(productCartItem(product, selectedVariant))}
+                  disabled={!(availableStock > 0)}
+                >
+                  <FiShoppingBag size={17} />
+                  Add to cart
+                </button>
               </div>
-              <p>These methods are seller-arranged, not a Glory checkout. Confirm the exact amount, provider and delivery terms inside Glory messages.</p>
             </div>
+
+            <button className='glory-listing-report' type='button' onClick={openReport}>
+              <FiFlag size={16} /> Report listing
+            </button>
 
             <div className='glory-product-confidence'>
               {[
@@ -395,25 +356,20 @@ const ProductDetailPage = () => {
                     : 'Seller details pending',
                   text: product.seller?.sellerProfile?.verificationStatus === 'verified'
                     ? 'Identity, business details and account security were reviewed by Glory.'
-                    : 'Review the seller information and ask questions before agreeing a deal.',
+                    : 'Glory has not verified this seller.',
                 },
                 {
                   Icon: FiShield,
                   title: product.listingEvidence?.status === 'reviewed' ? 'Documents checked' : 'Listing under review',
                   text: product.listingEvidence?.status === 'reviewed'
                     ? 'Source, packaging, label and compliance details were reviewed by Glory.'
-                    : 'Check the listing details and ask the seller questions before you decide.',
+                    : 'Glory has not marked the listing documents as reviewed.',
                 },
                 ...(product.listingEvidence?.brandAuthorisationStatus === 'authorised' ? [{
                   Icon: FiShield,
                   title: 'Brand authorised',
                   text: 'The seller relationship or authorisation evidence was checked by Glory.',
                 }] : []),
-                {
-                  Icon: FiAlertTriangle,
-                  title: 'Keep the deal safe',
-                  text: 'Never share passwords or one-time codes, and be careful with advance payments.',
-                },
               ].map(item => (
                 <div key={item.title}>
                   <item.Icon size={18} aria-hidden='true' />
@@ -502,9 +458,6 @@ const ProductDetailPage = () => {
                     <dl>
                       <dt>Returns</dt>
                       <dd>{returnPolicyLabels[sellerProfile.returnPolicy] || returnPolicyLabels.not_specified}</dd>
-                      {sellerProfile.returnPolicyDetail && <><dt>Policy details</dt><dd>{sellerProfile.returnPolicyDetail}</dd></>}
-                      <dt>Response time</dt>
-                      <dd>{responseTimeLabels[sellerProfile.responseTimeCommitment] || responseTimeLabels.not_specified}</dd>
                     </dl>
                   </div>
                 </section>
@@ -560,28 +513,6 @@ const ProductDetailPage = () => {
           )}
         </section>
       </main>
-
-      {enquiryOpen && (
-        <div className='glory-marketplace-modal-backdrop' role='presentation' onMouseDown={() => setEnquiryOpen(false)}>
-          <section className='glory-marketplace-modal' role='dialog' aria-modal='true' aria-labelledby='enquiry-title' onMouseDown={event => event.stopPropagation()}>
-            <button type='button' className='glory-marketplace-modal-close' onClick={() => setEnquiryOpen(false)} aria-label='Close enquiry form'>
-              <FiX size={18} />
-            </button>
-            <span>Secure enquiry</span>
-            <h2 id='enquiry-title'>Ask the seller about this listing.</h2>
-            <p>Your contact details stay private. Keep payment, delivery and any personal details inside this Glory conversation.</p>
-            {enquiryError && <Message type='error' text={enquiryError} />}
-            <form onSubmit={submitEnquiry}>
-              <label htmlFor='listing-enquiry'>Your message</label>
-              <textarea id='listing-enquiry' value={enquiryMessage} onChange={event => setEnquiryMessage(event.target.value)} minLength={10} maxLength={1200} rows={5} required />
-              <button type='submit' disabled={enquirySending || enquiryMessage.trim().length < 10}>
-                <FiMessageCircle size={16} />
-                {enquirySending ? 'Opening conversation...' : 'Send enquiry'}
-              </button>
-            </form>
-          </section>
-        </div>
-      )}
 
       {reportOpen && (
         <div className='glory-marketplace-modal-backdrop' role='presentation' onMouseDown={() => setReportOpen(false)}>

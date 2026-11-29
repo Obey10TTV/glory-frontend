@@ -4,6 +4,7 @@ import './index.css'
 import App from './App'
 import './styles/phone-layout.css'
 import './styles/home-contrast.css'
+import './styles/commerce.css'
 import { UserProvider } from './context/UserContext'
 import { CartProvider } from './context/CartContext'
 

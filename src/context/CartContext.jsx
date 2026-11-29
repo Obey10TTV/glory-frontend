@@ -1,58 +1,61 @@
-import { createContext, useState, useContext } from 'react'
+import { createContext, useState, useContext, useRef, useCallback } from 'react'
 
 const CartContext = createContext()
 
+const readCart = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('gloryCart') || '[]')
+    return Array.isArray(saved) ? saved.filter(item => item?._id && Number.isInteger(item.quantity) && item.quantity > 0) : []
+  } catch {
+    return []
+  }
+}
+
 export const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState(
-    localStorage.getItem('gloryCart')
-      ? JSON.parse(localStorage.getItem('gloryCart'))
-      : []
-  )
+  const [cartItems, setCartItems] = useState(readCart)
+  const currentCart = useRef(cartItems)
+  const [cartNotice, setCartNotice] = useState(null)
+  const dismissCartNotice = useCallback(() => setCartNotice(null), [])
+
+  const saveCart = (items) => {
+    currentCart.current = items
+    setCartItems(items)
+    try {
+      localStorage.setItem('gloryCart', JSON.stringify(items))
+    } catch {
+      // The cart still works in this session when browser storage is unavailable.
+    }
+  }
 
   const addToCart = (product) => {
     const cartKey = product.cartKey || `${product._id}:${product.variantId || 'default'}`
-    const requestedQuantity = Math.max(1, Number(product.quantity) || 1)
-    const exists = cartItems.find(item => (item.cartKey || `${item._id}:default`) === cartKey)
-    
-    let updatedCart
-    if (exists) {
-      updatedCart = cartItems.map(item =>
-        (item.cartKey || `${item._id}:default`) === cartKey
-          ? { ...item, quantity: item.quantity + requestedQuantity }
-          : item
-      )
-    } else {
-      updatedCart = [...cartItems, { ...product, cartKey, quantity: requestedQuantity }]
+    const items = currentCart.current
+    const existing = items.find(item => (item.cartKey || `${item._id}:${item.variantId || 'default'}`) === cartKey)
+    const existingQuantity = existing?.quantity || 0
+    const limit = product.countInStock ?? 99
+    const quantity = Math.min(limit, existingQuantity + (product.quantity || 1))
+    if (quantity <= existingQuantity) {
+      setCartNotice({ text: limit <= 0 ? 'This item is out of stock.' : 'All available stock is already in your cart.', product, added: false })
+      return
     }
-    
-    setCartItems(updatedCart)
-    localStorage.setItem('gloryCart', JSON.stringify(updatedCart))
+
+    const line = { ...product, cartKey, quantity }
+    saveCart(existing ? items.map(item => item === existing ? line : item) : [...items, line])
+    setCartNotice({ text: 'Added to cart', product, added: true })
   }
 
   const removeFromCart = (key) => {
-    const updatedCart = cartItems.filter(item => (item.cartKey || item._id) !== key)
-    setCartItems(updatedCart)
-    localStorage.setItem('gloryCart', JSON.stringify(updatedCart))
+    saveCart(currentCart.current.filter(item => (item.cartKey || item._id) !== key))
   }
 
   const updateQuantity = (key, quantity) => {
-    const updatedCart = cartItems.map(item =>
-      (item.cartKey || item._id) === key ? { ...item, quantity } : item
-    )
-    setCartItems(updatedCart)
-    localStorage.setItem('gloryCart', JSON.stringify(updatedCart))
+    saveCart(currentCart.current.map(item => (item.cartKey || item._id) === key
+      ? { ...item, quantity: Math.max(1, Math.min(quantity, item.countInStock ?? 99)) }
+      : item))
   }
 
-  const clearCart = () => {
-    setCartItems([])
-    localStorage.removeItem('gloryCart')
-  }
-
-  const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0)
-  
-  const totalPrice = cartItems.reduce(
-    (acc, item) => acc + item.price * item.quantity, 0
-  )
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0)
+  const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
   return (
     <CartContext.Provider value={{
@@ -60,9 +63,11 @@ export const CartProvider = ({ children }) => {
       addToCart,
       removeFromCart,
       updateQuantity,
-      clearCart,
+      clearCart: () => saveCart([]),
       totalItems,
-      totalPrice
+      totalPrice,
+      cartNotice,
+      dismissCartNotice,
     }}>
       {children}
     </CartContext.Provider>

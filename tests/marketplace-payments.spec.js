@@ -36,13 +36,13 @@ const customer = {
 }
 
 const sellerAccessStatus = {
-  activation: { required: false, feePence: 4900, currency: 'GBP', status: 'paid' },
+  activation: { required: false, feeMinor: 4900, currency: 'GBP', status: 'paid' },
   membership: { planCode: 'starter', status: 'active', activeListingLimit: 5, promotionDiscountBps: 0 },
   sellerPlans: [
-    { code: 'starter', label: 'Starter', description: 'Start a verified catalogue.', feePence: 0, currency: 'GBP', interval: null, activeListingLimit: 5, promotionDiscountBps: 0, features: ['Up to 5 active listings', 'Buyer enquiries and verified-interaction reviews'] },
-    { code: 'studio', label: 'Studio', description: 'For growing beauty businesses.', feePence: 5900, currency: 'GBP', interval: 'month', activeListingLimit: 50, promotionDiscountBps: 1000, features: ['Up to 50 active listings', '10% off paid visibility'] },
-    { code: 'scale', label: 'Scale', description: 'For established catalogues.', feePence: 14900, currency: 'GBP', interval: 'month', activeListingLimit: 200, promotionDiscountBps: 2000, features: ['Up to 200 active listings', '20% off paid visibility'] },
-    { code: 'partner', label: 'Brand Partner', description: 'For high-volume brands.', feePence: 39900, currency: 'GBP', interval: 'month', activeListingLimit: 750, promotionDiscountBps: 2500, features: ['Up to 750 active listings', '25% off paid visibility'] },
+    { code: 'starter', label: 'Starter', description: 'Start a verified catalogue.', feeMinor: 0, currency: 'GBP', interval: null, activeListingLimit: 5, promotionDiscountBps: 0, features: ['Up to 5 active listings', 'Verified-interaction reviews'] },
+    { code: 'studio', label: 'Studio', description: 'For growing beauty businesses.', feeMinor: 5900, currency: 'GBP', interval: 'month', activeListingLimit: 50, promotionDiscountBps: 1000, features: ['Up to 50 active listings', '10% off paid visibility'] },
+    { code: 'scale', label: 'Scale', description: 'For established catalogues.', feeMinor: 14900, currency: 'GBP', interval: 'month', activeListingLimit: 200, promotionDiscountBps: 2000, features: ['Up to 200 active listings', '20% off paid visibility'] },
+    { code: 'partner', label: 'Brand Partner', description: 'For high-volume brands.', feeMinor: 39900, currency: 'GBP', interval: 'month', activeListingLimit: 750, promotionDiscountBps: 2500, features: ['Up to 750 active listings', '25% off paid visibility'] },
   ],
   marketplaceMode: 'classified',
   directCheckoutEnabled: false,
@@ -65,7 +65,7 @@ const homepagePromotionPlan = {
   placement: 'homepage_featured',
   label: 'Homepage Spotlight',
   description: 'A clearly labelled sponsored placement.',
-  feePence: 8900,
+  feeMinor: 8900,
   currency: 'GBP',
   durationDays: 7,
 }
@@ -76,7 +76,7 @@ const installApiMocks = async (page, profile) => {
     let body = {}
     if (pathname.endsWith('/users/csrf')) body = { csrfToken: 'marketplace-test-token' }
     if (pathname.endsWith('/users/profile')) body = profile
-    if (pathname.endsWith('/stripe/seller/status')) body = sellerAccessStatus
+    if (pathname.endsWith('/marketplace/seller/status') || pathname.endsWith('/stripe/seller/status')) body = { ...sellerAccessStatus, promotionPlans: [homepagePromotionPlan] }
     if (pathname.endsWith('/stripe/seller/identity/status')) body = { provider: 'stripe_identity', status: 'verified' }
     if (pathname.endsWith('/stripe/status')) body = { enabled: true, currency: 'GBP', marketplaceMode: 'classified', directCheckoutEnabled: false }
     if (pathname.endsWith('/products/mine')) body = [approvedListing]
@@ -104,7 +104,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('seller sees serious growth plans and private buyer enquiries, not payout setup', async ({ page }) => {
+test('seller sees growth plans and archived conversations', async ({ page }) => {
   await page.addInitScript((profile) => {
     localStorage.setItem('gloryUser', JSON.stringify(profile))
   }, seller)
@@ -122,7 +122,7 @@ test('seller sees serious growth plans and private buyer enquiries, not payout s
   await expect(page.getByText('Homepage featured', { exact: true })).toBeVisible()
   await expect(page.getByText('£89.00', { exact: true })).toBeVisible()
   await expect(page.getByText('Seller activation', { exact: true })).toHaveCount(0)
-  await expect(page.getByText('Buyer enquiries', { exact: true })).toBeVisible()
+  await expect(page.getByText('Archived conversations', { exact: true })).toBeVisible()
   await expect(page.getByText('Secure payouts', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Buyer payment methods', { exact: true })).toHaveCount(0)
   await page.screenshot({
@@ -141,9 +141,10 @@ test('homepage clearly labels active paid placement as sponsored', async ({ page
   await expect(sponsoredSection.getByRole('heading', { name: 'Featured by beauty brands.' })).toBeVisible()
   await expect(sponsoredSection.locator('.glory-product-sponsored-badge')).toHaveText('Sponsored')
   await expect(sponsoredSection.getByText('Barrier Repair Serum', { exact: true })).toBeVisible()
+  expect((await sponsoredSection.locator('.glory-home-product-track').boundingBox()).width).toBe(390)
 })
 
-test('legacy checkout route redirects buyers to listings', async ({ page }) => {
+test('empty checkout links buyers back to the catalogue', async ({ page }) => {
   await page.addInitScript((profile) => {
     localStorage.setItem('gloryUser', JSON.stringify(profile))
   }, customer)
@@ -151,8 +152,8 @@ test('legacy checkout route redirects buyers to listings', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/checkout', { waitUntil: 'domcontentloaded' })
 
-  await expect(page).toHaveURL(/\/products$/)
-  await expect(page.getByRole('heading', { name: /Beauty/i }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
+  await expect(page.getByText('Your cart is empty.', { exact: false })).toBeVisible()
 })
 
 test('seller brands and controlled product types appear in the catalogue structure', async ({ page }) => {

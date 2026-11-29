@@ -1,14 +1,17 @@
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
-import { FiArrowRight, FiHeart, FiStar } from 'react-icons/fi'
+import { FiHeart, FiStar } from 'react-icons/fi'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
 import { getProductCardImageUrls, getProductReferenceImage } from '../utils/productImage'
 import { getMarket } from '../data/markets'
+import { useCart } from '../context/CartContext'
+import { checkoutPath, productCartItem } from '../utils/purchase'
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
 
 const ProductCard = ({ product, showMarket = false, compact = false }) => {
   const navigate = useNavigate()
+  const { addToCart } = useCart()
   const [wished, setWished] = useState(() => isWishlisted(product._id))
   const [imageIndex, setImageIndex] = useState(0)
   const imageUrls = getProductCardImageUrls(product)
@@ -23,41 +26,18 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
     setImageIndex(0)
   }, [product])
 
-  const handleViewListing = (e) => {
-    e.stopPropagation()
-    navigate(`/products/${product._id}`)
-  }
+  const hasOptions = Boolean(product.variants?.length)
+  const soldOut = hasOptions
+    ? product.variants.every(variant => variant.countInStock === 0)
+    : product.countInStock === 0
 
-  const handleWishlist = (e) => {
-    e.stopPropagation()
+  const handleWishlist = () => {
     setWished(toggleWishlist(product._id))
   }
 
-  const listingButton = (
-    <button
-      type='button'
-      className={compact ? 'glory-compact-listing-link' : 'glory-product-cta'}
-      onClick={handleViewListing}
-      aria-label={`View ${product.name} listing`}
-    >
-      View listing
-      <FiArrowRight size={13} aria-hidden='true' />
-    </button>
-  )
-
   return (
-    <div
+    <article
       className={`glory-product-card${compact ? ' is-compact' : ''}${imageUrl ? '' : ' is-without-photo'}`}
-      onClick={() => navigate(`/products/${product._id}`)}
-      onKeyDown={(e) => {
-        if (e.target !== e.currentTarget) return
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          navigate(`/products/${product._id}`)
-        }
-      }}
-      role='button'
-      tabIndex={0}
       style={{
         cursor: 'pointer',
         position: 'relative',
@@ -107,15 +87,11 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
           />
         </button>
         {compact && showsReference && <span className='glory-product-reference-label'>{referenceLabel}</span>}
-        {!compact && listingButton}
       </div>
       <div className='glory-product-card-content' style={{ padding: '12px 14px' }}>
         <button
           type='button'
-          onClick={(event) => {
-            event.stopPropagation()
-            navigate(`/brands/${encodeURIComponent(product.brand)}`)
-          }}
+          onClick={() => navigate(`/brands/${encodeURIComponent(product.brand)}`)}
           className='glory-product-brand-link'
           style={{
           fontSize: '12px', color: '#635852',
@@ -129,7 +105,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
           fontWeight: '500', marginBottom: '2px',
           lineHeight: '1.35'
         }}>
-          {product.name}
+          <Link className='glory-product-card-link' to={`/products/${product._id}`} draggable={false}>{product.name}</Link>
         </div>
         {!compact && (
           <div className='glory-product-card-category' style={{
@@ -171,9 +147,32 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
             </div>
           )}
         </div>
-        {compact && listingButton}
+        <div className='glory-card-purchase-actions'>
+          <button
+            type='button'
+            className='glory-product-buy-button'
+            onClick={() => navigate(checkoutPath(product._id))}
+            aria-label={soldOut ? `${product.name} is out of stock` : `Buy now: ${product.name}`}
+            disabled={soldOut}
+          >
+            {soldOut ? 'Out of stock' : 'Buy now'}
+          </button>
+          {!soldOut && (
+            <button
+              type='button'
+              className='glory-product-buy-button is-secondary'
+              aria-label={`${hasOptions ? 'Choose options for' : 'Add to cart:'} ${product.name}`}
+              onClick={() => {
+                if (hasOptions) navigate(`/products/${product._id}`)
+                else addToCart(productCartItem(product))
+              }}
+            >
+              {hasOptions ? 'Choose options' : 'Add to cart'}
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </article>
   )
 }
 
