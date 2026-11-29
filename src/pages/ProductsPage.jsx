@@ -50,6 +50,7 @@ const ProductsPage = () => {
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 })
   const [loading, setLoading] = useState(true)
   const [catalogError, setCatalogError] = useState('')
+  const [outsideMarket, setOutsideMarket] = useState(false)
   const [searchDraft, setSearchDraft] = useState(searchParams.get('q') || '')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
@@ -76,7 +77,7 @@ const ProductsPage = () => {
       setLoading(true)
       try {
         const [minPrice, maxPrice] = priceRange === 'all' ? [] : priceRange.split('-')
-        const { data } = await getProducts({
+        const params = {
           meta: 'true',
           market: market.code,
           q: query || undefined,
@@ -88,8 +89,12 @@ const ProductsPage = () => {
           sort,
           page,
           limit: 24,
-        })
+        }
+        const local = await getProducts(params)
+        const searchOtherMarkets = Boolean(query && priceRange === 'all' && !local.data.pagination?.total)
+        const { data } = searchOtherMarkets ? await getProducts({ ...params, market: 'all' }) : local
         if (!active) return
+        setOutsideMarket(searchOtherMarkets && Boolean(data.items?.length))
         setProducts(data.items || [])
         setFacets(data.facets || { categories: [], brands: [], productTypes: [] })
         setPagination(data.pagination || { page: 1, pages: 1, total: 0 })
@@ -110,6 +115,10 @@ const ProductsPage = () => {
       document.body.style.overflow = ''
     }
   }, [mobileFiltersOpen])
+
+  useEffect(() => {
+    setSearchDraft(query)
+  }, [query])
 
   const submitSearch = (event) => {
     event.preventDefault()
@@ -163,7 +172,10 @@ const ProductsPage = () => {
               <button
                 className='glory-catalog-search-clear'
                 type='button'
-                onClick={() => setSearchDraft('')}
+                onClick={() => {
+                  setSearchDraft('')
+                  updateParam('q', '')
+                }}
                 aria-label='Clear search'
               >
                 <FiX size={17} />
@@ -295,9 +307,14 @@ const ProductsPage = () => {
               <button type='button' onClick={clearFilters}>Reset catalogue</button>
             </div>
           ) : (
-            <div className='glory-product-grid glory-catalog-product-grid'>
-              {products.map(product => <ProductCard key={product._id} product={product} />)}
-            </div>
+            <>
+              {outsideMarket && (
+                <p className='glory-catalog-market-note'>No matches in {market.name}. These listings are from other marketplaces. Check delivery with the seller.</p>
+              )}
+              <div className='glory-product-grid glory-catalog-product-grid'>
+                {products.map(product => <ProductCard key={product._id} product={product} showMarket={outsideMarket} />)}
+              </div>
+            </>
           )}
 
           {pagination.pages > 1 && (

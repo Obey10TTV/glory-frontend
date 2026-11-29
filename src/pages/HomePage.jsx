@@ -244,7 +244,7 @@ const HomePage = () => {
       eyebrow: `Glory fragrance · ${market.name}`,
       title: 'Find a scent that feels like you.',
       copy: 'Explore personal fragrance from independent beauty sellers, from everyday favourites to something for a special occasion.',
-      media: `/images/home/${market.slug}-fragrance-film.mp4`,
+      media: `/images/home/${market.slug}-fragrance-film.mp4?v=hd`,
       poster: '/images/home/fragrance-film-poster.webp',
       mediaType: 'video',
       imagePosition: '70% center',

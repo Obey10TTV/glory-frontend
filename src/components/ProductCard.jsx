@@ -3,16 +3,20 @@ import { useEffect, useState } from 'react'
 import { FiArrowRight, FiHeart, FiStar } from 'react-icons/fi'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
-import { getProductCardImageUrl } from '../utils/productImage'
+import { getProductCardImageUrls } from '../utils/productImage'
+import { getMarket } from '../data/markets'
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, showMarket = false }) => {
   const navigate = useNavigate()
   const [wished, setWished] = useState(() => isWishlisted(product._id))
-  const [imageUrl, setImageUrl] = useState(() => getProductCardImageUrl(product))
+  const [imageIndex, setImageIndex] = useState(0)
+  const imageUrls = getProductCardImageUrls(product)
+  const imageUrl = imageUrls[imageIndex]
+  const listingMarket = showMarket ? getMarket(product.marketCode) : null
 
   useEffect(() => {
-    setImageUrl(getProductCardImageUrl(product))
+    setImageIndex(0)
   }, [product])
 
   const handleViewListing = (e) => {
@@ -63,7 +67,7 @@ const ProductCard = ({ product }) => {
               width: '100%', height: '100%',
               objectFit: 'contain', display: 'block'
             }}
-            onError={() => setImageUrl('')}
+            onError={() => setImageIndex(index => index + 1)}
           /> : <ProductPhotoPlaceholder />}
         </div>
         {product.isSponsored && (
@@ -137,7 +141,7 @@ const ProductCard = ({ product }) => {
           fontSize: '13px', color: '#635852',
           marginBottom: '8px'
         }}>
-          {product.category}
+          {product.category}{listingMarket && ` · ${listingMarket.name}`}
         </div>
         <div className='glory-product-card-footer' style={{
           display: 'flex', alignItems: 'center',
@@ -145,11 +149,11 @@ const ProductCard = ({ product }) => {
         }}>
           <div className='glory-product-card-prices' style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}>
             <strong style={{ fontSize: '16px', fontWeight: '700', color: '#111' }}>
-              {formatCurrency(product.price, product.currency)}
+              {formatCurrency(product.price, product.currency || listingMarket?.currency)}
             </strong>
             {product.compareAtPrice > product.price && (
               <span style={{ fontSize: '13px', color: '#635852', textDecoration: 'line-through' }}>
-                {formatCurrency(product.compareAtPrice, product.currency)}
+                {formatCurrency(product.compareAtPrice, product.currency || listingMarket?.currency)}
               </span>
             )}
           </div>

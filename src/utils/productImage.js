@@ -24,11 +24,13 @@ export const getProductImageUrl = (product, size = 'card') => {
   return processing.cardImageUrl || processing.processedImageUrl
 }
 
-export const getProductCardImageUrl = (product) => {
+export const getProductCardImageUrls = (product) => {
   const processing = product?.imageProcessing
-  if (!processing || ['failed', 'not_requested'].includes(processing.processingStatus)) return ''
-  return processing.cardImageUrl || processing.processedImageUrl || ''
+  const cutouts = isProcessedImageAvailable(product) ? [processing.cardImageUrl, processing.processedImageUrl] : []
+  return [...new Set([...cutouts, product?.image, ...(product?.images || [])].filter(Boolean))]
 }
+
+export const getProductCardImageUrl = (product) => getProductCardImageUrls(product)[0] || ''
 
 export const getProductOriginalImageUrl = (product) => (
   product?.imageProcessing?.originalImageUrl || product?.image || product?.images?.[0] || ''

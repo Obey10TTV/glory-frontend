@@ -409,7 +409,43 @@ test('one-letter navbar search shows suggestions and keeps the query on the resu
   await page.goto('/us')
   await page.getByRole('button', { name: 'Open search' }).click()
   await search.fill('a')
-  await expect(page.getByText('No matches in United States.')).toBeVisible()
+  await expect(page.getByText('No products match this search.')).toBeVisible()
+})
+
+test('a search with no local listings shows other markets and preserves original currency', async ({ page }) => {
+  await installMocks(page)
+  const product = {
+    ...listing,
+    marketCode: 'GB',
+    currency: 'GBP',
+    image: '/images/flags/gb.svg',
+    imageProcessing: { cardImageUrl: '/missing-cutout.webp', processedImageUrl: '/missing-cutout.webp' }
+  }
+  await page.route('**/missing-cutout.webp', route => route.fulfill({ status: 404 }))
+  await page.route('**/api/products/suggestions?*', route => {
+    const { searchParams } = new URL(route.request().url())
+    return route.fulfill({ json: { items: searchParams.get('market') === 'all' ? [product] : [] } })
+  })
+  await page.route('**/api/products?*', route => {
+    const { searchParams } = new URL(route.request().url())
+    const items = searchParams.get('market') === 'all' ? [product] : []
+    return route.fulfill({ json: { items, pagination: { page: 1, pages: 1, total: items.length } } })
+  })
+  await page.setViewportSize({ width: 1440, height: 820 })
+  await page.goto('/us')
+  const trigger = page.getByRole('button', { name: /Current marketplace United States/ })
+  await expect(trigger.locator('img')).toHaveCSS('object-fit', 'contain')
+  const search = page.getByRole('textbox', { name: 'Search products', exact: true })
+  await search.fill('daily conditioner')
+  await expect(page.getByRole('link', { name: /Conditioner.*United Kingdom.*£24/ })).toBeVisible()
+  await search.press('Enter')
+  await expect(page.getByText(/These listings are from other marketplaces/)).toBeVisible()
+  await expect(page.getByLabel('Search products and brands')).toHaveValue('daily conditioner')
+  const card = page.locator('.glory-catalog-product-grid .glory-product-card')
+  await expect(card).toContainText('Haircare · United Kingdom')
+  await expect(card).toContainText('£24')
+  await expect(card.locator('img')).toHaveAttribute('src', '/images/flags/gb.svg')
+  await expect.poll(() => card.locator('img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
 })
 
 test('public help, policy and seller pages load their editorial art without overflowing', async ({ page }) => {

@@ -7,6 +7,7 @@ import useIsMobile from '../hooks/useIsMobile'
 import MarketFlag from './MarketFlag'
 import MarketSelector from './MarketSelector'
 import { useMarket } from '../context/MarketContext'
+import { getMarket } from '../data/markets'
 import { formatCurrency } from '../utils/currency'
 import { getWishlistIds } from '../utils/wishlist'
 import { getProductCardImageUrl } from '../utils/productImage'
@@ -43,9 +44,12 @@ const Navbar = () => {
     const controller = new AbortController()
     const timer = window.setTimeout(async () => {
       try {
-        const { data } = await getProductSuggestions({ market: market.code, q: searchTerm }, controller.signal)
-        const items = Array.isArray(data.items) ? data.items : []
-        if (!controller.signal.aborted) setSearchResult({ key: searchKey, items })
+        const local = await getProductSuggestions({ market: market.code, q: searchTerm }, controller.signal)
+        const outsideMarket = !local.data.items?.length
+        const { data } = outsideMarket
+          ? await getProductSuggestions({ market: 'all', q: searchTerm }, controller.signal)
+          : local
+        if (!controller.signal.aborted) setSearchResult({ key: searchKey, items: data.items || [], outsideMarket })
       } catch {
         if (!controller.signal.aborted) setSearchResult({ key: searchKey, items: [], failed: true })
       }
@@ -193,20 +197,24 @@ const Navbar = () => {
       {searchResults?.failed && <p role='status'>Suggestions are temporarily unavailable.</p>}
       {searchResults && !searchResults.failed && !searchResults.items.length && (
         <>
-          <p role='status'>No matches in {market.name}.</p>
+          <p role='status'>No products match this search.</p>
           <button className='glory-search-change-market' type='button' onClick={() => {
             setSearchOpen(false)
             setMarketSelectorOpen(true)
           }}>Change marketplace</button>
         </>
       )}
+      {searchResults?.outsideMarket && searchResults.items.length > 0 && (
+        <p role='status'>Matches from other marketplaces</p>
+      )}
       {searchResults?.items.map((product) => {
+        const listingMarket = product.marketCode ? getMarket(product.marketCode) : market
         const photo = getProductCardImageUrl(product)
         return (
           <Link key={product._id} className='glory-search-suggestion' to={`/products/${product._id}`} onClick={finishSearch}>
             {photo && <img src={photo} alt='' width={42} height={42} />}
-            <span><strong>{product.name}</strong><small>{[product.brand, product.category].filter(Boolean).join(' · ')}</small></span>
-            <b>{formatCurrency(product.price, product.currency || market.currency, market.locale)}</b>
+            <span><strong>{product.name}</strong><small>{[product.brand, product.category, searchResults.outsideMarket && listingMarket.name].filter(Boolean).join(' · ')}</small></span>
+            <b>{formatCurrency(product.price, product.currency || listingMarket.currency, listingMarket.locale)}</b>
           </Link>
         )
       })}
@@ -289,9 +297,9 @@ const Navbar = () => {
                 aria-haspopup='dialog'
                 aria-expanded={marketSelectorOpen}
               >
-                <MarketFlag market={market} size={20} />
+                <span className='glory-market-trigger-flag'><MarketFlag market={market} size={20} /></span>
                 <span className='glory-currency-badge-label'>{market.code === 'US' ? 'US' : market.shortName}</span>
-                <FiChevronDown size={13} aria-hidden='true' />
+                <FiChevronDown className='glory-market-trigger-chevron' size={14} aria-hidden='true' />
               </button>
             )}
           </div>
@@ -772,7 +780,7 @@ const Navbar = () => {
                 setMarketSelectorOpen(true)
               }}
             >
-              <MarketFlag market={market} size={24} />
+              <span className='glory-market-trigger-flag'><MarketFlag market={market} size={24} /></span>
               <span>
                 <strong>{market.name}</strong>
                 <small>Prices in {market.currency} - Change marketplace</small>

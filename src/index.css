@@ -10741,10 +10741,10 @@ button {
 
 .glory-currency-badge {
   min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid #eee2e6;
-  border-radius: 999px;
-  background: #fcf7f8;
+  padding: 5px 9px 5px 7px;
+  border: 1px solid #e9dce2;
+  border-radius: 12px;
+  background: #fff;
   color: #3e2730;
   display: inline-flex;
   align-items: center;
@@ -10780,6 +10780,29 @@ button {
 }
 
 .glory-market-flag[data-market='US'] { object-position: 20% center; }
+
+.glory-market-trigger-flag {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f8f1f4;
+}
+
+.glory-market-trigger-flag .glory-market-flag {
+  width: 20px;
+  height: 14px;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.glory-market-trigger-chevron { color: #745768; }
+.glory-catalog-market-note { margin: 0 0 18px; color: #674454; font-size: 14px; line-height: 1.5; }
 .glory-drawer-location {
   width: 100%;
   min-height: 70px;
