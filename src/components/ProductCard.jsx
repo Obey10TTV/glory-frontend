@@ -34,7 +34,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
   const listingButton = (
     <button
       type='button'
-      className='glory-product-cta'
+      className={compact ? 'glory-compact-listing-link' : 'glory-product-cta'}
       onClick={handleViewListing}
       aria-label={`View ${product.name} listing`}
     >
@@ -104,6 +104,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
             }}
           />
         </button>
+        {compact && showsReference && <span className='glory-product-reference-label'>Reference photo</span>}
         {!compact && listingButton}
       </div>
       <div className='glory-product-card-content' style={{ padding: '12px 14px' }}>
@@ -128,13 +129,14 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
         }}>
           {product.name}
         </div>
-        <div className='glory-product-card-category' style={{
-          fontSize: '13px', color: '#635852',
-          marginBottom: '8px'
-        }}>
-          {product.category}{listingMarket && ` · ${listingMarket.name}`}
-          {showsReference && <span className='glory-product-reference-label'>Reference photo</span>}
-        </div>
+        {!compact && (
+          <div className='glory-product-card-category' style={{
+            fontSize: '13px', color: '#635852', marginBottom: '8px'
+          }}>
+            {product.category}{listingMarket && ` · ${listingMarket.name}`}
+            {showsReference && <span className='glory-product-reference-label'>Reference photo</span>}
+          </div>
+        )}
         <div className='glory-product-card-footer' style={{
           display: 'flex', alignItems: 'center',
           justifyContent: 'space-between'
