@@ -11,6 +11,7 @@
   position: relative;
   z-index: 1;
   width: min(47%, 520px);
+  margin-inline-start: auto;
   padding-block: clamp(44px, 6vw, 88px);
 }
 
@@ -64,7 +65,7 @@
 
 .glory-seller-band-photo {
   position: absolute;
-  inset: 0 0 0 auto;
+  inset: 0 auto 0 0;
   width: 55%;
 }
 
@@ -81,7 +82,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--seller-band-bg), transparent 28%);
+  background: linear-gradient(270deg, var(--seller-band-bg), transparent 28%);
 }
 
 @media (max-width: 760px) {
