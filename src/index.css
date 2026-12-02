@@ -11499,6 +11499,12 @@ button {
     padding: 28px 20px !important;
   }
 
+  .glory-auth-page.glory-register-page .glory-auth-card {
+    margin-block: auto !important;
+    border: 1px solid #e8dfdb !important;
+    border-radius: 12px !important;
+  }
+
   .glory-auth-page.glory-login-page .glory-auth-card {
     border: 1px solid rgba(255, 255, 255, 0.76) !important;
     border-radius: 12px !important;
