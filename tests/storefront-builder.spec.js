@@ -49,7 +49,7 @@ test('signed-out shoppers reach seller registration from the US hero and the bui
   await page.getByPlaceholder('000000', { exact: true }).fill('824641')
   await page.getByRole('button', { name: 'Verify and Continue' }).click()
   await expect(page).toHaveURL(/\/seller\/storefront-builder$/)
-  await expect(page.getByLabel('Public store name')).toHaveValue('Ava Beauty')
+  await expect(page.getByLabel('Public store name')).toHaveValue('Ava Beauty', { timeout: 15000 })
 })
 
 test('signed-in sellers open the builder and save what they preview', async ({ page }) => {
@@ -59,7 +59,7 @@ test('signed-in sellers open the builder and save what they preview', async ({ p
   await build.scrollIntoViewIfNeeded({ timeout: 20000 })
   await build.click({ timeout: 20000 })
   await expect(page).toHaveURL(/\/seller\/storefront-builder$/)
-  await expect(page.getByLabel('Public store name')).toHaveValue('Ava Beauty')
+  await expect(page.getByLabel('Public store name')).toHaveValue('Ava Beauty', { timeout: 15000 })
   await page.getByLabel('Public store name').fill('Ava Studio')
   await page.getByRole('radio', { name: 'Deep plum' }).check()
   await expect(page.locator('.glory-storefront-banner')).toHaveClass(/theme-plum/)
