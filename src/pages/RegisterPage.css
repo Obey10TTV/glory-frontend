@@ -1,0 +1,230 @@
+.glory-register-page {
+  --signup-ink: #30232a;
+  --signup-muted: #665761;
+  --signup-accent: #8b3958;
+  --signup-border: #d2c5cb;
+}
+
+.glory-signup-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glory-signup-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 0 9px;
+  border-bottom: 2px solid #e9e0e4;
+  color: var(--signup-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.glory-signup-steps li[aria-current='step'],
+.glory-signup-steps li.is-complete {
+  border-color: var(--signup-accent);
+  color: var(--signup-ink);
+}
+
+.glory-signup-steps li > span {
+  display: grid;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3ecf0;
+  color: #5d4451;
+  font-size: 12px;
+}
+
+.glory-signup-steps li[aria-current='step'] > span {
+  background: var(--signup-accent);
+  color: white;
+}
+
+.glory-register-flow .glory-signup-form {
+  gap: 12px;
+}
+
+.glory-signup-step-title {
+  margin: 0;
+  color: var(--signup-ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  scroll-margin-block: 18px;
+}
+
+.glory-signup-account-types {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.glory-signup-account-types .glory-register-account-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  padding: 9px 10px;
+  border: 1px solid var(--signup-border);
+  border-radius: 10px;
+  background: white;
+  color: var(--signup-ink);
+  text-align: left;
+}
+
+.glory-signup-account-types .glory-register-account-type:hover,
+.glory-signup-account-types .glory-register-account-type[aria-pressed='true'] {
+  border-color: var(--signup-accent);
+  background: #faf0f4;
+}
+
+.glory-signup-account-icon {
+  display: grid;
+  flex: 0 0 25px;
+  place-items: center;
+  color: var(--signup-accent);
+}
+
+.glory-register-account-type strong,
+.glory-register-account-type small {
+  display: block;
+  line-height: 1.35;
+}
+
+.glory-register-account-type strong { font-size: 14px; }
+.glory-register-account-type small { color: var(--signup-muted); font-size: 12px; }
+
+.glory-signup-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.glory-signup-field label {
+  color: var(--signup-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.glory-register-page .glory-signup-input {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px solid var(--signup-border);
+  border-radius: 9px;
+  background: #fdfbfc;
+  color: var(--signup-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.glory-signup-input::placeholder { color: #796a72; }
+
+.glory-register-page .glory-signup-input:focus {
+  outline: 2px solid var(--signup-accent);
+  outline-offset: 1px;
+  border-color: var(--signup-accent);
+  background: #fff;
+}
+
+.glory-signup-password { position: relative; }
+.glory-signup-password .glory-signup-input { padding-inline-end: 52px; }
+
+.glory-signup-password > button {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 2px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #634754;
+}
+
+.glory-signup-password > button:hover { color: var(--signup-accent); }
+
+.glory-signup-help {
+  margin: 0;
+  color: var(--signup-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.glory-signup-help p { margin: 0; }
+.glory-signup-email-note { display: flex; align-items: flex-start; gap: 7px; }
+.glory-signup-email-note svg { flex: 0 0 auto; margin-top: 2px; }
+
+.glory-signup-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.glory-signup-back,
+.glory-signup-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.glory-signup-back {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  border: 1px solid var(--signup-border);
+  border-radius: 8px;
+  background: white;
+  color: var(--signup-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.glory-signup-back:hover { background: #faf0f4; }
+.glory-signup-controls .glory-signup-submit { flex: 1; }
+
+.glory-signup-footer {
+  margin: 18px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid #e9e0e4;
+  color: var(--signup-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+.glory-signup-footer a,
+.glory-signup-email-note a {
+  color: var(--signup-accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.glory-register-page .glory-signup-code {
+  text-align: center;
+  letter-spacing: 0.18em;
+}
+
+.glory-signup-identity {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 700px) {
+  .glory-signup-identity { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

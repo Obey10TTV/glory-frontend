@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useUser } from '../context/UserContext'
 import {
@@ -12,11 +12,12 @@ import {
 } from '../api'
 import Message from '../components/Message'
 import SellerActivationNotice from '../components/SellerActivationNotice'
-import { FiEye, FiEyeOff, FiMail, FiPackage, FiRefreshCw, FiShield, FiShoppingBag } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiCheck, FiEye, FiEyeOff, FiMail, FiPackage, FiRefreshCw, FiShield, FiShoppingBag } from 'react-icons/fi'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useMarket } from '../context/MarketContext'
 import { getMarket } from '../data/markets'
 import { advertisingBuilderPath, advertisingSelectionParams, readAdvertisingSelection } from '../utils/advertising'
+import './RegisterPage.css'
 
 const passwordIsStrong = (value) => (
   value.length >= 10
@@ -33,6 +34,8 @@ const RegisterPage = () => {
   const { market: currentMarket } = useMarket()
   const advertisingSelection = readAdvertisingSelection(searchParams)
   const { login } = useUser()
+  const [isDetailsStep, setIsDetailsStep] = useState(false)
+  const stepHeadingRef = useRef(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -133,6 +136,27 @@ const RegisterPage = () => {
     } finally {
       setLoading(false)
     }
+  }
+
+  const selectAccountType = (seller) => {
+    setIsSeller(seller)
+    setError('')
+  }
+
+  const changeSignupStep = (details) => {
+    setError('')
+    setSuccess('')
+    setIsDetailsStep(details)
+    requestAnimationFrame(() => stepHeadingRef.current?.focus())
+  }
+
+  const handleNext = (event) => {
+    event.preventDefault()
+    if (isSeller && brandName.trim().length < 2) {
+      setError('Enter a brand name with at least two characters.')
+      return
+    }
+    changeSignupStep(true)
   }
 
   const handleSubmit = async (event) => {
@@ -276,10 +300,12 @@ const RegisterPage = () => {
               </div>
             </div>
 
-            <div>
-              <label style={labelStyle}>Verification code</label>
+            <div className='glory-signup-field'>
+              <label htmlFor='signup-code'>Verification code</label>
               <input
                 type='text'
+                id='signup-code'
+                className='glory-signup-input glory-signup-code'
                 inputMode={pendingVerification.type === '2fa' ? 'text' : 'numeric'}
                 autoComplete='one-time-code'
                 maxLength={pendingVerification.type === '2fa' ? 13 : 6}
@@ -290,7 +316,6 @@ const RegisterPage = () => {
                     : event.target.value.replace(/\D/g, '').slice(0, 6)
                 )}
                 placeholder={pendingVerification.type === '2fa' ? '000000 or XXXXXX-XXXXXX' : '000000'}
-                style={{ ...inputStyle, letterSpacing: '0.18em', textAlign: 'center', fontSize: '16px' }}
               />
             </div>
 
@@ -327,6 +352,7 @@ const RegisterPage = () => {
             </div>
 
             <PasswordField
+              id='signup-link-password'
               label='Current Glory password'
               value={linkPassword}
               onChange={setLinkPassword}
@@ -359,141 +385,157 @@ const RegisterPage = () => {
           </form>
         ) : (
           <div className='glory-register-flow'>
-            <div style={accountTypeStyle}>
-              <div style={{ fontSize: '12px', fontWeight: '600', color: '#444', marginBottom: '12px' }}>
-                I want to
-              </div>
-              <div style={{ display: 'flex', gap: '12px' }}>
-                <AccountTypeButton
-                  active={!isSeller}
-                  icon={<FiShoppingBag size={20} />}
-                  title='Shop'
-                  text='Buy products'
-                  onClick={() => setIsSeller(false)}
-                />
-                <AccountTypeButton
-                  active={isSeller}
-                  icon={<FiPackage size={20} />}
-                  title='Sell'
-                  text='Start my store'
-                  onClick={() => setIsSeller(true)}
-                />
-              </div>
-            </div>
+            <ol className='glory-signup-steps' aria-label='Signup progress'>
+              <li aria-current={!isDetailsStep ? 'step' : undefined} className={isDetailsStep ? 'is-complete' : undefined}>
+                <span aria-hidden='true'>{isDetailsStep ? <FiCheck size={13} /> : '1'}</span> Account type
+              </li>
+              <li aria-current={isDetailsStep ? 'step' : undefined}>
+                <span aria-hidden='true'>2</span> Your details
+              </li>
+            </ol>
 
-            {isSeller && (
-              <div>
-                <label style={labelStyle}>Brand name</label>
-                <input
-                  type='text'
-                  value={brandName}
-                  onChange={event => setBrandName(event.target.value)}
-                  placeholder='e.g. Glow Lab Beauty'
-                  autoComplete='organization'
-                  style={inputStyle}
-                  required
-                />
-                <div className='glory-form-help'>This is the brand buyers will see on listings and in filters. You can edit it later in Seller Dashboard.</div>
-              </div>
-            )}
+            <form className='glory-register-form glory-signup-form' onSubmit={isDetailsStep ? handleSubmit : handleNext}>
+              <h2 className='glory-signup-step-title' ref={stepHeadingRef} tabIndex={-1}>
+                {isDetailsStep ? 'Your account details' : 'Choose your account type'}
+              </h2>
 
-            {isSeller && <div className='glory-form-help'><SellerActivationNotice config={activationConfig} market={market} /></div>}
-            <p className='glory-form-help'>
-              Read the <Link to='/privacy'>Privacy Policy</Link> to learn how Glory uses your account and seller information.
-            </p>
-            <GoogleSignInButton
-              text='signup_with'
-              disabled={loading || (isSeller && brandName.trim().length < 2)}
-              onCredential={handleGoogleCredential}
-              onError={setError}
-            />
+              {!isDetailsStep ? (
+                <>
+                  <div className='glory-signup-account-types' role='group' aria-label='Account type'>
+                    <AccountTypeButton
+                      active={!isSeller}
+                      icon={<FiShoppingBag size={20} />}
+                      title='Shop'
+                      text='Buy products'
+                      onClick={() => selectAccountType(false)}
+                    />
+                    <AccountTypeButton
+                      active={isSeller}
+                      icon={<FiPackage size={20} />}
+                      title='Sell'
+                      text='Start my store'
+                      onClick={() => selectAccountType(true)}
+                    />
+                  </div>
 
-            <Divider text='or sign up with email' />
+                  {isSeller && (
+                    <div className='glory-signup-field'>
+                      <label htmlFor='signup-brand'>Brand name</label>
+                      <input
+                        id='signup-brand'
+                        name='organization'
+                        className='glory-signup-input'
+                        type='text'
+                        value={brandName}
+                        onChange={event => setBrandName(event.target.value)}
+                        placeholder='e.g. Glow Lab Beauty'
+                        autoComplete='organization'
+                        aria-describedby='signup-brand-help'
+                        required
+                      />
+                      <p id='signup-brand-help' className='glory-signup-help'>This is the name shoppers will see. You can edit it later.</p>
+                    </div>
+                  )}
 
-            <form className='glory-register-form' onSubmit={handleSubmit}>
-              <div>
-                <label style={labelStyle}>Full name</label>
-                <input
-                  type='text'
-                  autoComplete='name'
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  placeholder='Your full name'
-                  style={inputStyle}
-                  required
-                />
-              </div>
+                  <button className='glory-btn glory-register-submit glory-signup-submit' type='submit'>
+                    Next <FiArrowRight aria-hidden='true' />
+                  </button>
 
-              <div>
-                <label style={labelStyle}>Email address</label>
-                <input
-                  type='email'
-                  autoComplete='email'
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder='you@example.com'
-                  style={inputStyle}
-                  required
-                />
-              </div>
+                  {isSeller && <div className='glory-signup-help'><SellerActivationNotice config={activationConfig} market={market} /></div>}
+                </>
+              ) : (
+                <>
+                  <div className='glory-signup-identity'>
+                    <div className='glory-signup-field'>
+                      <label htmlFor='signup-name'>Full name</label>
+                      <input
+                        id='signup-name'
+                        name='name'
+                        className='glory-signup-input'
+                        type='text'
+                        autoComplete='name'
+                        value={name}
+                        onChange={event => setName(event.target.value)}
+                        placeholder='Your full name'
+                        required
+                      />
+                    </div>
 
-              <PasswordField
-                label='Password'
-                value={password}
-                onChange={setPassword}
-                show={showPassword}
-                setShow={setShowPassword}
-                placeholder='Create a strong password'
-                autoComplete='new-password'
-              />
-              <div className='glory-register-password-hint'>
-                Use 10+ characters with uppercase, lowercase, a number and a special character.
-              </div>
+                    <div className='glory-signup-field'>
+                      <label htmlFor='signup-email'>Email address</label>
+                      <input
+                        id='signup-email'
+                        name='email'
+                        className='glory-signup-input'
+                        type='email'
+                        autoComplete='email'
+                        value={email}
+                        onChange={event => setEmail(event.target.value)}
+                        placeholder='you@example.com'
+                        required
+                      />
+                    </div>
+                  </div>
 
-              <PasswordField
-                label='Confirm password'
-                value={confirmPassword}
-                onChange={setConfirmPassword}
-                show={showConfirmPassword}
-                setShow={setShowConfirmPassword}
-                placeholder='Confirm your password'
-                autoComplete='new-password'
-              />
+                  <PasswordField
+                    id='signup-password'
+                    label='Password'
+                    value={password}
+                    onChange={setPassword}
+                    show={showPassword}
+                    setShow={setShowPassword}
+                    placeholder='Create a password'
+                    autoComplete='new-password'
+                    help='Use 10+ characters with uppercase, lowercase, a number and a special character.'
+                  />
+                  <PasswordField
+                    id='signup-confirm-password'
+                    label='Confirm password'
+                    value={confirmPassword}
+                    onChange={setConfirmPassword}
+                    show={showConfirmPassword}
+                    setShow={setShowConfirmPassword}
+                    placeholder='Re-enter your password'
+                    autoComplete='new-password'
+                  />
 
-              <div className='glory-register-otp-note'>
-                <FiMail size={15} aria-hidden='true' />
-                <span>We will email you a one-time code before the account becomes active.</span>
-              </div>
+                  <p className='glory-signup-help glory-signup-email-note'>
+                    <FiMail size={15} aria-hidden='true' />
+                    <span>We’ll email you a verification code. Read our <Link to='/privacy'>Privacy Policy</Link>.</span>
+                  </p>
 
-              <button
-                type='submit'
-                disabled={loading}
-                className='glory-btn glory-register-submit'
-              >
-                {loading ? 'Creating account...' : 'Create Account'}
-              </button>
+                  <div className='glory-signup-controls'>
+                    <button className='glory-signup-back' type='button' disabled={loading} onClick={() => changeSignupStep(false)}>
+                      <FiArrowLeft aria-hidden='true' /> Back
+                    </button>
+                    <button type='submit' disabled={loading} className='glory-btn glory-register-submit glory-signup-submit'>
+                      {loading ? 'Creating account...' : 'Create Account'}
+                    </button>
+                  </div>
+                </>
+              )}
             </form>
 
-            {isSeller && (
-              <div style={sellerNoteStyle}>
-                <div style={{ fontSize: '12px', color: '#c97a9a', fontWeight: '600', marginBottom: '3px' }}>
-                  You're signing up as a seller.
-                </div>
-                <div style={{ fontSize: '11px', color: '#888', lineHeight: '1.6' }}>
-                  After email verification, complete your seller profile and product review steps. Your brand name is used for your public listings.
-                </div>
-              </div>
+            {isDetailsStep && (
+              <>
+                <Divider text='or' />
+                <GoogleSignInButton
+                  text='signup_with'
+                  disabled={loading || (isSeller && brandName.trim().length < 2)}
+                  onCredential={handleGoogleCredential}
+                  onError={setError}
+                />
+              </>
             )}
           </div>
         )}
 
-        <Divider text='already have an account?' extraStyle={{ margin: '24px 0 16px' }} />
-
-        <div style={{ textAlign: 'center', fontSize: '13px' }}>
-          <Link to={advertisingSelection ? `/login?${advertisingSelectionParams(advertisingSelection)}` : '/login'} style={{ color: '#111', fontWeight: '600', textDecoration: 'underline' }}>
+        <p className='glory-signup-footer'>
+          Already have an account?{' '}
+          <Link to={advertisingSelection ? `/login?${advertisingSelectionParams(advertisingSelection)}` : '/login'}>
             Sign in
           </Link>
-        </div>
+        </p>
       </div>
     </main>
   )
@@ -503,49 +545,43 @@ const AccountTypeButton = ({ active, icon, title, text, onClick }) => (
   <button
     type='button'
     onClick={onClick}
+    aria-pressed={active}
     className='glory-register-account-type'
-    style={{
-      flex: 1,
-      padding: '12px',
-      borderRadius: '10px',
-      textAlign: 'center',
-      cursor: 'pointer',
-      border: '1.5px solid',
-      borderColor: active ? '#111' : '#eee',
-      background: active ? '#111' : '#fff',
-      transition: 'all 0.2s',
-      fontFamily: 'inherit'
-    }}
   >
-    <span style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px', color: active ? '#fff' : '#111' }}>
-      {icon}
+    <span className='glory-signup-account-icon' aria-hidden='true'>{icon}</span>
+    <span>
+      <strong>{title}</strong>
+      <small>{text}</small>
     </span>
-    <div style={{ fontSize: '12px', fontWeight: '600', color: active ? '#fff' : '#111' }}>{title}</div>
-    <div style={{ fontSize: '10px', color: active ? 'rgba(255,255,255,0.7)' : '#999' }}>{text}</div>
   </button>
 )
 
-const PasswordField = ({ label, value, onChange, show, setShow, placeholder, autoComplete }) => (
-  <div>
-    <label style={labelStyle}>{label}</label>
-    <div style={{ position: 'relative' }}>
+const PasswordField = ({ id, label, value, onChange, show, setShow, placeholder, autoComplete, help }) => (
+  <div className='glory-signup-field'>
+    <label htmlFor={id}>{label}</label>
+    <div className='glory-signup-password'>
       <input
+        id={id}
+        name={id}
+        className='glory-signup-input'
         type={show ? 'text' : 'password'}
         autoComplete={autoComplete}
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={event => onChange(event.target.value)}
         placeholder={placeholder}
-        style={{ ...inputStyle, paddingRight: '48px' }}
+        aria-describedby={help ? id + '-help' : undefined}
+        required
       />
       <button
         type='button'
         onClick={() => setShow(!show)}
-        style={eyeButtonStyle}
-        aria-label={show ? 'Hide password' : 'Show password'}
+        aria-controls={id}
+        aria-label={(show ? 'Hide ' : 'Show ') + label.toLowerCase()}
       >
-        {show ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+        {show ? <FiEyeOff size={16} aria-hidden='true' /> : <FiEye size={16} aria-hidden='true' />}
       </button>
     </div>
+    {help && <p className='glory-signup-help' id={id + '-help'}>{help}</p>}
   </div>
 )
 
@@ -568,7 +604,7 @@ const pageStyle = {
 const cardStyle = {
   background: '#fff',
   borderRadius: '12px',
-  padding: '48px 40px',
+  padding: '32px clamp(20px, 5vw, 36px)',
   width: '100%',
   maxWidth: '440px',
   border: '1px solid #e8dfdb'
@@ -580,14 +616,7 @@ const subtitleStyle = {
   fontSize: '20px',
   fontWeight: 700,
   color: '#24201e',
-  margin: '0 0 28px'
-}
-
-const accountTypeStyle = {
-  background: '#fafaf9',
-  borderRadius: '12px',
-  padding: '16px',
-  border: '0.5px solid #eee'
+  margin: '0 0 20px'
 }
 
 const verificationPanelStyle = {
@@ -598,13 +627,6 @@ const verificationPanelStyle = {
   display: 'flex',
   alignItems: 'flex-start',
   gap: '12px'
-}
-
-const sellerNoteStyle = {
-  background: '#fdf0f5',
-  borderRadius: '12px',
-  padding: '14px 16px',
-  textAlign: 'center'
 }
 
 const textButtonStyle = {
@@ -629,44 +651,6 @@ const plainButtonStyle = {
   color: '#888',
   cursor: 'pointer',
   textAlign: 'center',
-  fontFamily: 'inherit',
-  minHeight: '44px'
-}
-
-const eyeButtonStyle = {
-  position: 'absolute',
-  right: '10px',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  background: 'none',
-  border: 'none',
-  cursor: 'pointer',
-  color: '#999',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '36px',
-  height: '36px'
-}
-
-const labelStyle = {
-  display: 'block',
-  fontSize: '12px',
-  fontWeight: '600',
-  color: '#444',
-  marginBottom: '6px'
-}
-
-const inputStyle = {
-  width: '100%',
-  padding: '12px 16px',
-  border: '0.5px solid #ddd',
-  borderRadius: '10px',
-  fontSize: '16px',
-  color: '#111',
-  outline: 'none',
-  background: '#fafaf9',
-  boxSizing: 'border-box',
   fontFamily: 'inherit',
   minHeight: '44px'
 }
