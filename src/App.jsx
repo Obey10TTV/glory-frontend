@@ -6,12 +6,12 @@ import CookieConsent from './components/CookieConsent'
 import ScrollToTop from './components/ScrollToTop'
 import Loader from './components/Loader'
 import SeoManager from './components/Seo'
+import ProductsPage from './pages/ProductsPage'
 import { useUser } from './context/UserContext'
 import { MarketProvider } from './context/MarketContext'
 import { infoPageRoutes } from './data/infoPages'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
-const ProductsPage = lazy(() => import('./pages/ProductsPage'))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const PasswordResetPage = lazy(() => import('./pages/PasswordResetPage'))
