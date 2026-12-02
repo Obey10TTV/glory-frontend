@@ -8884,27 +8884,25 @@ button {
 }
 
 .glory-home-trust-v3 {
-  border-bottom: 1px solid var(--glory-home-line);
+  padding-bottom: clamp(32px, 5vw, 64px);
   background: #fff;
 }
 
 .glory-home-trust-grid-v3 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+  padding: clamp(18px, 2.5vw, 32px);
+  border-radius: 12px;
+  background: #f8f4f1;
 }
 
 .glory-home-trust-item-v3 {
   min-width: 0;
-  min-height: 124px;
-  border-right: 1px solid var(--glory-home-line);
-  padding: 25px 22px;
   display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.glory-home-trust-item-v3:first-child {
-  border-left: 1px solid var(--glory-home-line);
+  align-items: flex-start;
+  gap: 12px;
+  overflow-wrap: anywhere;
 }
 
 .glory-home-trust-item-v3 > svg {
@@ -8919,16 +8917,15 @@ button {
 
 .glory-home-trust-item-v3 strong {
   color: #171514;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 750;
   line-height: 1.3;
-  text-transform: uppercase;
 }
 
 .glory-home-trust-item-v3 small {
   margin-top: 5px;
   color: #67605b;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -9202,15 +9199,6 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .glory-home-trust-item-v3:nth-child(3),
-  .glory-home-trust-item-v3:nth-child(4) {
-    border-top: 1px solid var(--glory-home-line);
-  }
-
-  .glory-home-trust-item-v3:nth-child(3) {
-    border-left: 1px solid var(--glory-home-line);
-  }
-
   .glory-footer-topline {
     grid-template-columns: 1fr;
     gap: 48px;
@@ -9375,26 +9363,6 @@ button {
 
   .glory-home-trust-grid-v3 {
     grid-template-columns: 1fr;
-  }
-
-  .glory-home-trust-item-v3,
-  .glory-home-trust-item-v3:first-child,
-  .glory-home-trust-item-v3:nth-child(3),
-  .glory-home-trust-item-v3:nth-child(4) {
-    min-height: 96px;
-    border-right: 1px solid var(--glory-home-line);
-    border-bottom: 1px solid var(--glory-home-line);
-    border-left: 1px solid var(--glory-home-line);
-    border-top: 0;
-    padding: 19px 17px;
-  }
-
-  .glory-home-trust-item-v3:first-child {
-    border-top: 1px solid var(--glory-home-line);
-  }
-
-  .glory-home-trust-item-v3:last-child {
-    border-bottom: 0;
   }
 
   .glory-footer-invite .glory-footer-shell {
@@ -11631,26 +11599,6 @@ button {
 
   .glory-home-trust-grid-v3 {
     grid-template-columns: minmax(0, 1fr) !important;
-  }
-
-  .glory-home-trust-item-v3,
-  .glory-home-trust-item-v3:first-child,
-  .glory-home-trust-item-v3:nth-child(3),
-  .glory-home-trust-item-v3:nth-child(4) {
-    min-height: 94px;
-    border-right: 1px solid var(--glory-home-line);
-    border-bottom: 1px solid var(--glory-home-line);
-    border-left: 1px solid var(--glory-home-line);
-    border-top: 0;
-    padding: 18px 16px;
-  }
-
-  .glory-home-trust-item-v3:first-child {
-    border-top: 1px solid var(--glory-home-line);
-  }
-
-  .glory-home-trust-item-v3:last-child {
-    border-bottom: 0;
   }
 
   .glory-footer-topline {

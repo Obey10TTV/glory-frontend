@@ -790,13 +790,15 @@ const HomePage = () => {
           <div className='glory-home-shell-v3 glory-editorial-split'>
             <div className='glory-editorial-copy'>
               <h2 id='glory-seller-feature-title'>Build your next chapter on Glory.</h2>
-              <p>Open a verified storefront, submit products for review and meet shoppers across {market.name} and the wider Glory community.</p>
+              <p>Open your storefront, submit products for review and reach beauty shoppers in {market.name}.</p>
               <div className='glory-editorial-actions'>
                 <Link className='glory-editorial-action' to='/sell-on-glory'>Sell on Glory <FiArrowRight size={17} aria-hidden='true' /></Link>
                 <Link className='glory-editorial-action is-secondary' to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
               </div>
             </div>
-            <img className='glory-editorial-photo' src='/images/editorial/seller-studio.webp' alt='' width='960' height='720' loading='lazy' />
+            <div className='glory-home-seller-photo'>
+              <img className='glory-editorial-photo' src='/images/editorial/seller-studio.webp' alt='' width='960' height='720' loading='lazy' />
+            </div>
           </div>
         </section>
 

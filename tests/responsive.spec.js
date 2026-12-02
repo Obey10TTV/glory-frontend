@@ -411,6 +411,45 @@ test('home page keeps content readable on compact iPhones', async ({ page }) => 
   }
 })
 
+test('seller photo fills its frame and trust highlights align with the feature', async ({ page }) => {
+  const split = page.locator('.glory-home-seller-feature .glory-editorial-split')
+  const photo = split.locator('img')
+  await page.goto('/ca', { waitUntil: 'domcontentloaded' })
+  await photo.scrollIntoViewIfNeeded()
+  await expect.poll(() => photo.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
+
+  for (const width of [320, 740, 741, 1280, 1536, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+
+    const layout = await split.evaluate(element => {
+      const image = element.querySelector('img')
+      const frame = image.parentElement.getBoundingClientRect()
+      const imageBounds = image.getBoundingClientRect()
+      const panel = element.getBoundingClientRect()
+      const highlights = document.querySelector('.glory-home-trust-grid-v3')
+      const band = highlights.getBoundingClientRect()
+
+      return {
+        columns: getComputedStyle(element).gridTemplateColumns.split(' ').length,
+        imageHeightGap: Math.abs(frame.height - imageBounds.height),
+        imageWidthGap: Math.abs(frame.width - imageBounds.width),
+        panelBottomGap: Math.abs(panel.bottom - imageBounds.bottom),
+        panelAlignmentGap: Math.abs(panel.left - band.left) + Math.abs(panel.right - band.right),
+        dividers: Array.from(highlights.children).some(item =>
+          ['Top', 'Right', 'Bottom', 'Left'].some(side => getComputedStyle(item)['border' + side + 'Width'] !== '0px')
+        ),
+      }
+    })
+
+    expect(layout.columns).toBe(width <= 740 ? 1 : 2)
+    expect(layout.imageHeightGap).toBeLessThan(1)
+    expect(layout.imageWidthGap).toBeLessThan(1)
+    expect(layout.panelBottomGap).toBeLessThan(1)
+    expect(layout.panelAlignmentGap).toBeLessThan(1)
+    expect(layout.dividers).toBe(false)
+  }
+})
+
 for (const protectedRoute of protectedRoutes) {
   test(`${protectedRoute.route} remains fluid when authenticated`, async ({ page }) => {
     await page.addInitScript((profile) => {
