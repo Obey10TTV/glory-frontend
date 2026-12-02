@@ -5,6 +5,7 @@ import { getSellerStorefront } from '../api'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
+import { StorefrontSeo } from '../components/Seo'
 import { getMarket } from '../data/markets'
 import { storefrontThemeClass } from '../utils/sellerStorefront'
 import './SellerStorefrontPage.css'
@@ -57,6 +58,7 @@ const SellerStorefrontPage = () => {
 
         {store && (
           <>
+            <StorefrontSeo name={store.name} />
             <header className={`glory-storefront-banner ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}`}>
               <div className='glory-storefront-intro'>
                 <Link to={'/' + market.slug}><FiArrowLeft aria-hidden='true' /> Glory {market.name}</Link>

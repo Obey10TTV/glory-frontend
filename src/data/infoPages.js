@@ -1,10 +1,13 @@
+const supportEmail = 'ajokuobioma10@gmail.com'
+const supportLink = `mailto:${supportEmail}`
+
 export const infoPages = {
   contact: {
     group: 'Help',
     eyebrow: 'Contact',
     title: 'Talk to Glory support.',
     intro: 'Questions about account safety, a seller account, a product listing or a marketplace report can all start here.',
-    primaryAction: { label: 'Email support', href: 'mailto:ajokuobioma10@gmail.com' },
+    primaryAction: { label: 'Email support', href: supportLink },
     secondaryAction: { label: 'Visit support', to: '/support' },
     cards: [
       { title: 'Marketplace safety', text: 'Report a suspicious listing, unsafe product, misleading information or account-security concern.' },
@@ -13,8 +16,8 @@ export const infoPages = {
     ],
     sections: [
       {
-        title: 'Support hours',
-        body: 'Glory support is available Monday to Friday. Your confirmation email will show the response window for your selected marketplace, and messages received after hours are answered the next business day.',
+        title: 'Support email',
+        body: `Write to ${supportEmail} for account, marketplace and seller support.`,
       },
       {
         title: 'Before you contact us',
@@ -158,7 +161,7 @@ export const infoPages = {
     eyebrow: 'Careers',
     title: 'Build the future of beauty commerce.',
     intro: 'Glory is early, focused and building for independent beauty sellers and shoppers across regional marketplaces.',
-    primaryAction: { label: 'Email careers', href: 'mailto:ajokuobioma10@gmail.com' },
+    primaryAction: { label: 'Email careers', href: supportLink },
     secondaryAction: { label: 'Our story', to: '/about' },
     cards: [
       { title: 'Product and design', text: 'Craft storefront, marketplace and seller workflows that feel premium and practical.' },
@@ -171,7 +174,7 @@ export const infoPages = {
     eyebrow: 'Press',
     title: 'Press and media.',
     intro: 'For interviews, launch coverage, founder features and marketplace updates, contact the Glory team.',
-    primaryAction: { label: 'Email press', href: 'mailto:ajokuobioma10@gmail.com' },
+    primaryAction: { label: 'Email press', href: supportLink },
     secondaryAction: { label: 'Read our story', to: '/about' },
     sections: [
       { title: 'Company boilerplate', body: 'Glory is a global beauty classifieds marketplace helping shoppers discover independent sellers while giving beauty businesses a professional, trust-led listing home.' },
@@ -183,7 +186,7 @@ export const infoPages = {
     eyebrow: 'Affiliates',
     title: 'Grow with Glory.',
     intro: 'Creators, beauty editors and community partners can help shoppers discover products while supporting independent sellers.',
-    primaryAction: { label: 'Apply by email', href: 'mailto:ajokuobioma10@gmail.com' },
+    primaryAction: { label: 'Apply by email', href: supportLink },
     secondaryAction: { label: 'Community', to: '/community' },
     cards: [
       { title: 'Creator-led discovery', text: 'Share product edits, routines and category guides that feel useful to your audience.' },
@@ -341,7 +344,7 @@ export const infoPages = {
     eyebrow: 'Privacy',
     title: 'Privacy policy.',
     intro: 'This notice explains what information Glory uses to run the marketplace and how to make a privacy request.',
-    primaryAction: { label: 'Contact Glory about privacy', href: 'mailto:ajokuobioma10@gmail.com' },
+    primaryAction: { label: 'Contact Glory about privacy', href: supportLink },
     secondaryAction: { label: 'Terms', to: '/terms' },
     sections: [
       { title: 'Account and security information', body: 'We collect your name, email address, account type, and a protected representation of your password if you sign up with email. We use verification codes, session records, and security logs to secure accounts and investigate abuse. If you choose Google sign-in when available, we receive your Google account identifier and basic profile information.' },
@@ -378,7 +381,7 @@ export const infoPages = {
     sections: [
       { title: 'Essential cookies', body: 'Essential cookies may support login sessions, marketplace messages, safety reporting and account security.' },
       { title: 'Consent standard', body: 'Optional analytics and marketing storage remain off unless a visitor actively chooses to enable them where consent is required. Essential storage can still be used to provide requested account and security features.' },
-      { title: 'Analytics and improvements', body: 'Analytics tools may help Glory understand page performance, product discovery and marketplace reliability.' },
+      { title: 'Optional page-view analytics', body: 'If you opt in, Glory counts views by day and broad section, such as Catalogue or Advertising. Analytics records contain the date, section and total count. They are retained for up to 90 days. Use Manage cookies to stop future counting.' },
       { title: 'Control your choices', body: 'Use Manage cookies in the footer at any time to review or change optional analytics and marketing preferences.' },
     ],
   },
@@ -387,7 +390,7 @@ export const infoPages = {
     eyebrow: 'Security',
     title: 'Security and trust.',
     intro: 'Glory protects shoppers and sellers with guarded account access, listing review, private marketplace conversations and careful handling of marketplace data.',
-    primaryAction: { label: 'Report a concern', href: 'mailto:ajokuobioma10@gmail.com' },
+    primaryAction: { label: 'Report a concern', href: supportLink },
     secondaryAction: { label: 'Privacy policy', to: '/privacy' },
     cards: [
       { title: 'Protected accounts', text: 'Sensitive dashboard and marketplace actions require signed-in access, email verification and admin-only controls separated from customer workflows.' },

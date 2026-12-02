@@ -125,6 +125,10 @@ const Footer = () => {
           <div className='glory-footer-legal'>
             <span>© {new Date().getFullYear()} Glory.</span>
             {policyLinks.map((link) => <Link key={link.to} to={link.to}>{link.label}</Link>)}
+            <button type='button' className='glory-footer-cookie-settings'
+              onClick={() => window.dispatchEvent(new Event('glory:open-cookie-settings'))}>
+              Manage cookies
+            </button>
           </div>
 
           <div className='glory-footer-right'>

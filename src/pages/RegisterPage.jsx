@@ -67,7 +67,7 @@ const RegisterPage = () => {
     const sellerDestination = advertisingSelection || state?.afterSignup === 'storefront-builder'
       ? advertisingBuilderPath(advertisingSelection)
       : '/seller'
-    navigate(data.isSeller ? sellerDestination : '/', { replace: true })
+    navigate(data.isSeller ? sellerDestination : '/welcome', { replace: true })
   }
 
   const handleAuthResponse = (data) => {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
@@ -408,6 +408,7 @@ const AccountPage = () => {
                             </div>
                           </div>
                         </div>
+                        {order.isPaid && <Link to={`/order-confirmation?order=${encodeURIComponent(order._id)}`}>View payment confirmation</Link>}
 
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                           {order.orderItems.map((item, i) => (

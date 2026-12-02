@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from 'react-router'
 import './App.css'
 import CartNotice from './components/CartNotice'
+import PageAnalytics from './components/PageAnalytics'
 import CookieConsent from './components/CookieConsent'
 import ScrollToTop from './components/ScrollToTop'
 import Loader from './components/Loader'
@@ -32,12 +33,21 @@ const WishlistPage = lazy(() => import('./pages/WishlistPage'))
 const MessagesPage = lazy(() => import('./pages/MessagesPage'))
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'))
 const ChatBot = lazy(() => import('./components/ChatBot'))
+const NotFoundPage = lazy(() => import('./pages/StatusPages').then(module => ({ default: module.NotFoundPage })))
+const WelcomePage = lazy(() => import('./pages/StatusPages').then(module => ({ default: module.WelcomePage })))
+const OrderConfirmationPage = lazy(() => import('./pages/StatusPages').then(module => ({ default: module.OrderConfirmationPage })))
+const PaymentReturnPage = lazy(() => import('./pages/StatusPages').then(module => ({ default: module.PaymentReturnPage })))
 
 const RequireAccess = ({ children, role }) => {
   const { user, authLoading } = useUser()
   const location = useLocation()
   if (authLoading) return <div className='glory-route-loader'><Loader /></div>
-  if (!user) return <Navigate to='/login' replace state={{ from: location.pathname }} />
+  if (!user) {
+    const from = location.pathname === '/payment/verify'
+      ? location.pathname + location.search
+      : location.pathname
+    return <Navigate to='/login' replace state={{ from }} />
+  }
   if (role === 'seller' && !user.isSeller && !user.isAdmin) return <Navigate to='/account' replace />
   if (role === 'admin' && !user.isAdmin) return <Navigate to='/' replace />
   return children
@@ -72,6 +82,7 @@ function AppContent() {
       <a className='glory-skip-link' href='#glory-main' onClick={focusMainContent}>Skip to main content</a>
       <ScrollToTop />
       <SeoManager />
+      <PageAnalytics />
       <div id='glory-main' tabIndex='-1'>
         <Suspense fallback={<div className='glory-route-loader'><Loader /></div>}>
           <Routes>
@@ -87,12 +98,14 @@ function AppContent() {
             <Route path='/cart' element={<CartPage />} />
             <Route path='/wishlist' element={<WishlistPage />} />
             <Route path='/checkout' element={<PurchasePage />} />
-            <Route path='/payment/verify' element={<Navigate to='/products' replace />} />
+            <Route path='/payment/verify' element={<RequireAccess><PaymentReturnPage /></RequireAccess>} />
             <Route path='/messages' element={<RequireAccess><MessagesPage /></RequireAccess>} />
             <Route path='/login' element={<LoginPage />} />
             <Route path='/forgot-password' element={<PasswordResetPage key='request' />} />
             <Route path='/reset-password' element={<PasswordResetPage key='confirm' confirming />} />
             <Route path='/register' element={<RegisterPage />} />
+            <Route path='/welcome' element={<RequireAccess><WelcomePage /></RequireAccess>} />
+            <Route path='/order-confirmation' element={<RequireAccess><OrderConfirmationPage /></RequireAccess>} />
             <Route path='/account' element={<RequireAccess><AccountPage /></RequireAccess>} />
             <Route path='/seller' element={<RequireAccess role='seller'><SellerDashboardPage /></RequireAccess>} />
             <Route path='/seller/storefront-builder' element={<SellerStorefrontEntry />} />
@@ -104,6 +117,7 @@ function AppContent() {
             {infoPageRoutes
               .filter(slug => !['seller-pricing', 'sell-on-glory'].includes(slug))
               .map(slug => <Route key={slug} path={`/${slug}`} element={<InfoPage slug={slug} />} />)}
+            <Route path='*' element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </div>

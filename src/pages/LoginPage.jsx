@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useUser } from '../context/UserContext'
 import {
   authenticateWithGoogle,
@@ -16,6 +16,7 @@ import { advertisingBuilderPath, readAdvertisingSelection } from '../utils/adver
 
 const LoginPage = () => {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const [searchParams] = useSearchParams()
   const { login } = useUser()
   const [email, setEmail] = useState('')
@@ -35,7 +36,10 @@ const LoginPage = () => {
   const finishLogin = (data) => {
     login(data)
     const selection = readAdvertisingSelection(searchParams)
-    navigate(selection && data.isSeller ? advertisingBuilderPath(selection) : '/')
+    const paymentReturn = typeof state?.from === 'string' && state.from.startsWith('/payment/verify?')
+      ? state.from
+      : null
+    navigate(paymentReturn || (selection && data.isSeller ? advertisingBuilderPath(selection) : '/'), { replace: Boolean(paymentReturn) })
   }
 
   const handleAuthResponse = (data, source = 'email') => {

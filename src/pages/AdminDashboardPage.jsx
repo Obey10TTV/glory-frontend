@@ -455,6 +455,7 @@ const Overview = ({ stats, orders }) => (
     <div className='glory-dashboard-stats'>
       {[
         { label: 'Total users', value: stats?.totalUsers || 0, icon: <FiUsers size={21} /> },
+        { label: 'Opt-in page views · last 30 days', value: stats?.pageViews30Days ?? 'Unavailable', icon: <FiFileText size={21} /> },
         { label: 'Products', value: stats?.totalProducts || 0, icon: <FiPackage size={21} /> },
         { label: 'Orders', value: stats?.totalOrders || 0, icon: <FiShoppingBag size={21} /> },
         { label: 'Marketplace sales', value: formatCurrency(stats?.totalRevenue || 0), icon: <FiDollarSign size={21} /> }

@@ -1,12 +1,13 @@
 const Loader = () => {
   return (
-    <div style={{
+    <div role='status' aria-live='polite' style={{
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       padding: '60px'
     }}>
-      <div style={{
+      <span className='sr-only'>Loading…</span>
+      <div className='glory-loading-spinner' aria-hidden='true' style={{
         width: '40px',
         height: '40px',
         border: '3px solid #f0f0f0',

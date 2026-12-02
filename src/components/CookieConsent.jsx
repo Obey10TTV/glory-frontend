@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FiShield, FiSliders, FiX } from 'react-icons/fi'
+import { analyticsConsentEvent } from './PageAnalytics'
 
 const STORAGE_KEY = 'gloryCookieConsent'
 
@@ -45,14 +46,16 @@ const CookieConsent = () => {
   if (saved) return null
 
   const accept = (value) => {
+    const analytics = value === 'all' || analyticsEnabled && value === 'custom'
     const payload = JSON.stringify({
       preference: value,
-      analytics: value === 'all' ? true : analyticsEnabled && value === 'custom',
+      analytics,
       marketing: value === 'all' ? true : marketingEnabled && value === 'custom',
       version: 1,
       savedAt: new Date().toISOString(),
     })
     saveConsent(payload)
+    window.dispatchEvent(new CustomEvent(analyticsConsentEvent, { detail: analytics }))
     setSaved(payload)
   }
 

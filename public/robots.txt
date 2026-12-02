@@ -2,7 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /account
 Disallow: /admin
-Disallow: /seller
+Disallow: /seller$
+Disallow: /seller/
 Disallow: /checkout
 
 Sitemap: https://glory-ca.vercel.app/sitemap.xml

@@ -94,6 +94,7 @@ API.interceptors.response.use(
 
 // USERS
 export const registerUser = (data) => API.post('/users/register', data)
+export const recordPageView = (page) => API.post('/analytics/page-view', { page })
 export const loginUser = (data) => API.post('/users/login', data)
 export const requestPasswordReset = (data) => API.post('/users/forgot-password', data)
 export const resetPassword = async (data) => {
@@ -157,7 +158,7 @@ export const createOrder = (data, idempotencyKey) => API.post('/orders', data, {
 export const getCheckoutOptions = (data) => API.post('/orders/checkout-options', data)
 export const getMyOrders = () => API.get('/orders/myorders')
 export const getSellerOrders = () => API.get('/orders/seller')
-export const getOrder = (id) => API.get(`/orders/${id}`)
+export const getOrder = (id, signal) => API.get(`/orders/${id}`, { signal })
 export const cancelOrder = (id, data) => API.put(`/orders/${id}/cancel`, data)
 export const openOrderDispute = (id, data) => API.post(`/orders/${id}/dispute`, data)
 export const addOrderSupportNote = (id, data) => API.post(`/orders/${id}/support-notes`, data)
@@ -196,7 +197,7 @@ export const uploadPromotionHeroMedia = (data) => API.post('/upload/promotion-he
 
 // PAYMENTS
 export const initializeStripePayment = (data) => API.post('/stripe/initialize', data)
-export const verifyStripePayment = (sessionId) => API.get(`/stripe/verify/${sessionId}`)
+export const verifyStripePayment = (sessionId, signal) => API.get(`/stripe/verify/${sessionId}`, { signal })
 export const getStripeStatus = () => API.get('/stripe/status')
 export const getSellerPaymentStatus = () => API.get('/stripe/seller/status')
 export const getSellerIdentityStatus = () => API.get('/stripe/seller/identity/status')
