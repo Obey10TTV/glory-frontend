@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { FiArrowRight, FiCheck, FiShield, FiTrendingUp } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { DocumentHeader } from '../components/DocumentHeader'
 import Loader from '../components/Loader'
 import SellerActivationNotice from '../components/SellerActivationNotice'
 import { getMarketplaceConfig } from '../api'
@@ -48,27 +49,20 @@ const SellerPricingPage = () => {
     <div className='glory-page glory-pricing-page'>
       <Navbar />
       <main>
-        <section className='glory-pricing-hero'>
-          <div className='glory-pricing-shell'>
-            <span>Seller pricing · {market.name}</span>
-            <h1>Build reach before you pay for more of it.</h1>
-            <p>
-              Choose catalogue capacity and paid visibility when your beauty business needs them.
-            </p>
-            <SellerActivationNotice config={config} market={market} />
-            <div className='glory-pricing-actions'>
-              <Link to='/register?type=seller' className='is-primary'>Start selling <FiArrowRight aria-hidden='true' /></Link>
-              <Link to='/paid-promotion-terms'>Read commercial terms</Link>
-            </div>
-          </div>
+        <DocumentHeader
+          title={'Seller pricing'}
+          intro={'See the activation fee, catalogue plans and advertising prices for ' + market.name + '.'}
+        />
+        <section className='glory-pricing-overview glory-pricing-shell' aria-label='Seller activation'>
+          <SellerActivationNotice config={config} market={market} />
+          <Link to='/paid-promotion-terms'>Read the paid promotion terms</Link>
         </section>
 
         <section className='glory-pricing-plans' aria-labelledby='seller-plan-title'>
           <div className='glory-pricing-shell'>
             <div className='glory-pricing-heading'>
               <div>
-                <span>Catalogue plans</span>
-                <h2 id='seller-plan-title'>Choose the room you need to grow.</h2>
+                <h2 id='seller-plan-title'>Catalogue plans</h2>
               </div>
               <p>{renewalCopy} Secure Glory service payments are handled by Stripe.</p>
             </div>
@@ -98,7 +92,7 @@ const SellerPricingPage = () => {
                         <li key={feature}><FiCheck aria-hidden='true' /><span>{feature}</span></li>
                       ))}
                     </ul>
-                    <Link to='/register'>Choose {plan.label} <FiArrowRight aria-hidden='true' /></Link>
+                    <Link to='/register?type=seller'>Choose {plan.label} <FiArrowRight aria-hidden='true' /></Link>
                   </article>
                 ))}
               </div>
@@ -111,8 +105,7 @@ const SellerPricingPage = () => {
             <div className='glory-pricing-shell'>
               <div className='glory-pricing-heading'>
                 <div>
-                  <span>Paid visibility</span>
-                  <h2 id='visibility-title'>Put approved products in front of more shoppers.</h2>
+                  <h2 id='visibility-title'>Homepage advertising</h2>
                 </div>
                 <p>Every paid placement is reviewed, market-specific and visibly labelled Sponsored. Paying never creates a verification badge.</p>
               </div>
@@ -127,19 +120,16 @@ const SellerPricingPage = () => {
         <section className='glory-pricing-principles'>
           <div className='glory-pricing-shell'>
             <article>
-              <span>01</span>
-              <h2>No sales commission</h2>
-              <p>Glory charges sellers for platform services, not a percentage of the private product payment agreed with a buyer.</p>
+              <h2>What these prices cover</h2>
+              <p>The prices shown here cover seller services. Any fees for product checkout will be disclosed before product payments become available.</p>
             </article>
             <article>
-              <span>02</span>
-              <h2>Trust is not for sale</h2>
+              <h2>Independent verification</h2>
               <p>Identity, product evidence and compliance checks remain independent of every plan and promotion purchase.</p>
             </article>
             <article>
-              <span>03</span>
-              <h2>Grace for new founders</h2>
-              <p>Starter keeps the first catalogue free so a growing founder can prove demand before upgrading.</p>
+              <h2>Starter plan</h2>
+              <p>Starter has no monthly fee. Any one-time seller activation fee is separate.</p>
             </article>
           </div>
         </section>

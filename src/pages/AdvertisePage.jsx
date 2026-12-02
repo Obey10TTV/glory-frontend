@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { FiArrowRight } from 'react-icons/fi'
+import { FiArrowRight, FiChevronDown } from 'react-icons/fi'
 import { getMarketplaceConfig } from '../api'
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
@@ -44,13 +44,13 @@ export default function AdvertisePage() {
     <div className='glory-page glory-advertise-page'>
       <Navbar />
       <main className='glory-advertise-main'>
-        <header className='glory-advertise-intro'>
-          <div>
-            <h1>Advertise on Glory</h1>
+        <header className='glory-editorial-split'>
+          <div className='glory-editorial-copy'>
+            <h1 className='glory-advertise-title'>Advertise on Glory</h1>
             <p>Give shoppers a direct route from the Glory homepage to your own beauty storefront.</p>
-            <Link className='glory-advertise-button' to={start('choose')}>Build your storefront <FiArrowRight aria-hidden='true' /></Link>
+            <Link className='glory-editorial-action' to={start('choose')}>Build your storefront <FiArrowRight aria-hidden='true' /></Link>
           </div>
-          <img src='/images/home/us-colour-panels-hero.webp' alt='' width='1920' height='819' />
+          <img className='glory-editorial-photo' src='/images/home/us-colour-panels-hero.webp' alt='' width='1920' height='819' />
         </header>
 
         <section aria-labelledby='advertising-placements-title'>
@@ -62,9 +62,12 @@ export default function AdvertisePage() {
             {user?.isSeller
               ? <span>{market.name} · {market.currency}</span>
               : <label>Marketplace
-                <select value={marketCode} onChange={event => setParams({ market: event.target.value }, { replace: true, state: { preserveScroll: true } })}>
-                  {Object.values(ACTIVE_MARKETS).map(item => <option key={item.code} value={item.code}>{item.name} · {item.currency}</option>)}
-                </select>
+                <span className='glory-advertise-market-select'>
+                  <select value={marketCode} onChange={event => setParams({ market: event.target.value }, { replace: true, state: { preserveScroll: true } })}>
+                    {Object.values(ACTIVE_MARKETS).map(item => <option key={item.code} value={item.code}>{item.name} · {item.currency}</option>)}
+                  </select>
+                  <FiChevronDown aria-hidden='true' size={17} />
+                </span>
               </label>}
           </div>
 

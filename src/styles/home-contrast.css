@@ -8,7 +8,6 @@
 .glory-home-stage-copy p,
 .glory-home-stage.is-light .glory-home-stage-copy p,
 .glory-home-motion-copy p,
-.glory-home-seller-v3 p,
 .glory-home-story.is-ink .glory-home-story-copy small {
   color: #fff;
   text-shadow: 0 1px 12px rgba(20, 14, 12, 0.56);
@@ -314,8 +313,7 @@
 
 .glory-home-v3 .glory-home-section-heading-v3 p,
 .glory-home-v3 .glory-home-stage-copy p,
-.glory-home-v3 .glory-home-motion-copy p,
-.glory-home-v3 .glory-home-seller-v3 p {
+.glory-home-v3 .glory-home-motion-copy p {
   font-size: clamp(1rem, 1.3vw, 1.125rem);
 }
 
@@ -323,7 +321,7 @@
   font-size: 0.875rem !important;
 }
 
-.glory-home-v3 :is(.glory-home-section-heading-v3, .glory-home-motion-copy, .glory-home-seller-v3, .glory-footer-invite) h2 {
+.glory-home-v3 :is(.glory-home-section-heading-v3, .glory-home-motion-copy, .glory-footer-invite) h2 {
   max-width: 28ch;
   font-family: 'Inter', sans-serif;
   font-size: clamp(1.5rem, 2.75vw, 2.375rem);
@@ -342,7 +340,7 @@
   min-height: clamp(450px, 68svh, 610px);
 }
 
-.glory-home-v3 :is(.glory-home-section-v3, .glory-home-seller-v3) {
+.glory-home-v3 :is(.glory-home-section-v3) {
   padding-block: clamp(32px, 4.4vw, 64px);
 }
 
@@ -483,8 +481,6 @@
   text-underline-offset: 3px;
   font-weight: 700;
 }
-
-.glory-home-seller-v3 .glory-ad-policy-link { color: #fff; margin-inline-start: 14px; }
 
 .glory-sponsored-track {
   grid-auto-columns: clamp(215px, 22vw, 290px);

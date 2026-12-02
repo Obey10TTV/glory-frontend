@@ -2,7 +2,14 @@ import { Link, Navigate } from 'react-router'
 import { FiArrowRight, FiCheckCircle, FiMail } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { DocumentHeader } from '../components/DocumentHeader'
 import { infoPages } from '../data/infoPages'
+
+const documentPages = new Set([
+  'about', 'blog', 'careers', 'community', 'contact', 'faq', 'marketplace-safety',
+  'paid-promotion-terms', 'press', 'reviews-policy', 'security', 'seller-agreement',
+  'seller-faq', 'seller-resources',
+])
 
 const trustPages = new Set(['marketplace-safety', 'reviews-policy', 'seller-agreement', 'privacy', 'terms', 'cookies', 'security', 'accessibility'])
 const sellerPages = new Set(['sell-on-glory', 'seller-resources', 'seller-faq', 'success-stories', 'affiliates', 'careers'])
@@ -22,6 +29,8 @@ const InfoPage = ({ slug }) => {
   if (!page) {
     return <Navigate to='/' replace />
   }
+
+  if (documentPages.has(slug)) return <MarketplaceDocument page={page} />
 
   return (
     <div className={`glory-page glory-info-page glory-info-v2 glory-info-group-${pageGroup} ${isSellerLanding ? 'glory-seller-landing' : ''}`}>
@@ -128,6 +137,64 @@ const InfoPage = ({ slug }) => {
     </div>
   )
 }
+
+const MarketplaceDocument = ({ page }) => {
+  const sections = [
+    ...(page.cards || []).map(({ title, text }) => ({ title, body: text })),
+    ...(page.sections || []),
+  ]
+  const actions = [page.primaryAction, page.secondaryAction].filter(Boolean)
+
+  return (
+    <div className='glory-page glory-document'>
+      <Navbar />
+      <main>
+        <DocumentHeader title={page.title} intro={page.intro} />
+        <div className='glory-document-shell glory-document-layout'>
+          {sections.length > 3 && (
+            <nav className='glory-document-contents' aria-label='On this page'>
+              <p>On this page</p>
+              <ul>
+                {sections.map(section => (
+                  <li key={section.title}><a href={'#' + sectionId(section.title)}>{section.title}</a></li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <div className='glory-document-body'>
+            {sections.map(section => (
+              <section key={section.title} id={sectionId(section.title)} className='glory-document-section'>
+                <h2>{section.title}</h2>
+                {section.body && <p>{section.body}</p>}
+                {section.items?.length > 0 && <ul>{section.items.map(item => <li key={item}>{item}</li>)}</ul>}
+                {section.links?.length > 0 && (
+                  <ul className='glory-document-links'>
+                    {section.links.map(link => <li key={link.href || link.to}><DocumentLink link={link} /></li>)}
+                  </ul>
+                )}
+              </section>
+            ))}
+            {actions.length > 0 && (
+              <div className='glory-document-section'>
+                <h2>Related links</h2>
+                <ul className='glory-document-links'>
+                  {actions.map(link => <li key={link.href || link.to}><DocumentLink link={link} /></li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+const sectionId = title => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+const DocumentLink = ({ link }) => link.href
+  ? <a href={link.href}>{link.label}</a>
+  : <Link to={link.to}>{link.label}</Link>
 
 const InfoAction = ({ action, primary = false }) => {
   if (!action) return null

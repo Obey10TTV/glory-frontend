@@ -241,20 +241,20 @@ const RegisterPage = () => {
     || (pendingVerification?.type === '2fa' && /^[A-F0-9]{6}-[A-F0-9]{6}$/.test(otp))
 
   return (
-    <div className='glory-auth-page glory-register-page' style={pageStyle}>
+    <main className='glory-auth-page glory-register-page' style={pageStyle}>
       <div className='glory-auth-card glory-register-card' style={cardStyle}>
         <div style={{ textAlign: 'center', marginBottom: '8px' }}>
           <Link to='/' className='glory-auth-wordmark'>
             GLORY.
           </Link>
         </div>
-        <div style={subtitleStyle}>
+        <h1 style={subtitleStyle}>
           {pendingVerification
             ? 'Security check'
             : pendingGoogleLink
               ? 'Link your existing account'
-              : 'Create your account'}
-        </div>
+              : isSeller ? 'Create your seller account' : 'Create your account'}
+        </h1>
 
         {error && <Message type='error' text={error} />}
         {success && <Message type='success' text={success} />}
@@ -495,7 +495,7 @@ const RegisterPage = () => {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 
@@ -559,11 +559,7 @@ const Divider = ({ text, extraStyle = {} }) => (
 
 const pageStyle = {
   minHeight: '100dvh',
-  backgroundColor: '#f7e7df',
-  backgroundImage: "linear-gradient(90deg, rgba(255,248,244,0.2), rgba(255,248,244,0.54)), url('/images/auth/signup-beauty.png')",
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-  backgroundAttachment: 'fixed',
+  backgroundColor: '#faf6f4',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -571,21 +567,21 @@ const pageStyle = {
 }
 
 const cardStyle = {
-  background: 'rgba(255, 255, 255, 0.92)',
+  background: '#fff',
   borderRadius: '12px',
   padding: '48px 40px',
   width: '100%',
   maxWidth: '440px',
-  boxShadow: '0 22px 56px rgba(79, 45, 31, 0.16)',
-  border: '1px solid rgba(255, 255, 255, 0.76)',
-  backdropFilter: 'blur(14px)'
+  border: '1px solid #e8dfdb'
 }
 
 const subtitleStyle = {
   textAlign: 'center',
-  fontSize: '15px',
-  color: '#555',
-  marginBottom: '32px'
+  fontFamily: 'inherit',
+  fontSize: '20px',
+  fontWeight: 700,
+  color: '#24201e',
+  margin: '0 0 28px'
 }
 
 const accountTypeStyle = {

@@ -245,7 +245,7 @@ const getCompactHomeLayout = () => {
   return {
     departmentColumns: columnCount('.glory-home-departments.is-gallery .glory-home-department-rail'),
     storyColumns: columnCount('.glory-home-stories .glory-home-story-grid'),
-    sellerColumns: columnCount('.glory-home-seller-inner-v3'),
+    sellerColumns: columnCount('.glory-home-seller-feature .glory-editorial-split'),
     trustColumns: columnCount('.glory-home-trust-grid-v3'),
     footerColumns: columnCount('.glory-footer-links'),
     departmentCardWidth: Math.round(document.querySelector('.glory-home-departments.is-gallery .glory-home-department')?.getBoundingClientRect().width || 0),

@@ -2,10 +2,21 @@ const supportEmail = 'ajokuobioma10@gmail.com'
 const supportLink = `mailto:${supportEmail}`
 
 export const infoPages = {
+  about: {
+    group: 'About',
+    title: 'About Glory',
+    intro: 'Glory is a beauty marketplace that helps shoppers discover products from independent beauty businesses.',
+    sections: [
+      { title: 'Why Glory exists', body: 'Many beauty businesses start on social media. Glory gives them a storefront and a searchable catalogue so shoppers can find their products, compare listings and learn about the brand.' },
+      { title: 'How shopping works', body: 'Choose a marketplace, browse products and save favourites or add items to your cart. Online product payments are currently unavailable. Glory support handles questions and listing reports.', links: [{ label: 'Marketplace safety', to: '/marketplace-safety' }, { label: 'Contact Glory', to: '/contact' }] },
+      { title: 'How selling works', body: 'Create a seller account, submit your business information and prepare your listings for review. Eligible sellers can choose paid plans or advertising. Placement and seller verification are assessed separately.', links: [{ label: 'Seller resources', to: '/seller-resources' }, { label: 'Seller pricing', to: '/seller-pricing' }] },
+      { title: 'Current marketplaces', body: 'Browse in local currency in the United Kingdom, United States or Canada.', links: [{ label: 'United Kingdom', to: '/gb' }, { label: 'United States', to: '/us' }, { label: 'Canada', to: '/ca' }] },
+    ],
+  },
   contact: {
     group: 'Help',
     eyebrow: 'Contact',
-    title: 'Talk to Glory support.',
+    title: 'Contact Glory',
     intro: 'Questions about account safety, a seller account, a product listing or a marketplace report can all start here.',
     primaryAction: { label: 'Email support', href: supportLink },
     secondaryAction: { label: 'Visit support', to: '/support' },
@@ -85,7 +96,7 @@ export const infoPages = {
   faq: {
     group: 'Help',
     eyebrow: 'FAQs',
-    title: 'Frequently asked questions.',
+    title: 'Frequently asked questions',
     intro: 'Quick answers for shoppers and sellers using Glory.',
     primaryAction: { label: 'Contact support', to: '/contact' },
     secondaryAction: { label: 'Become a seller', to: '/register?type=seller' },
@@ -116,7 +127,7 @@ export const infoPages = {
   'marketplace-safety': {
     group: 'Help',
     eyebrow: 'Trust and safety',
-    title: 'Buy and sell with care.',
+    title: 'Marketplace safety',
     intro: 'Glory hosts independent seller listings and reviews identity and listing evidence. You can report a concern directly to Glory.',
     primaryAction: { label: 'Explore listings', to: '/products' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
@@ -139,7 +150,7 @@ export const infoPages = {
   'reviews-policy': {
     group: 'Policy',
     eyebrow: 'Review integrity',
-    title: 'Genuine experiences, handled fairly.',
+    title: 'Reviews policy',
     intro: 'Glory publishes reviews from confirmed marketplace interactions and applies the same moderation standard to praise and criticism.',
     primaryAction: { label: 'Marketplace safety', to: '/marketplace-safety' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
@@ -159,8 +170,8 @@ export const infoPages = {
   careers: {
     group: 'About',
     eyebrow: 'Careers',
-    title: 'Build the future of beauty commerce.',
-    intro: 'Glory is early, focused and building for independent beauty sellers and shoppers across regional marketplaces.',
+    title: 'Careers at Glory',
+    intro: 'Learn about the work behind Glory and how to get in touch about opportunities.',
     primaryAction: { label: 'Email careers', href: supportLink },
     secondaryAction: { label: 'Our story', to: '/about' },
     cards: [
@@ -172,12 +183,12 @@ export const infoPages = {
   press: {
     group: 'About',
     eyebrow: 'Press',
-    title: 'Press and media.',
+    title: 'Press and media',
     intro: 'For interviews, launch coverage, founder features and marketplace updates, contact the Glory team.',
     primaryAction: { label: 'Email press', href: supportLink },
     secondaryAction: { label: 'Read our story', to: '/about' },
     sections: [
-      { title: 'Company boilerplate', body: 'Glory is a global beauty classifieds marketplace helping shoppers discover independent sellers while giving beauty businesses a professional, trust-led listing home.' },
+      { title: 'Company boilerplate', body: 'Glory is a beauty marketplace for discovering products from independent sellers. Shoppers can browse regional catalogues, and sellers can build a storefront and submit products for review.' },
       { title: 'Media requests', body: 'Please include your publication, deadline, interview topic and any requested assets when contacting the team.' },
     ],
   },
@@ -197,27 +208,25 @@ export const infoPages = {
   blog: {
     group: 'About',
     eyebrow: 'Blog',
-    title: 'The Glory Journal.',
-    intro: 'Beauty routines, seller stories, product education and marketplace updates will live here.',
-    primaryAction: { label: 'Shop new in', to: '/products' },
-    secondaryAction: { label: 'Seller stories', to: '/success-stories' },
-    cards: [
-      { title: 'Routine guides', text: 'Skincare, haircare, fragrance and makeup edits for different beauty needs.' },
-      { title: 'Seller spotlights', text: 'Behind-the-scenes stories from independent beauty entrepreneurs.' },
-      { title: 'Product education', text: 'Plain-language guides that help shoppers choose with confidence.' },
+    title: 'The Glory Journal',
+    intro: 'Practical guides to browsing beauty products and preparing a storefront on Glory.',
+    sections: [
+      { title: 'What to look for on a beauty listing', body: 'Check that the product name, size and shade match the packaging shown. Read any ingredient and warning information on the listing. If the details conflict or the product looks misleading, use Report listing.', links: [{ label: 'Marketplace safety', to: '/marketplace-safety' }] },
+      { title: 'How to compare products across a category', body: 'Compare the same size and format where possible. For example, a fragrance sample and a full bottle serve different purposes even if they share a name. Save items to review side by side and check that you are browsing the intended marketplace.' },
+      { title: 'Preparing a new beauty storefront', body: 'Start with a short brand description and a small set of listings you can keep up to date. Use a clear photo of the exact product, then add label and packaging details buyers can check.', links: [{ label: 'Seller resources', to: '/seller-resources' }] },
     ],
   },
   community: {
     group: 'About',
     eyebrow: 'Community',
-    title: 'Beauty community, built on trust.',
+    title: 'Glory community',
     intro: 'Glory is designed to make shoppers feel seen and sellers feel supported.',
     primaryAction: { label: 'Join as a seller', to: '/register?type=seller' },
     secondaryAction: { label: 'Contact us', to: '/contact' },
     cards: [
       { title: 'Inclusive discovery', text: 'Every shade, texture and tradition deserves space in the marketplace.' },
-      { title: 'Local trust, global reach', text: 'Regional pricing and marketplace standards with international delivery where sellers offer it.' },
-      { title: 'Brand building', text: 'Tools and stories that help independent sellers move beyond DMs.' },
+      { title: 'Local trust, global reach', text: 'Browse the marketplace for your region to see local listings and prices.' },
+      { title: 'Brand building', text: 'Independent beauty businesses can create storefronts and share the story behind their products.' },
     ],
   },
   'sell-on-glory': {
@@ -242,7 +251,7 @@ export const infoPages = {
   'seller-resources': {
     group: 'Sell on Glory',
     eyebrow: 'Resources',
-    title: 'Seller resources.',
+    title: 'Seller resources',
     intro: 'A practical starting point for listing products, writing descriptions and preparing your store.',
     primaryAction: { label: 'Create account', to: '/register?type=seller' },
     secondaryAction: { label: 'Seller FAQ', to: '/seller-faq' },
@@ -251,16 +260,21 @@ export const infoPages = {
       { title: 'Descriptions', text: 'Explain who the product is for, how to use it and what makes it different.' },
       { title: 'Inventory', text: 'Keep stock counts updated so customers can trust availability.' },
     ],
+    sections: [
+      { title: 'Prepare your storefront', body: 'Have your store name, brand description and business evidence ready. Verify your email and complete the checks shown in your seller dashboard before submitting products.', links: [{ label: 'Create a seller account', to: '/register?type=seller' }] },
+      { title: 'Prepare your first listing', body: 'Choose the market and category, enter the price and stock, and upload photos of the exact product. Include the shade or size, packaging, ingredients and warnings where applicable. Keep evidence of where the item came from.' },
+      { title: 'Review fees and promotion options', body: 'Account registration is free. Check the regional activation fee and any optional plan or advertising costs before committing.', links: [{ label: 'Seller pricing', to: '/seller-pricing' }, { label: 'Paid promotion terms', to: '/paid-promotion-terms' }] },
+    ],
   },
   'seller-agreement': {
     group: 'Sell on Glory',
     eyebrow: 'Agreement',
-    title: 'Seller agreement.',
+    title: 'Seller agreement',
     intro: 'This page outlines the working seller expectations for Glory. Final legal terms will be reviewed before launch.',
     primaryAction: { label: 'Seller FAQ', to: '/seller-faq' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
     sections: [
-      { title: 'Seller responsibilities', body: 'Sellers are responsible for accurate listings, lawful and safe products, delivery arrangements and honest communication with buyers and Glory support.' },
+      { title: 'Seller responsibilities', body: 'Sellers are responsible for accurate listings, lawful and safe products, fulfilment of any orders they accept and accurate information when dealing with Glory support.' },
       { title: 'Beauty product standards', body: 'Glory accepts skincare, haircare, makeup, body care, personal fragrance, nail and lash products, and beauty tools and accessories. Describe ingredients, shades, sizes, packaging and safety warnings accurately. Keep batch or lot information and supplier evidence where applicable.' },
       { title: 'Prohibited products and claims', body: 'Do not list counterfeit, recalled, expired, tampered-with or unlawfully supplied products. Do not make misleading medical, ingredient, safety or results claims. Contact Glory promptly if a listed product becomes subject to a safety warning or recall.' },
       { title: 'Legal review', body: 'The final seller agreement should be reviewed by legal counsel before public launch and seller onboarding.' },
@@ -288,7 +302,7 @@ export const infoPages = {
   'paid-promotion-terms': {
     group: 'Policy',
     eyebrow: 'Commercial terms',
-    title: 'Advertising policy and paid promotion terms.',
+    title: 'Paid promotion terms',
     intro: 'Glory offers optional paid advertising to eligible beauty sellers. These draft terms describe the placement you buy, how Glory reviews it and what happens if it cannot run.',
     primaryAction: { label: 'View seller pricing', to: '/seller-pricing' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
@@ -312,7 +326,7 @@ export const infoPages = {
   'seller-faq': {
     group: 'Sell on Glory',
     eyebrow: 'Seller FAQs',
-    title: 'Seller questions, answered.',
+    title: 'Seller FAQs',
     intro: 'A quick guide for beauty founders preparing to sell on Glory.',
     primaryAction: { label: 'Create seller account', to: '/register?type=seller' },
     secondaryAction: { label: 'Seller resources', to: '/seller-resources' },
@@ -321,8 +335,8 @@ export const infoPages = {
       { title: 'What can I list?', body: 'Glory is for beauty products, personal fragrance, and beauty tools and accessories. List products you can lawfully sell in the chosen market. Keep supplier and labelling evidence where applicable, and leave out recalled, counterfeit, expired or tampered-with items.', links: [{ label: 'Seller agreement', to: '/seller-agreement' }] },
       { title: 'What photos should I upload?', body: 'Use a clear primary photo of the exact item, size and shade. Glory prepares a background-free version for product cards where possible. Include original angles in the gallery so buyers can check the label and packaging. Leave stock photos and generated substitutes out of the listing.' },
       { title: 'How do I get approved?', body: 'Verify your email and enable two-factor authentication. Submit your store information and the requested evidence through the seller dashboard. Government ID is handled through the hosted identity provider when available. Glory reviews each listing before it goes public.' },
-      { title: 'How do I confirm that a buyer paid?', body: 'For electronic payments, check that the full amount is available in your own bank or payment account before handing over or shipping goods. A screenshot or pending alert does not confirm receipt. If funds disappear, contact your provider and report suspected payment fraud in the Glory conversation.' },
-      { title: 'What do paid plans and promotions include?', body: 'Paid seller plans can increase catalogue capacity. Paid placements are labelled Sponsored and go through review. If paid billing is available, review the price and renewal terms at checkout and use Cancel paid plan in the seller dashboard to manage cancellation.', links: [{ label: 'Seller plans', to: '/seller-pricing' }, { label: 'Paid visibility terms', to: '/paid-promotion-terms' }] },
+      { title: 'Can shoppers pay for products on Glory?', body: 'Online product payments are currently unavailable. Direct buyer-to-seller contact is unavailable on Glory. For suspected payment fraud involving an earlier purchase, contact your payment provider and report the concern to Glory.', links: [{ label: 'Contact Glory', to: '/contact' }] },
+      { title: 'What do paid plans and promotions include?', body: 'Paid seller plans can increase catalogue capacity. Paid placements are labelled Sponsored and go through review. When paid billing is available, review the price and renewal terms at checkout and use Cancel paid plan in the seller dashboard to manage cancellation.', links: [{ label: 'Seller plans', to: '/seller-pricing' }, { label: 'Paid visibility terms', to: '/paid-promotion-terms' }] },
       { title: 'What if I stop selling?', body: 'Contact support if you need help closing your store or request account deletion in your privacy settings. Glory reviews what records are still needed for disputes, fraud reviews or legal obligations.', links: [{ label: 'Privacy policy', to: '/privacy' }] },
     ],
   },
@@ -388,8 +402,8 @@ export const infoPages = {
   security: {
     group: 'Policy',
     eyebrow: 'Security',
-    title: 'Security and trust.',
-    intro: 'Glory protects shoppers and sellers with guarded account access, listing review, private marketplace conversations and careful handling of marketplace data.',
+    title: 'Security',
+    intro: 'Glory protects shoppers and sellers with guarded account access, listing review and controlled access to sensitive information.',
     primaryAction: { label: 'Report a concern', href: supportLink },
     secondaryAction: { label: 'Privacy policy', to: '/privacy' },
     cards: [

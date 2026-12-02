@@ -8008,7 +8008,6 @@ button {
 .glory-home-stage-copy h1,
 .glory-home-section-heading-v3 h2,
 .glory-home-motion-copy h2,
-.glory-home-seller-v3 h2,
 .glory-footer-invite h2 {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 700;
@@ -8050,7 +8049,6 @@ button {
 
 .glory-home-stage-actions button,
 .glory-home-motion-copy button,
-.glory-home-seller-v3 button,
 .glory-home-empty-v3 button,
 .glory-home-catalog-alert button {
   min-height: 48px;
@@ -8204,7 +8202,6 @@ button {
 }
 
 .glory-home-section-heading-v3 .glory-home-kicker,
-.glory-home-seller-v3 .glory-home-kicker,
 .glory-home-motion-copy .glory-home-kicker {
   color: var(--glory-home-rose);
 }
@@ -8800,7 +8797,6 @@ button {
   border-color: #fff;
 }
 
-.glory-register-page,
 .glory-login-page {
   background-color: #f7e7df;
   background-image: linear-gradient(90deg, rgba(255, 248, 244, 0.2), rgba(255, 248, 244, 0.54)), url('/images/auth/signup-beauty.png');
@@ -8808,7 +8804,6 @@ button {
   background-size: cover;
 }
 
-.glory-register-page .glory-auth-card,
 .glory-login-page .glory-auth-card {
   background: rgba(255, 255, 255, 0.92) !important;
   border-color: rgba(255, 255, 255, 0.76) !important;
@@ -8886,50 +8881,6 @@ button {
 
 .glory-home-most-loved {
   background: var(--glory-home-paper);
-}
-
-.glory-home-seller-v3 {
-  padding: 84px 0;
-  color: #fff;
-  background: var(--glory-deep-taupe);
-}
-
-.glory-home-seller-inner-v3 {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.75fr);
-  align-items: end;
-  gap: 80px;
-}
-
-.glory-home-seller-v3 .glory-home-kicker {
-  color: #efb4c6;
-}
-
-.glory-home-seller-v3 h2 {
-  max-width: 660px;
-  margin-top: 10px;
-  font-size: 62px;
-  line-height: 0.94;
-}
-
-.glory-home-seller-v3 p {
-  max-width: 430px;
-  margin-bottom: 24px;
-  color: rgba(255, 255, 255, 0.74);
-  font-size: 15px;
-  line-height: 1.65;
-}
-
-.glory-home-seller-v3 button {
-  border-color: #fff;
-  color: #171514;
-  background: #fff;
-}
-
-.glory-home-seller-v3 button:hover {
-  border-color: #efb4c6;
-  color: #171514;
-  background: #efb4c6;
 }
 
 .glory-home-trust-v3 {
@@ -9212,8 +9163,7 @@ button {
   }
 
   .glory-home-section-v3,
-  .glory-home-motion,
-  .glory-home-seller-v3 {
+  .glory-home-motion {
     padding: 66px 0;
   }
 
@@ -9236,8 +9186,7 @@ button {
   }
 
   .glory-home-story-grid,
-  .glory-home-motion-frame,
-  .glory-home-seller-inner-v3 {
+  .glory-home-motion-frame {
     grid-template-columns: 1fr;
   }
 
@@ -9247,15 +9196,6 @@ button {
 
   .glory-home-motion-copy {
     padding: 44px 40px 48px;
-  }
-
-  .glory-home-seller-inner-v3 {
-    align-items: start;
-    gap: 30px;
-  }
-
-  .glory-home-seller-v3 h2 {
-    font-size: 54px;
   }
 
   .glory-home-trust-grid-v3 {
@@ -9345,8 +9285,7 @@ button {
   }
 
   .glory-home-section-v3,
-  .glory-home-motion,
-  .glory-home-seller-v3 {
+  .glory-home-motion {
     padding: 54px 0;
   }
 
@@ -9430,13 +9369,8 @@ button {
     font-size: 14px;
   }
 
-  .glory-home-motion-copy button,
-  .glory-home-seller-v3 button {
+  .glory-home-motion-copy button {
     width: 100%;
-  }
-
-  .glory-home-seller-v3 h2 {
-    font-size: 45px;
   }
 
   .glory-home-trust-grid-v3 {
@@ -9521,9 +9455,6 @@ button {
     font-size: 36px;
   }
 
-  .glory-home-seller-v3 h2 {
-    font-size: 41px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -10900,82 +10831,21 @@ button {
   margin: 0 auto;
 }
 
-.glory-pricing-hero {
-  padding: 92px 0 88px;
-  background: #eee5e3;
-  border-bottom: 1px solid #ded4d1;
+.glory-pricing-overview {
+  padding-block: 24px;
+  border-bottom: 1px solid #e9deda;
 }
 
-.glory-pricing-hero .glory-pricing-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  column-gap: clamp(24px, 5vw, 72px);
+.glory-pricing-overview p { margin: 0 0 8px; }
+
+.glory-pricing-overview a {
+  color: #802344;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
-.glory-pricing-hero .glory-pricing-shell > * { grid-column: 1; }
+.glory-pricing-overview a:is(:hover, :focus-visible) { background: #fce7ef; }
 
-.glory-pricing-hero .glory-pricing-shell::after,
-.glory-pricing-visibility .glory-pricing-heading::after {
-  content: '';
-  grid-column: 2;
-  align-self: center;
-  aspect-ratio: 4 / 3;
-  border: 1px solid #5d393927;
-  border-radius: 18px;
-  background: #dfc9c7 center / cover no-repeat;
-}
-
-.glory-pricing-hero .glory-pricing-shell::after {
-  grid-row: 1 / span 4;
-  background-image: url('/images/editorial/seller-studio.webp');
-}
-
-.glory-pricing-visibility .glory-pricing-heading {
-  align-items: center;
-  row-gap: 16px;
-}
-
-.glory-pricing-visibility .glory-pricing-heading > * { grid-column: 1; }
-.glory-pricing-visibility .glory-pricing-heading > div { align-self: end; }
-.glory-pricing-visibility .glory-pricing-heading > p { align-self: start; }
-.glory-pricing-visibility .glory-pricing-heading::after { grid-row: 1 / span 2; background-image: url('/images/editorial/paid-visibility.webp'); }
-
-.glory-pricing-hero span,
-.glory-pricing-heading span {
-  color: #8f2648;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
-
-.glory-pricing-hero h1 {
-  max-width: 850px;
-  margin: 14px 0 22px;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(52px, 7vw, 88px);
-  font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: 0;
-  text-wrap: balance;
-}
-
-.glory-pricing-hero p {
-  max-width: 720px;
-  margin: 0;
-  color: #56504d;
-  font-size: 17px;
-  line-height: 1.75;
-}
-
-.glory-pricing-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
-}
-
-.glory-pricing-actions a,
 .glory-pricing-plan > a,
 .glory-promotion-price-group > a,
 .glory-pricing-state a {
@@ -10994,19 +10864,12 @@ button {
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
-.glory-pricing-actions a:hover,
 .glory-pricing-plan > a:hover,
 .glory-promotion-price-group > a:hover,
-.glory-pricing-state a:hover,
-.glory-pricing-actions .is-primary {
+.glory-pricing-state a:hover {
   border-color: #171514;
   background: #171514;
   color: #fff;
-}
-
-.glory-pricing-actions .is-primary:hover {
-  border-color: #8f2648;
-  background: #8f2648;
 }
 
 .glory-pricing-plans,
@@ -11276,23 +11139,6 @@ button {
     width: min(100% - 32px, 680px);
   }
 
-  .glory-pricing-hero {
-    padding: 66px 0 62px;
-  }
-
-  .glory-pricing-hero h1 {
-    font-size: clamp(47px, 13vw, 66px);
-  }
-
-  .glory-pricing-hero .glory-pricing-shell { grid-template-columns: 1fr; }
-  .glory-pricing-hero .glory-pricing-shell::after,
-  .glory-pricing-visibility .glory-pricing-heading::after {
-    grid-column: 1;
-    grid-row: auto;
-    aspect-ratio: 5 / 3;
-  }
-  .glory-pricing-hero .glory-pricing-shell::after { margin-top: 26px; }
-
   .glory-pricing-heading {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -11337,11 +11183,6 @@ button {
     min-height: 0;
   }
 
-  .glory-pricing-actions {
-    flex-direction: column;
-  }
-
-  .glory-pricing-actions a,
   .glory-promotion-price-group > a {
     width: 100%;
   }
@@ -11354,10 +11195,6 @@ button {
 @media (max-width: 359px) {
   .glory-pricing-shell {
     width: calc(100% - 24px);
-  }
-
-  .glory-pricing-hero h1 {
-    font-size: 43px;
   }
 
   .glory-pricing-heading h2 {
@@ -11575,12 +11412,15 @@ button {
   .glory-auth-page.glory-register-page,
   .glory-auth-page.glory-login-page {
     align-items: flex-start !important;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .glory-auth-page.glory-login-page {
     background-color: #f7e7df !important;
     background-image: linear-gradient(180deg, rgba(255, 248, 244, 0.3), rgba(255, 248, 244, 0.62)), url('/images/auth/signup-beauty.png') !important;
     background-attachment: scroll !important;
     background-position: center !important;
     background-size: cover !important;
-    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) !important;
   }
 
   .glory-auth-page.glory-register-page .glory-auth-card,
@@ -11588,6 +11428,9 @@ button {
     min-height: auto !important;
     margin: 0 !important;
     padding: 28px 20px !important;
+  }
+
+  .glory-auth-page.glory-login-page .glory-auth-card {
     border: 1px solid rgba(255, 255, 255, 0.76) !important;
     border-radius: 12px !important;
     box-shadow: 0 18px 42px rgba(79, 45, 31, 0.14) !important;
@@ -11784,32 +11627,6 @@ button {
 
   .glory-home-stories .glory-home-story-copy strong {
     font-size: clamp(44px, 12vw, 56px);
-  }
-
-  .glory-home-seller-v3 {
-    padding: 64px 0;
-  }
-
-  .glory-home-seller-inner-v3 {
-    grid-template-columns: minmax(0, 1fr) !important;
-    align-items: start;
-    gap: 26px;
-  }
-
-  .glory-home-seller-v3 h2 {
-    max-width: 10ch;
-    font-size: clamp(42px, 13vw, 54px);
-    line-height: 0.95;
-  }
-
-  .glory-home-seller-v3 p {
-    max-width: 34rem;
-    margin-bottom: 22px;
-    font-size: 15px;
-  }
-
-  .glory-home-seller-v3 button {
-    width: 100%;
   }
 
   .glory-home-trust-grid-v3 {
