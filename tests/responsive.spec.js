@@ -245,7 +245,7 @@ const getCompactHomeLayout = () => {
   return {
     departmentColumns: columnCount('.glory-home-departments.is-gallery .glory-home-department-rail'),
     storyColumns: columnCount('.glory-home-stories .glory-home-story-grid'),
-    sellerColumns: columnCount('.glory-home-seller-feature .glory-editorial-split'),
+    sellerColumns: columnCount('.glory-home-seller-layout'),
     trustColumns: columnCount('.glory-home-trust-grid-v3'),
     footerColumns: columnCount('.glory-footer-links'),
     departmentCardWidth: Math.round(document.querySelector('.glory-home-departments.is-gallery .glory-home-department')?.getBoundingClientRect().width || 0),
@@ -412,7 +412,7 @@ test('home page keeps content readable on compact iPhones', async ({ page }) => 
 })
 
 test('seller photo fills its frame and trust highlights align with the feature', async ({ page }) => {
-  const split = page.locator('.glory-home-seller-feature .glory-editorial-split')
+  const split = page.locator('.glory-home-seller-layout')
   const photo = split.locator('img')
   await page.goto('/ca', { waitUntil: 'domcontentloaded' })
   await photo.scrollIntoViewIfNeeded()
@@ -433,7 +433,8 @@ test('seller photo fills its frame and trust highlights align with the feature',
         columns: getComputedStyle(element).gridTemplateColumns.split(' ').length,
         imageHeightGap: Math.abs(frame.height - imageBounds.height),
         imageWidthGap: Math.abs(frame.width - imageBounds.width),
-        panelBottomGap: Math.abs(panel.bottom - imageBounds.bottom),
+        inset: panel.left,
+        background: getComputedStyle(element).backgroundColor,
         panelAlignmentGap: Math.abs(panel.left - band.left) + Math.abs(panel.right - band.right),
         dividers: Array.from(highlights.children).some(item =>
           ['Top', 'Right', 'Bottom', 'Left'].some(side => getComputedStyle(item)['border' + side + 'Width'] !== '0px')
@@ -444,7 +445,8 @@ test('seller photo fills its frame and trust highlights align with the feature',
     expect(layout.columns).toBe(width <= 740 ? 1 : 2)
     expect(layout.imageHeightGap).toBeLessThan(1)
     expect(layout.imageWidthGap).toBeLessThan(1)
-    expect(layout.panelBottomGap).toBeLessThan(1)
+    expect(layout.inset).toBeGreaterThanOrEqual(16)
+    expect(layout.background).toBe('rgba(0, 0, 0, 0)')
     expect(layout.panelAlignmentGap).toBeLessThan(1)
     expect(layout.dividers).toBe(false)
   }

@@ -786,9 +786,9 @@ const HomePage = () => {
           </div>
         </section>
 
-        <section className='glory-home-section-v3 glory-home-seller-feature' aria-labelledby='glory-seller-feature-title'>
-          <div className='glory-home-shell-v3 glory-editorial-split'>
-            <div className='glory-editorial-copy'>
+        <section className='glory-home-seller-feature' aria-labelledby='glory-seller-feature-title'>
+          <div className='glory-home-shell-v3 glory-home-seller-layout'>
+            <div className='glory-home-seller-copy'>
               <h2 id='glory-seller-feature-title'>Build your next chapter on Glory.</h2>
               <p>Open your storefront, submit products for review and reach beauty shoppers in {market.name}.</p>
               <div className='glory-editorial-actions'>
@@ -797,7 +797,7 @@ const HomePage = () => {
               </div>
             </div>
             <div className='glory-home-seller-photo'>
-              <img className='glory-editorial-photo' src='/images/editorial/seller-studio.webp' alt='' width='960' height='720' loading='lazy' />
+              <img src='/images/editorial/seller-studio.webp' alt='' width='960' height='720' loading='lazy' />
             </div>
           </div>
         </section>
