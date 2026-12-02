@@ -638,6 +638,33 @@ test('marketplace picker keeps circular country flags and works on desktop and m
   }
 })
 
+test('hover keeps home card copy and country currencies readable', async ({ page }) => {
+  await installMocks(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/ca', { waitUntil: 'domcontentloaded' })
+  test.skip(!(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)), 'Hover requires a mouse')
+
+  const category = page.locator('.glory-home-department').first()
+  await category.hover()
+  await expect(category).toHaveCSS('background-color', 'rgb(158, 40, 87)')
+  await expect(category.locator('small')).toHaveCSS('color', 'rgb(255, 255, 255)')
+
+  const lightStory = page.locator('.glory-home-story.is-paper')
+  await lightStory.hover()
+  await expect(lightStory.locator('strong')).toHaveCSS('color', 'rgb(23, 21, 20)')
+  await expect(lightStory.locator('small')).toHaveCSS('color', 'rgb(23, 21, 20)')
+  await expect(lightStory.locator('b')).toHaveCSS('background-color', 'rgb(158, 40, 87)')
+
+  await page.getByRole('button', { name: /Change marketplace. Current marketplace Canada/ }).click()
+  const picker = page.getByRole('dialog', { name: 'Choose your marketplace' })
+  for (const currency of ['GBP', 'USD', 'CAD']) {
+    const country = picker.getByRole('button', { name: new RegExp(currency) })
+    await country.hover()
+    await expect(country).toHaveCSS('background-color', 'rgb(158, 40, 87)')
+    await expect(country.locator('small')).toHaveCSS('color', 'rgb(255, 255, 255)')
+  }
+})
+
 test('one-letter navbar search shows suggestions and keeps the query on the results page', async ({ page }) => {
   await installMocks(page)
   await page.route('**/api/products/suggestions?*', route => {

@@ -8316,7 +8316,7 @@ button {
 
 .glory-home-department small {
   margin: 4px auto 0;
-  color: #6c655f;
+  color: var(--glory-choice-secondary, #6c655f);
   font-size: 11px;
   line-height: 1.35;
 }
@@ -8497,7 +8497,7 @@ button {
 .glory-home-departments.is-studio .glory-home-department small {
   margin-top: 6px;
   margin-bottom: 20px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--glory-choice-secondary, rgba(255, 255, 255, 0.8));
 }
 
 .glory-home-departments.is-seasonal {
@@ -8760,11 +8760,11 @@ button {
 }
 
 .glory-home-story::after {
-  background: linear-gradient(90deg, rgba(255, 252, 249, 0.97) 0%, rgba(255, 252, 249, 0.78) 42%, rgba(255, 252, 249, 0.12) 82%, rgba(255, 252, 249, 0.02) 100%);
+  background: linear-gradient(90deg, #fffcf9f7, #fffcf9d9 60%, #fffcf905 100%);
 }
 
 .glory-home-story.is-ink::after {
-  background: linear-gradient(90deg, rgba(13, 11, 11, 0.86) 0%, rgba(13, 11, 11, 0.67) 46%, rgba(13, 11, 11, 0.16) 100%);
+  background: linear-gradient(90deg, #0d0b0bdc, #0d0b0bbd 60%, #0d0b0b29 100%);
 }
 
 .glory-home-story-copy {
@@ -8787,21 +8787,17 @@ button {
   border-radius: 999px;
   padding: 0 19px;
   font-size: 13px;
-  transition: background 180ms ease, color 180ms ease;
+  transition: border-color 180ms ease;
 }
 
-.glory-home-story.is-paper:hover .glory-home-story-copy b,
-.glory-home-story.is-paper:focus-visible .glory-home-story-copy b {
+.glory-home-story:is(:hover, :focus-visible, :active) .glory-home-story-copy b {
   color: #fff;
-  background: var(--glory-home-rose);
-  border-color: var(--glory-home-rose);
+  background: var(--glory-button-pink);
+  border-color: var(--glory-button-pink);
 }
 
-.glory-home-story.is-ink:hover .glory-home-story-copy b,
-.glory-home-story.is-ink:focus-visible .glory-home-story-copy b {
+.glory-home-story.is-ink:is(:hover, :focus-visible, :active) .glory-home-story-copy b {
   border-color: #fff;
-  color: #171514;
-  background: #fff;
 }
 
 .glory-register-page,
@@ -10798,14 +10794,13 @@ button {
   color: var(--market-ink);
   text-align: left;
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease;
+  transition: border-color 160ms ease;
 }
 
-.glory-market-live-grid button:hover { background: #fff5f8; border-color: #c592a8; }
 .glory-market-live-grid button.is-current { border-color: #ba7393; background: #faedf2; }
 .glory-market-option-copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .glory-market-option-copy strong { font: 700 14px/1.25 'Inter', sans-serif; }
-.glory-market-option-copy small { color: var(--market-muted); font: 400 12px/1.35 'Inter', sans-serif; }
+.glory-market-option-copy small { color: var(--glory-choice-secondary, var(--market-muted)); font: 400 12px/1.35 'Inter', sans-serif; }
 
 .glory-market-option-icon {
   flex: none;
@@ -10813,7 +10808,7 @@ button {
   height: 26px;
   display: grid;
   place-items: center;
-  color: var(--market-accent);
+  color: var(--glory-choice-secondary, var(--market-accent));
   border-radius: 50%;
 }
 

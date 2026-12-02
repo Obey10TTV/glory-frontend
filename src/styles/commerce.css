@@ -295,7 +295,14 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .glory-page :is(button, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):not(:disabled):not([aria-disabled='true']):hover {
+  :is(.glory-home-departments .glory-home-department, .glory-market-live-grid button):hover {
+    --glory-choice-secondary: #fff;
+    background-color: var(--glory-button-pink);
+    border-color: var(--glory-button-pink);
+    color: #fff;
+  }
+
+  .glory-page :is(button, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):not(:where(.glory-home-story, .glory-home-department, .glory-market-live-grid button)):not(:disabled):not([aria-disabled='true']):hover {
     background-color: var(--glory-button-pink) !important;
     border-color: var(--glory-button-pink);
     color: #fff !important;
@@ -306,7 +313,13 @@
   }
 }
 
-.glory-page :is(button, .glory-navbar-cart, .glory-order-primary):not(:disabled):not([aria-disabled='true']):active {
+:is(.glory-home-departments .glory-home-department, .glory-market-live-grid button):is(:focus-visible, :active) {
+  --glory-choice-secondary: #fff;
+  background-color: var(--glory-button-pink-pressed);
+  color: #fff;
+}
+
+.glory-page :is(button, .glory-navbar-cart, .glory-order-primary):not(:where(.glory-home-story, .glory-home-department, .glory-market-live-grid button)):not(:disabled):not([aria-disabled='true']):active {
   background-color: var(--glory-button-pink-pressed) !important;
   color: #fff !important;
 }

@@ -438,6 +438,14 @@
 }
 
 @media (max-width: 700px) {
+  .glory-home-story.is-paper::after {
+    background: linear-gradient(90deg, #fffcf9f7, #fffcf9d9 82%, #fffcf980);
+  }
+
+  .glory-home-story.is-ink::after {
+    background: linear-gradient(90deg, #0d0b0bdc, #0d0b0bbd 82%, #0d0b0b80);
+  }
+
   .glory-home-v3 :is(.glory-home-stage-frame, .glory-home-stage-copy) {
     min-height: clamp(470px, 65svh, 560px);
   }
