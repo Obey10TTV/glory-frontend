@@ -293,15 +293,13 @@
   text-align: center;
 }
 
-.glory-home-uk-gallery-media,
 .glory-home-department-image,
 .glory-home-story {
   overflow: hidden;
   border-radius: 10px;
 }
 
-.glory-home-v3 .glory-home-kicker,
-.glory-home-v3 .glory-home-uk-gallery-kicker {
+.glory-home-v3 .glory-home-kicker {
   font-size: 0.8125rem;
 }
 
@@ -314,6 +312,140 @@
 
 .glory-home-v3 .glory-home-text-link {
   font-size: 0.875rem !important;
+}
+
+.glory-home-v3 :is(.glory-home-section-heading-v3, .glory-home-motion-copy, .glory-home-seller-v3, .glory-footer-invite) h2 {
+  max-width: 28ch;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.5rem, 2.75vw, 2.375rem);
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.16;
+}
+
+.glory-home-v3 .glory-home-stage-copy h1 {
+  font-size: clamp(2.125rem, 4.5vw, 3.625rem);
+  font-style: normal;
+  line-height: 1.03;
+}
+
+.glory-home-v3 :is(.glory-home-stage-frame, .glory-home-stage-copy) {
+  min-height: clamp(450px, 68svh, 610px);
+}
+
+.glory-home-v3 :is(.glory-home-section-v3, .glory-home-seller-v3) {
+  padding-block: clamp(32px, 4.4vw, 64px);
+}
+
+.glory-home-v3 .glory-home-stories :is(.glory-home-story, .glory-home-story-copy) {
+  min-height: clamp(280px, 30vw, 420px);
+}
+
+.glory-home-v3 .glory-home-stories .glory-home-story-copy strong {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.25rem, 2.25vw, 1.75rem);
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.18;
+}
+
+.glory-home-v3 .glory-home-motion-frame,
+.glory-home-v3 .glory-home-motion-media {
+  min-height: clamp(300px, 42vw, 510px);
+}
+
+.glory-home-v3 .glory-home-departments.is-category-strip {
+  padding-block: clamp(22px, 2.5vw, 36px);
+  background: #fffaf7;
+}
+
+.glory-home-departments.is-category-strip > .glory-home-shell-v3 {
+  width: 100%;
+  max-width: none;
+}
+
+.glory-home-departments.is-category-strip .glory-home-section-heading-v3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0 var(--glory-gutter) 14px;
+}
+
+.glory-home-departments.is-category-strip .glory-home-text-link {
+  width: auto;
+  min-width: 0;
+  padding-inline: 12px;
+}
+
+.glory-uk-category-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 22px);
+  padding: 4px var(--glory-gutter) 10px;
+}
+
+.glory-uk-category-tile {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e5d9d2;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--glory-home-ink);
+  scroll-snap-align: start;
+}
+
+.glory-uk-category-tile > img {
+  display: block;
+  width: 100%;
+  height: clamp(112px, 16vw, 210px);
+  object-fit: cover;
+  background: #eee1d9;
+}
+
+.glory-uk-category-label {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px clamp(12px, 1.4vw, 20px);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.glory-uk-category-tile:focus-visible { outline-offset: -3px; }
+
+.glory-uk-category-tile:is(:focus-visible, :active) .glory-uk-category-label {
+  background: var(--glory-button-pink);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .glory-uk-category-tile:hover .glory-uk-category-label {
+    background: var(--glory-button-pink);
+    color: #fff;
+  }
+}
+
+@media (max-width: 700px) {
+  .glory-home-v3 :is(.glory-home-stage-frame, .glory-home-stage-copy) {
+    min-height: clamp(470px, 65svh, 560px);
+  }
+
+  .glory-home-v3 .glory-home-stage-copy h1 { font-size: clamp(1.875rem, 8.4vw, 2.5rem); }
+  .glory-home-v3 .glory-home-motion-frame { min-height: 0; }
+  .glory-home-v3 .glory-home-motion-media { min-height: clamp(220px, 56vw, 310px); }
+
+  .glory-uk-category-strip {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(142px, 43vw, 230px);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--glory-gutter);
+  }
 }
 
 .glory-product-card .glory-product-card-name {

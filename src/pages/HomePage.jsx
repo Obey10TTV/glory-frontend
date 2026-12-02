@@ -113,38 +113,28 @@ const categoryTiles = [
   },
 ]
 
-const ukDepartmentGallery = [
+const ukDepartments = [
   {
     name: 'Skincare',
-    note: 'Thoughtful care for your everyday ritual.',
-    eyebrow: 'The ritual edit',
-    image: '/images/home/uk-beauty-gallery/uk-skincare-ritual.png',
-    imagePosition: 'center 58%',
-    tone: 'feature',
+    image: '/images/home/uk-beauty-gallery/uk-skincare-ritual.webp',
+    imagePosition: 'center 59%',
   },
   {
     name: 'Makeup',
-    note: 'Colour, complexion and little details.',
-    eyebrow: 'Colour study',
-    image: '/images/home/uk-beauty-gallery/uk-makeup-colour.png',
-    imagePosition: 'center',
-    tone: 'makeup',
+    image: '/images/home/uk-beauty-gallery/uk-makeup-colour.webp',
+    imagePosition: 'center 49%',
   },
   {
     name: 'Haircare',
-    note: 'Texture-led care from wash day onward.',
-    eyebrow: 'Texture, considered',
-    image: '/images/home/uk-beauty-gallery/uk-haircare-texture.png',
-    imagePosition: 'center 34%',
-    tone: 'haircare',
+    image: '/images/home/uk-beauty-gallery/uk-haircare-texture.webp',
+    imagePosition: 'center 36%',
   },
 ]
 
 const marketSectionContent = {
   GB: {
-    departmentLayout: 'editorial',
-    departmentEyebrow: 'The British beauty edit',
-    departmentTitle: 'A considered beauty shelf.',
+    departmentLayout: 'category-strip',
+    departmentTitle: 'Shop by category',
     departmentNames: ['Skincare', 'Makeup', 'Haircare'],
     newInEyebrow: 'New to the UK edit',
     newInTitle: 'The latest on the shelf.',
@@ -626,45 +616,37 @@ const HomePage = () => {
           <div className='glory-home-shell-v3'>
             <div className='glory-home-section-heading-v3'>
               <div>
-                <span className='glory-home-kicker'>{regionalContent.departmentEyebrow}</span>
+                {regionalContent.departmentEyebrow && <span className='glory-home-kicker'>{regionalContent.departmentEyebrow}</span>}
                 <h2 id='glory-departments-title'>{regionalContent.departmentTitle}</h2>
               </div>
               <button type='button' className='glory-home-text-link' onClick={() => navigate('/products')}>
-                Shop everything
+                {market.code === 'GB' ? 'Shop all' : 'Shop everything'}
                 <FiArrowRight size={16} aria-hidden='true' />
               </button>
             </div>
 
             {market.code === 'GB' ? (
-              <div className='glory-home-uk-gallery'>
-                {ukDepartmentGallery.map((category) => (
-                  <button
+              <div className='glory-uk-category-strip'>
+                {ukDepartments.map((category) => (
+                  <Link
                     key={category.name}
-                    type='button'
-                    className={`glory-home-uk-gallery-card is-${category.tone}`}
-                    onClick={() => shopCategory(category.name)}
+                    className='glory-uk-category-tile'
+                    to={`/products?category=${encodeURIComponent(category.name)}`}
                     aria-label={`Shop ${category.name}`}
                   >
-                    <span className='glory-home-uk-gallery-media'>
-                      <img
-                        src={category.image}
-                        alt=''
-                        loading='lazy'
-                        width='1024'
-                        height='1536'
-                        style={{ objectPosition: category.imagePosition }}
-                      />
-                    </span>
-                    <span className='glory-home-uk-gallery-copy'>
-                      <span className='glory-home-uk-gallery-kicker'>{category.eyebrow}</span>
+                    <img
+                      src={category.image}
+                      alt=''
+                      loading='lazy'
+                      width='768'
+                      height='1152'
+                      style={{ objectPosition: category.imagePosition }}
+                    />
+                    <span className='glory-uk-category-label'>
                       <strong>{category.name}</strong>
-                      <small>{categoryCounts[category.name] ? `${categoryCounts[category.name]} products` : category.note}</small>
-                      <span className='glory-home-uk-gallery-action'>
-                        Shop {category.name}
-                        <FiArrowRight size={16} aria-hidden='true' />
-                      </span>
+                      <FiArrowRight size={17} aria-hidden='true' />
                     </span>
-                  </button>
+                  </Link>
                 ))}
               </div>
             ) : (
