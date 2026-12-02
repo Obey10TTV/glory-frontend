@@ -6,7 +6,7 @@ import { DocumentHeader } from '../components/DocumentHeader'
 import { infoPages } from '../data/infoPages'
 
 const documentPages = new Set([
-  'about', 'blog', 'careers', 'community', 'contact', 'faq', 'marketplace-safety',
+  'blog', 'careers', 'community', 'contact', 'faq', 'marketplace-safety',
   'paid-promotion-terms', 'press', 'reviews-policy', 'security', 'seller-agreement',
   'seller-faq', 'seller-resources',
 ])

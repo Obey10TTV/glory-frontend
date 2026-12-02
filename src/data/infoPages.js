@@ -2,17 +2,6 @@ const supportEmail = 'ajokuobioma10@gmail.com'
 const supportLink = `mailto:${supportEmail}`
 
 export const infoPages = {
-  about: {
-    group: 'About',
-    title: 'About Glory',
-    intro: 'Glory is a beauty marketplace that helps shoppers discover products from independent beauty businesses.',
-    sections: [
-      { title: 'Why Glory exists', body: 'Many beauty businesses start on social media. Glory gives them a storefront and a searchable catalogue so shoppers can find their products, compare listings and learn about the brand.' },
-      { title: 'How shopping works', body: 'Choose a marketplace, browse products and save favourites or add items to your cart. Online product payments are currently unavailable. Glory support handles questions and listing reports.', links: [{ label: 'Marketplace safety', to: '/marketplace-safety' }, { label: 'Contact Glory', to: '/contact' }] },
-      { title: 'How selling works', body: 'Create a seller account, submit your business information and prepare your listings for review. Eligible sellers can choose paid plans or advertising. Placement and seller verification are assessed separately.', links: [{ label: 'Seller resources', to: '/seller-resources' }, { label: 'Seller pricing', to: '/seller-pricing' }] },
-      { title: 'Current marketplaces', body: 'Browse in local currency in the United Kingdom, United States or Canada.', links: [{ label: 'United Kingdom', to: '/gb' }, { label: 'United States', to: '/us' }, { label: 'Canada', to: '/ca' }] },
-    ],
-  },
   contact: {
     group: 'Help',
     eyebrow: 'Contact',
