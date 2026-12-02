@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router'
 import { useEffect, useState } from 'react'
-import { FiHeart, FiStar } from 'react-icons/fi'
+import { FiHeart } from 'react-icons/fi'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
 import { getProductCardImageUrls, getProductReferenceImage } from '../utils/productImage'
@@ -18,7 +18,6 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
   const imageUrl = imageUrls[imageIndex]
   const reference = getProductReferenceImage(product)
   const showsReference = Boolean(reference && imageUrl === reference.image)
-  const referenceLabel = reference?.illustration ? 'AI illustration' : 'Reference photo'
   const referenceAlt = reference?.illustration ? `${product.name}, AI illustration` : `${product.name}, ${reference?.description} reference photo`
   const listingMarket = showMarket ? getMarket(product.marketCode) : null
 
@@ -67,87 +66,31 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
           <span className='glory-product-sponsored-badge'>Sponsored</span>
         )}
         <button
+          type='button'
           className='glory-icon-button'
           onClick={handleWishlist}
           aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
-          style={{
-            position: 'absolute', top: '10px', right: '10px',
-            width: '32px', height: '32px',
-            background: 'rgba(255,255,255,0.9)',
-            border: 'none', borderRadius: '50%',
-            display: 'flex', alignItems: 'center',
-            justifyContent: 'center', cursor: 'pointer'
-          }}
+          aria-pressed={wished}
         >
-          <FiHeart
-            size={14}
-            style={{
-              color: wished ? '#e74c3c' : '#aaa',
-              fill: wished ? '#e74c3c' : 'none'
-            }}
-          />
+          <FiHeart size={17} aria-hidden='true' />
         </button>
-        {compact && showsReference && <span className='glory-product-reference-label'>{referenceLabel}</span>}
       </div>
-      <div className='glory-product-card-content' style={{ padding: '12px 14px' }}>
-        <button
-          type='button'
-          onClick={() => navigate(`/brands/${encodeURIComponent(product.brand)}`)}
+      <div className='glory-product-card-content'>
+        <Link
+          to={`/brands/${encodeURIComponent(product.brand)}`}
           className='glory-product-brand-link'
-          style={{
-          fontSize: '12px', color: '#635852',
-          letterSpacing: '0.08em', marginBottom: '3px',
-          fontWeight: '600', textTransform: 'uppercase'
-        }}>
+        >
           {product.brand}
-        </button>
-        <div className='glory-product-card-name' style={{
-          fontSize: '16px', color: '#111',
-          fontWeight: '500', marginBottom: '2px',
-          lineHeight: '1.35'
-        }}>
+        </Link>
+        <div className='glory-product-card-name'>
           <Link className='glory-product-card-link' to={`/products/${product._id}`} draggable={false}>{product.name}</Link>
         </div>
-        {!compact && (
-          <div className='glory-product-card-category' style={{
-            fontSize: '13px', color: '#635852', marginBottom: '8px'
-          }}>
-            {product.category}{listingMarket && ` · ${listingMarket.name}`}
-            {showsReference && <span className='glory-product-reference-label'>{referenceLabel}</span>}
-          </div>
-        )}
-        <div className='glory-product-card-footer' style={{
-          display: 'flex', alignItems: 'center',
-          justifyContent: 'space-between'
-        }}>
-          <div className='glory-product-card-prices' style={{ display: 'flex', alignItems: 'baseline', gap: '6px', flexWrap: 'wrap' }}>
-            <strong style={{ fontSize: '16px', fontWeight: '700', color: '#111' }}>
-              {formatCurrency(product.price, product.currency || listingMarket?.currency)}
-            </strong>
-            {product.compareAtPrice > product.price && (
-              <span style={{ fontSize: '13px', color: '#635852', textDecoration: 'line-through' }}>
-                {formatCurrency(product.compareAtPrice, product.currency || listingMarket?.currency)}
-              </span>
-            )}
-          </div>
-          {Number(product.numReviews || 0) > 0 ? (
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: '4px',
-              fontSize: '13px', color: '#68615d'
-            }}>
-              <FiStar size={11} fill='currentColor' aria-hidden='true' />
-              <span>{Number(product.rating || 0).toFixed(1)}</span>
-              <span className='sr-only'>out of 5 stars</span>
-            </div>
-          ) : (
-            <div style={{
-              fontSize: '12px', color: '#8f2648',
-              fontWeight: '700', textTransform: 'uppercase'
-            }}>
-              New
-            </div>
-          )}
+        <div className='glory-product-card-category'>
+          {product.category}{listingMarket && ` · ${listingMarket.name}`}
         </div>
+        <strong className='glory-product-card-price'>
+          {formatCurrency(product.price, product.currency || listingMarket?.currency)}
+        </strong>
         <div className='glory-card-purchase-actions'>
           <button
             type='button'

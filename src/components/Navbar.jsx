@@ -258,13 +258,7 @@ const Navbar = () => {
         position: 'sticky', top: 0, zIndex: 1000,
       }}>
         {/* TOP ROW */}
-        <div className='glory-navbar-main-row' style={{
-          display: 'flex', alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: isMobile ? '0 16px' : '0 40px',
-          height: isMobile ? '58px' : '70px',
-          gap: isMobile ? '12px' : '24px'
-        }}>
+        <div className='glory-navbar-main-row'>
           {isMobile && (
             <button
               className='glory-navbar-icon-button'
@@ -351,7 +345,7 @@ const Navbar = () => {
           )}
 
           {/* RIGHT ICONS */}
-          <div className='glory-navbar-actions' style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '16px' : '20px', flexShrink: 0 }}>
+          <div className='glory-navbar-actions'>
             {isMobile && (
               <button
                 className='glory-navbar-icon-button'
@@ -454,7 +448,7 @@ const Navbar = () => {
 
             <Link className='glory-navbar-cart' to='/cart' aria-label={`Open cart with ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`}>
               <FiShoppingBag size={20} aria-hidden='true' />
-              {totalItems > 0 && <span className='glory-nav-count'>{totalItems}</span>}
+              {totalItems > 0 && <span className='glory-nav-count' aria-hidden='true'>{totalItems > 99 ? '99+' : totalItems}</span>}
             </Link>
 
             {!isMobile && (
@@ -474,7 +468,7 @@ const Navbar = () => {
               </div>
             )}
 
-            {user && (
+            {user && !isMobile && (
               <button
                 type='button'
                 className='glory-navbar-action glory-navbar-icon-button'
