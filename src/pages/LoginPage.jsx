@@ -186,7 +186,7 @@ const LoginPage = () => {
     <div className='glory-auth-page glory-login-page' style={pageStyle}>
       <div className='glory-auth-card' style={cardStyle}>
         <div style={{ textAlign: 'center', marginBottom: '8px' }}>
-          <Link to='/' style={logoStyle}>
+          <Link to='/' className='glory-auth-wordmark'>
             GLORY.
           </Link>
         </div>
@@ -454,15 +454,6 @@ const cardStyle = {
   boxShadow: '0 22px 56px rgba(79, 45, 31, 0.16)',
   border: '1px solid rgba(255, 255, 255, 0.76)',
   backdropFilter: 'blur(14px)'
-}
-
-const logoStyle = {
-  fontFamily: 'serif',
-  fontWeight: '800',
-  fontSize: '28px',
-  color: '#111',
-  textDecoration: 'none',
-  letterSpacing: '0.1em'
 }
 
 const subtitleStyle = {

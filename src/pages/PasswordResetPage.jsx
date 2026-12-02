@@ -56,7 +56,7 @@ const PasswordResetPage = ({ confirming = false }) => {
   return (
     <main className='glory-auth-page glory-password-reset'>
       <section className='glory-auth-card glory-password-reset-card' aria-labelledby='password-reset-title'>
-        <Link className='glory-password-reset-logo' to='/'>GLORY.</Link>
+        <Link className='glory-auth-wordmark glory-password-reset-logo' to='/'>GLORY.</Link>
         <h1 id='password-reset-title'>{confirming ? 'Set a new password' : 'Reset your password'}</h1>
         <Message type='error' text={error} />
         <Message type='success' text={success} />

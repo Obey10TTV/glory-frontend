@@ -7,6 +7,7 @@
   padding: 0;
   box-sizing: border-box;
   font-family: 'Inter', sans-serif;
+  font-style: normal;
 }
 
 html,
@@ -5342,10 +5343,10 @@ select:focus-visible,
 
 .glory-catalog-hero h1 {
   margin: 8px 0 9px;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 56px;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(2rem, 4vw, 2.75rem);
   font-weight: 700;
-  line-height: 0.96;
+  line-height: 1.1;
   letter-spacing: 0;
 }
 
@@ -6830,10 +6831,6 @@ select:focus-visible,
     padding: 38px 16px 34px;
   }
 
-  .glory-catalog-hero h1 {
-    font-size: 44px;
-  }
-
   .glory-catalog-search-v2 {
     padding-left: 13px;
   }
@@ -7446,6 +7443,12 @@ button {
 .glory-auth-page {
   width: 100%;
   min-height: 100dvh !important;
+}
+
+.glory-auth-wordmark {
+  font: 800 1.75rem/1.1 'Inter', sans-serif;
+  color: #111;
+  letter-spacing: 0;
 }
 
 .glory-auth-card {
