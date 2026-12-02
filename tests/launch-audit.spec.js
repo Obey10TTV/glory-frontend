@@ -607,7 +607,7 @@ test('marketplace picker keeps circular country flags and works on desktop and m
       await page.getByRole('button', { name: 'Open navigation menu' }).click()
       const drawer = page.locator('.glory-mobile-drawer')
       const country = drawer.getByRole('button', { name: /Change country.*United Kingdom.*GBP/ })
-      const saved = drawer.getByRole('link', { name: 'Saved', exact: true })
+      const saved = drawer.getByRole('link', { name: /^saved$/i })
       expect((await country.boundingBox()).y).toBeLessThan((await saved.boundingBox()).y)
       await country.click()
     }
