@@ -94,7 +94,13 @@ API.interceptors.response.use(
 
 // USERS
 export const registerUser = (data) => API.post('/users/register', data)
-export const recordPageView = (page) => API.post('/analytics/page-view', { page })
+export const recordPageView = (page) => fetch(`${baseURL}/analytics/page-view`, {
+  method: 'POST',
+  credentials: 'omit',
+  referrerPolicy: 'origin',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ page })
+})
 export const loginUser = (data) => API.post('/users/login', data)
 export const requestPasswordReset = (data) => API.post('/users/forgot-password', data)
 export const resetPassword = async (data) => {
