@@ -25,23 +25,36 @@
     background: linear-gradient(90deg, var(--glory-editorial-ink), transparent 78%);
   }
 
-  .glory-home-stage[data-art='gold'] .glory-home-stage-frame::after {
+  .glory-home-stage[data-art='gold']:not([data-panels]) .glory-home-stage-frame::after {
     background: linear-gradient(270deg, var(--glory-editorial-ink), transparent 61%);
   }
 
-  .glory-home-stage[data-art='gold'] .glory-home-stage-copy { padding-left: 56%; }
+  .glory-home-stage[data-art='gold']:not([data-panels]) .glory-home-stage-copy { padding-left: 56%; }
+
+  .glory-home-stage[data-panels] .glory-home-stage-frame::after {
+    background: linear-gradient(to top, var(--glory-editorial-ink), #17131a82 32%, transparent 70%);
+  }
+
+  .glory-home-stage[data-panels] .glory-home-stage-copy { justify-content: flex-end; }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .glory-home-stage[data-panels] .glory-home-stage-image {
+    object-fit: contain;
+    object-position: center top !important;
+  }
 }
 
 @media (max-width: 760px) {
   .glory-home-stage[data-art] { --glory-editorial-art-height: clamp(190px, 64vw, 340px); }
-  .glory-home-stage[data-art='collage'] { --glory-editorial-art-height: min(43vw, 330px); }
+  .glory-home-stage:is([data-art='collage'], [data-panels]) { --glory-editorial-art-height: min(43vw, 330px); }
 
   .glory-home-stage[data-art] .glory-home-stage-image {
     height: var(--glory-editorial-art-height);
     object-position: center !important;
   }
 
-  .glory-home-stage[data-art='collage'] .glory-home-stage-image { object-fit: contain; }
+  .glory-home-stage:is([data-art='collage'], [data-panels]) .glory-home-stage-image { object-fit: contain; }
 
   .glory-home-stage[data-art] .glory-home-stage-frame::after {
     height: var(--glory-editorial-art-height);
@@ -145,7 +158,8 @@
 .glory-product-card .glory-product-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1.16;
+  max-height: 210px;
   overflow: hidden;
   background: #fff !important;
 }
@@ -157,12 +171,8 @@
 
 .glory-product-card.is-compact .glory-product-media {
   flex: none;
-  aspect-ratio: 1;
-  max-height: 246px;
-}
-
-.glory-product-card.is-compact .glory-product-image-frame {
-  inset: 13% 14% 17%;
+  aspect-ratio: 1.2;
+  max-height: 190px;
 }
 
 .glory-product-card.is-compact .glory-product-card-content {
@@ -265,7 +275,7 @@
 
 .glory-product-image-frame {
   position: absolute;
-  inset: 14%;
+  inset: 10% 14%;
   border-radius: 10px;
   overflow: hidden;
 }

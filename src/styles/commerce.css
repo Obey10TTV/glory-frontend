@@ -38,7 +38,7 @@
   flex-direction: column;
   flex: 1;
   gap: 4px;
-  padding: 12px clamp(9px, 2.8vw, 14px);
+  padding: 10px clamp(8px, 2.6vw, 14px) 12px;
 }
 
 .glory-product-card .glory-product-brand-link {
@@ -90,13 +90,22 @@
 
 .glory-card-purchase-actions {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  padding-top: 10px;
+  padding-top: 8px;
   margin-top: auto;
 }
 
+.glory-card-purchase-actions > :only-child { grid-column: 1 / -1; }
+
 .glory-card-purchase-actions .glory-product-buy-button {
   margin: 0;
+  min-width: 0;
+  padding-inline: 4px;
+  line-height: 1.25;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   background: #221a1e;
   border-color: #221a1e;
   color: #fff;
@@ -112,11 +121,6 @@
   border-color: #e4d6dd;
   background: #f8f2f5;
   color: #60535b;
-}
-
-.glory-card-purchase-actions .glory-product-buy-button {
-  white-space: normal;
-  text-wrap: balance;
 }
 
 .glory-product-page-v2 .glory-product-shell { max-width: 1160px; }

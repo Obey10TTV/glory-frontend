@@ -101,13 +101,15 @@ export const ACTIVE_MARKETS = {
           title: 'Your point of view, in colour.',
           copy: 'Fresh makeup, thoughtful skincare and independent labels selected for your everyday.',
           mediaType: 'image',
-          media: '/images/home/us-studio-hero.webp',
+          media: '/images/home/us-colour-panels-hero.webp',
           imagePosition: 'center',
+          artDirection: 'gold',
+          artworkPanels: true,
           primaryLabel: 'Shop makeup',
           primaryPath: '/products?category=Makeup',
           secondaryLabel: 'Start selling',
           secondaryPath: '/sell-on-glory',
-          tone: 'light'
+          tone: 'dark'
         }
       ]
     }
@@ -159,8 +161,10 @@ export const ACTIVE_MARKETS = {
           title: 'Slow down. Layer up.',
           copy: 'Meet the moisturisers, oils and small comforts made for a little extra care.',
           mediaType: 'image',
-          media: '/images/home/canada-winter-hero.webp',
+          media: '/images/home/canada-ritual-panels-hero.webp',
           imagePosition: 'center',
+          artDirection: 'blue',
+          artworkPanels: true,
           primaryLabel: 'Shop skincare',
           primaryPath: '/products?category=Skincare',
           secondaryLabel: 'Discover beauty',

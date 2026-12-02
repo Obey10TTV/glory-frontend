@@ -501,6 +501,7 @@ const HomePage = () => {
         <section
           className={`glory-home-stage is-${selectedHero.tone}${selectedHero.groupComposition ? ' is-group' : ''}${selectedHero.wallPlaque ? ' has-plaque' : ''}`}
           data-art={selectedHero.artDirection}
+          data-panels={selectedHero.artworkPanels ? '' : undefined}
           aria-roledescription='carousel'
           aria-label='Featured Glory beauty collections'
           onMouseEnter={() => setHeroPaused(true)}
