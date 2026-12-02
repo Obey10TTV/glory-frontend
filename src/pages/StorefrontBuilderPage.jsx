@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { FiArrowLeft, FiArrowUpRight } from 'react-icons/fi'
 import { getMySellerProducts, updateSellerProfile } from '../api'
 import Footer from '../components/Footer'
@@ -7,12 +7,15 @@ import Message from '../components/Message'
 import Navbar from '../components/Navbar'
 import { useUser } from '../context/UserContext'
 import { getMarket } from '../data/markets'
+import { readAdvertisingSelection } from '../utils/advertising'
 import { sellerStorefrontPath, storefrontThemeClass, storefrontThemes } from '../utils/sellerStorefront'
 import './SellerStorefrontPage.css'
 import './StorefrontBuilderPage.css'
 
 const StorefrontBuilderPage = () => {
   const { user, login } = useUser()
+  const [params] = useSearchParams()
+  const advertisingSelection = readAdvertisingSelection(params)
   const profile = user.sellerProfile || {}
   const market = getMarket(profile.marketCode)
   const [name, setName] = useState(profile.storeName || profile.brandName || '')
@@ -67,6 +70,7 @@ const StorefrontBuilderPage = () => {
       <main className='glory-storefront-builder'>
         <Link className='glory-storefront-builder-back' to='/seller'><FiArrowLeft aria-hidden='true' /> Seller Dashboard</Link>
         <h1>Build your storefront</h1>
+        {advertisingSelection && <p className='glory-storefront-ad-step'>Save the public name and design shoppers will see when they open your ad.</p>}
         <div className='glory-storefront-builder-layout'>
           <form className='glory-storefront-builder-form' onSubmit={saveStorefront}>
             <label htmlFor='storefront-name'>Public store name</label>
@@ -106,6 +110,17 @@ const StorefrontBuilderPage = () => {
             {listingCount > 0 && <p>{listingCount} {listingCount === 1 ? 'approved product' : 'approved products'} in your storefront.</p>}
           </section>
         </div>
+        {advertisingSelection && profile.storeName && (
+          <section className='glory-storefront-ad-next' aria-labelledby='storefront-ad-next-title'>
+            <div>
+              <h2 id='storefront-ad-next-title'>Set up your campaign</h2>
+              <p>{listingCount === 0
+                ? 'Before you can book, complete seller setup and get an in-stock product approved.'
+                : 'Confirm your placement and dates. Glory reviews hero and video creative before payment.'}</p>
+            </div>
+            <Link className='glory-btn' to={`/seller?${new URLSearchParams({ campaign: advertisingSelection.campaign })}#homepage-advertising`}>Continue to campaign setup <FiArrowUpRight aria-hidden='true' /></Link>
+          </section>
+        )}
       </main>
       <Footer />
     </div>

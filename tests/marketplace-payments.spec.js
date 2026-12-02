@@ -204,7 +204,7 @@ test('homepage clearly labels active paid placement as sponsored', async ({ page
 
   const sponsoredSection = page.locator('.glory-home-sponsored')
   await expect(sponsoredSection).toBeVisible({ timeout: 15000 })
-  await expect(sponsoredSection.getByRole('heading', { name: 'Featured by beauty brands.' })).toBeVisible()
+  await expect(sponsoredSection.getByRole('heading', { name: 'Sponsored storefronts' })).toBeVisible()
   await expect(sponsoredSection.getByText('Ad', { exact: true })).toHaveText('Ad')
   await expect(sponsoredSection.getByText('Barrier Repair Serum', { exact: true })).toBeVisible()
   expect((await sponsoredSection.locator('.glory-home-product-track').boundingBox()).width).toBe(390)
@@ -223,7 +223,7 @@ test('hero and second-section ads open the seller storefront with Glory-only sup
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/gb')
   const adRail = page.getByRole('group', { name: 'Scrollable sponsored promotions' })
-  await expect(adRail.locator('.glory-sponsored-card')).toHaveCount(3, { timeout: 15000 })
+  await expect(adRail.locator('.glory-sponsored-card')).toHaveCount(2, { timeout: 15000 })
   expect(await adRail.evaluate(rail => rail.scrollWidth > rail.clientWidth)).toBe(true)
   expect(await adRail.evaluate(rail => rail.closest('section').previousElementSibling.classList.contains('glory-home-stage'))).toBe(true)
   await adRail.getByRole('link').first().click()
@@ -236,7 +236,7 @@ test('hero and second-section ads open the seller storefront with Glory-only sup
 
   await page.goto('/gb')
   await page.getByRole('tab', { name: 'Show The Ava Beauty edit' }).click({ timeout: 15000 })
-  await page.getByRole('button', { name: 'Shop Ava Beauty' }).click()
+  await page.getByRole('link', { name: 'Visit Ava Beauty storefront' }).click({ position: { x: 25, y: 65 }, timeout: 15000 })
   await expect(page.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
 })
 

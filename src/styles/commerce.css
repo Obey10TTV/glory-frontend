@@ -171,6 +171,8 @@
   cursor: pointer;
 }
 
+#homepage-advertising { scroll-margin-top: 140px; }
+
 .glory-navbar-main-row {
   display: flex;
   align-items: center;

@@ -12,6 +12,7 @@ const pages = {
   '/products': { title: 'Shop Beauty | Glory', description: 'Shop skincare, makeup, haircare, fragrance, nails and beauty essentials from reviewed independent sellers.' },
   '/about': { title: 'About Glory | Local Beauty Without Borders', description: 'Meet Glory, a global classified marketplace for independent beauty sellers and shoppers.' },
   '/sell-on-glory': { title: 'Sell Beauty Products on Glory', description: 'Create beauty listings on Glory with seller verification, evidence review and private buyer conversations.' },
+  '/advertise': { title: 'Advertise on Glory', description: 'Compare paid homepage placements and bring shoppers to your Glory storefront.' },
   '/wishlist': { title: 'Your Wishlist | Glory', description: 'Return to the beauty products you saved on Glory.' },
   '/login': { title: 'Sign In | Glory', description: 'Securely sign in to your Glory buyer or seller account.' },
   '/register': { title: 'Create a Glory Account', description: 'Join Glory to shop reviewed beauty listings or start a verified seller profile.' },

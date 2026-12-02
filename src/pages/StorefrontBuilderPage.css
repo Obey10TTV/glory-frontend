@@ -78,3 +78,21 @@
 @media (max-width: 760px) {
   .glory-storefront-builder-layout { grid-template-columns: minmax(0, 1fr); }
 }
+.glory-storefront-ad-step { margin-bottom: 18px; color: #5e5051; }
+
+.glory-storefront-ad-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 20px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #e5d9dc;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.glory-storefront-ad-next h2 { font-size: 1.125rem; }
+.glory-storefront-ad-next p { margin-top: 5px; color: #5e5051; }
+.glory-storefront-ad-next .glory-btn { display: inline-flex; align-items: center; gap: 8px; }

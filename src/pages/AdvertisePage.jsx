@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { FiArrowRight } from 'react-icons/fi'
+import { getMarketplaceConfig } from '../api'
+import Footer from '../components/Footer'
+import Navbar from '../components/Navbar'
+import { useMarket } from '../context/MarketContext'
+import { useUser } from '../context/UserContext'
+import { ACTIVE_MARKETS, getMarket } from '../data/markets'
+import { advertisingBuilderPath } from '../utils/advertising'
+import { formatMinorCurrency } from '../utils/currency'
+import './AdvertisePage.css'
+
+const groups = [
+  { placement: 'homepage_hero', label: 'Hero carousel', copy: 'Use a reviewed image or short video to send shoppers from a sponsored slide to your storefront.' },
+  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Feature a product in the row below the hero. Shoppers can open your storefront from the card.' },
+  { placement: 'homepage_video', label: 'Video in the sponsored row', copy: 'Invite shoppers from the sponsored row to your storefront, where they can watch your reviewed video.' }
+]
+
+export default function AdvertisePage() {
+  const { market: currentMarket } = useMarket()
+  const { user } = useUser()
+  const [params, setParams] = useSearchParams()
+  const [result, setResult] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+  const requestedCode = params.get('market')
+  const requestedMarket = Object.hasOwn(ACTIVE_MARKETS, requestedCode) ? ACTIVE_MARKETS[requestedCode] : currentMarket
+  const market = user?.isSeller
+    ? getMarket(user.sellerProfile?.marketCode)
+    : requestedMarket
+  const marketCode = market.code
+  const pricing = result?.marketCode === marketCode ? result : null
+  const start = campaign => advertisingBuilderPath({ campaign, market: marketCode })
+
+  useEffect(() => {
+    let active = true
+    getMarketplaceConfig(marketCode)
+      .then(({ data }) => { if (active) setResult({ marketCode, data }) })
+      .catch(() => { if (active) setResult({ marketCode, error: true }) })
+    return () => { active = false }
+  }, [marketCode, attempt])
+
+  return (
+    <div className='glory-page glory-advertise-page'>
+      <Navbar />
+      <main className='glory-advertise-main'>
+        <header className='glory-advertise-intro'>
+          <div>
+            <h1>Advertise on Glory</h1>
+            <p>Give shoppers a direct route from the Glory homepage to your own beauty storefront.</p>
+            <Link className='glory-advertise-button' to={start('choose')}>Build your storefront <FiArrowRight aria-hidden='true' /></Link>
+          </div>
+          <img src='/images/home/us-colour-panels-hero.webp' alt='' width='1920' height='819' />
+        </header>
+
+        <section aria-labelledby='advertising-placements-title'>
+          <div className='glory-advertise-placement-heading'>
+            <div>
+              <h2 id='advertising-placements-title'>Choose a placement</h2>
+              <p>Prices are for one campaign in your seller marketplace.</p>
+            </div>
+            {user?.isSeller
+              ? <span>{market.name} · {market.currency}</span>
+              : <label>Marketplace
+                <select value={marketCode} onChange={event => setParams({ market: event.target.value }, { replace: true, state: { preserveScroll: true } })}>
+                  {Object.values(ACTIVE_MARKETS).map(item => <option key={item.code} value={item.code}>{item.name} · {item.currency}</option>)}
+                </select>
+              </label>}
+          </div>
+
+          {!pricing && <p role='status'>Loading campaign prices…</p>}
+          {pricing?.error && <p role='alert'>Campaign prices could not be loaded. <button type='button' onClick={() => { setResult(null); setAttempt(value => value + 1) }}>Try again</button></p>}
+          {pricing?.data && !pricing.data.promotionBillingEnabled && <p role='status'>You can set up your storefront and prepare a campaign. Checkout is currently unavailable in {market.name}.</p>}
+          <div className='glory-advertise-placement-grid'>
+            {groups.map(group => (
+              <article key={group.placement} className='glory-advertise-placement'>
+                <h3>{group.label}</h3>
+                <p>{group.copy}</p>
+                <div className='glory-advertise-plans'>
+                  {pricing?.data?.promotionPlans?.filter(plan => plan.placement === group.placement).map(plan => {
+                    const fee = formatMinorCurrency(plan.feeMinor, plan.currency, market.locale)
+                    return (
+                      <Link key={plan.code} to={start(plan.code)} aria-label={`Choose ${plan.label} for ${plan.durationDays} days at ${fee}`}>
+                        <span><strong>{fee}</strong><small className='glory-advertise-plan-duration'>{plan.tier} · {plan.durationDays} days</small></span>
+                        <span>Choose <FiArrowRight aria-hidden='true' /></span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className='glory-advertise-steps' aria-labelledby='advertising-steps-title'>
+          <h2 id='advertising-steps-title'>From signup to launch</h2>
+          <ol>
+            <li>Create a free seller account and save your storefront.</li>
+            <li>Complete seller verification and any applicable activation fee. Get an in-stock product approved.</li>
+            <li>Book a one-time campaign. Glory reviews hero and video creative before payment.</li>
+          </ol>
+          <Link to='/paid-promotion-terms'>Read the advertising policy</Link>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  )
+}

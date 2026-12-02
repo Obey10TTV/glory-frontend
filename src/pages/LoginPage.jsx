@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useUser } from '../context/UserContext'
 import {
   authenticateWithGoogle,
@@ -12,9 +12,11 @@ import {
 import Message from '../components/Message'
 import { FiEye, FiEyeOff, FiRefreshCw, FiShield } from 'react-icons/fi'
 import GoogleSignInButton from '../components/GoogleSignInButton'
+import { advertisingBuilderPath, readAdvertisingSelection } from '../utils/advertising'
 
 const LoginPage = () => {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { login } = useUser()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -32,7 +34,8 @@ const LoginPage = () => {
 
   const finishLogin = (data) => {
     login(data)
-    navigate('/')
+    const selection = readAdvertisingSelection(searchParams)
+    navigate(selection && data.isSeller ? advertisingBuilderPath(selection) : '/')
   }
 
   const handleAuthResponse = (data, source = 'email') => {

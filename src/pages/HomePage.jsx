@@ -17,6 +17,7 @@ import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import SponsoredCampaignCard from '../components/SponsoredCampaignCard'
 import { sellerStorefrontPath } from '../utils/sellerStorefront'
+import { getProductCardImageUrl } from '../utils/productImage'
 import Loader from '../components/Loader'
 import { getHomepagePromotions, getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
@@ -262,13 +263,16 @@ const HomePage = () => {
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const catalogueRequest = useRef(null)
   const heroSwipeStartX = useRef(null)
+  const heroSwiped = useRef(false)
   const heroActionPath = useRef('')
   const regionalContent = marketSectionContent[market.code] || marketSectionContent.GB
   const regionalDepartments = useMemo(() => categoryTiles.filter((category) => (
     regionalContent.departmentNames.includes(category.name)
   )), [regionalContent])
   const sponsoredCampaigns = sponsoredResult?.marketCode === market.code ? sponsoredResult.items : emptyRail
+  const rowCampaigns = useMemo(() => sponsoredCampaigns.filter(item => item.placement !== 'homepage_hero'), [sponsoredCampaigns])
   const sponsoredHero = sponsoredCampaigns.find(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl)
+  const advertisingPath = `/advertise?market=${market.code}`
 
   const heroSlides = useMemo(() => {
     const organicSlides = [{
@@ -292,9 +296,8 @@ const HomePage = () => {
     }]
     if (!sponsoredHero?.creative?.mediaUrl || !sponsoredHero.listing) return organicSlides
 
-    const brandName = sponsoredHero.listing.brand
-      || sponsoredHero.listing.seller?.sellerProfile?.brandName
-      || sponsoredHero.listing.seller?.sellerProfile?.storeName
+    const brandName = sponsoredHero.listing.seller?.sellerProfile?.storeName
+      || sponsoredHero.listing.brand
       || 'this beauty brand'
     const brandPath = sellerStorefrontPath(sponsoredHero.listing, market.code)
     const sponsoredSlide = {
@@ -305,10 +308,11 @@ const HomePage = () => {
       copy: sponsoredHero.creative.copy || `Discover the latest from ${brandName}.`,
       media: sponsoredHero.creative.mediaUrl,
       mediaType: sponsoredHero.creative.type === 'image' ? 'image' : 'video',
-      poster: market.hero.media,
+      poster: getProductCardImageUrl(sponsoredHero.listing) || market.hero.media,
       imagePosition: 'center',
       primaryLabel: `Shop ${brandName}`,
-      primaryPath: brandPath
+      primaryPath: brandPath,
+      storefrontLabel: `Visit ${brandName} storefront`
     }
 
     // Glory opens the carousel; a single approved sponsor follows the first two organic slides.
@@ -396,6 +400,7 @@ const HomePage = () => {
 
   const handleHeroPointerDown = (event) => {
     heroSwipeStartX.current = event.clientX
+    heroSwiped.current = false
     setHeroPaused(true)
   }
 
@@ -405,11 +410,13 @@ const HomePage = () => {
     setHeroPaused(false)
 
     if (startX == null || Math.abs(event.clientX - startX) < 44) return
+    heroSwiped.current = true
     moveHeroSlide(event.clientX > startX ? -1 : 1)
   }
 
   const handleHeroPointerCancel = () => {
     heroSwipeStartX.current = null
+    heroActionPath.current = ''
     setHeroPaused(false)
   }
 
@@ -418,9 +425,10 @@ const HomePage = () => {
     setHeroPaused(true)
   }
 
-  const runHeroAction = (fallbackPath) => {
+  const runHeroAction = (event, fallbackPath) => {
     const path = heroActionPath.current || fallbackPath
     heroActionPath.current = ''
+    if (event.detail > 0 && heroSwiped.current) return
     navigate(path)
   }
 
@@ -481,7 +489,7 @@ const HomePage = () => {
     return <HomeProductRail key={railKey} products={items} />
   }
 
-  const selectedHero = heroSlides[activeSlide]
+  const selectedHero = heroSlides[activeSlide] || heroSlides[0]
 
   return (
     <div className='glory-page glory-home-page glory-home-v3' data-market={market.code.toLowerCase()}>
@@ -507,7 +515,7 @@ const HomePage = () => {
           <div className='glory-home-shell-v3'>
             <div className='glory-home-stage-frame'>
               {heroSlides.map((slide, index) => {
-                const isActive = index === activeSlide
+                const isActive = slide === selectedHero
                 const isNext = index === nextHeroSlide && activeHeroReady && !heroMotionPaused && !reducedMotion
                 if (!isActive && (slide.mediaType === 'video' || (!isNext && !readyHeroMedia.has(slide.media)))) return null
                 return (
@@ -521,6 +529,16 @@ const HomePage = () => {
                 )
               })}
 
+              {selectedHero.storefrontLabel && (
+                <Link
+                  className='glory-home-stage-ad-link'
+                  to={selectedHero.primaryPath}
+                  aria-label={selectedHero.storefrontLabel}
+                  draggable={false}
+                  onClick={event => { if (event.detail > 0 && heroSwiped.current) event.preventDefault() }}
+                />
+              )}
+
               <div className='glory-home-stage-copy'>
                 <span className='glory-home-kicker'>{selectedHero.eyebrow}</span>
                 <h1>{selectedHero.title}</h1>
@@ -530,7 +548,7 @@ const HomePage = () => {
                     type='button'
                     className='is-primary'
                     onPointerDown={() => captureHeroAction(selectedHero.primaryPath)}
-                    onClick={() => runHeroAction(selectedHero.primaryPath)}
+                    onClick={event => runHeroAction(event, selectedHero.primaryPath)}
                   >
                     <FiShoppingBag size={17} aria-hidden='true' />
                     {selectedHero.primaryLabel}
@@ -540,7 +558,7 @@ const HomePage = () => {
                       type='button'
                       className='is-secondary'
                       onPointerDown={() => captureHeroAction(selectedHero.secondaryPath)}
-                      onClick={() => runHeroAction(selectedHero.secondaryPath)}
+                      onClick={event => runHeroAction(event, selectedHero.secondaryPath)}
                     >
                       {selectedHero.secondaryLabel}
                       <FiArrowRight size={17} aria-hidden='true' />
@@ -597,20 +615,18 @@ const HomePage = () => {
           </div>
         </section>
 
-        {sponsoredCampaigns.length > 0 && (
-          <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
-            <div className='glory-home-shell-v3'>
-              <div className='glory-home-section-heading-v3'>
-                <div>
-                  <span className='glory-home-kicker'>Paid placements</span>
-                  <h2 id='glory-sponsored-title'>Featured by beauty brands.</h2>
-                </div>
-                <Link className='glory-ad-policy-link' to='/paid-promotion-terms'>Advertising policy</Link>
+        <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
+          <div className='glory-home-shell-v3'>
+            <div className='glory-home-section-heading-v3'>
+              <div>
+                <h2 id='glory-sponsored-title'>{rowCampaigns.length ? 'Sponsored storefronts' : 'Feature your storefront'}</h2>
+                {!rowCampaigns.length && <p>Glory sellers can book a placement in the hero carousel or in this sponsored row.</p>}
               </div>
-              <HomeProductRail key={market.code} campaigns={sponsoredCampaigns} />
+              <Link className='glory-home-text-link' to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
             </div>
-          </section>
-        )}
+            {rowCampaigns.length > 0 && <HomeProductRail key={market.code} campaigns={rowCampaigns} />}
+          </div>
+        </section>
 
         <section className={`glory-home-section-v3 glory-home-departments is-${regionalContent.departmentLayout}`} aria-labelledby='glory-departments-title'>
           <div className='glory-home-shell-v3'>
@@ -782,7 +798,7 @@ const HomePage = () => {
                 Sell on Glory
                 <FiArrowRight size={17} aria-hidden='true' />
               </button>
-              <Link className='glory-ad-policy-link' to='/paid-promotion-terms'>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
+              <Link className='glory-ad-policy-link' to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
             </div>
           </div>
         </section>

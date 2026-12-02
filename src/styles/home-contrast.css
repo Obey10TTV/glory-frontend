@@ -20,6 +20,15 @@
 
 .glory-home-stage[data-art] .glory-home-stage-frame { background: var(--glory-editorial-ink); }
 
+.glory-home-stage-ad-link { position: absolute; inset: 0; }
+.glory-home-stage-ad-link:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.glory-home-stage.is-sponsored .glory-home-stage-copy { pointer-events: none; }
+.glory-home-stage.is-sponsored .glory-home-stage-actions button { pointer-events: auto; }
+
+.glory-home-v3 .glory-home-sponsored { padding-block: clamp(18px, 2.5vw, 34px); }
+.glory-home-sponsored .glory-home-section-heading-v3 { margin-bottom: 10px; }
+.glory-home-sponsored .glory-home-text-link:hover { color: #fff; background: var(--glory-button-pink); }
+
 @media (min-width: 761px) {
   .glory-home-stage[data-art] .glory-home-stage-frame::after {
     background: linear-gradient(90deg, var(--glory-editorial-ink), transparent 78%);

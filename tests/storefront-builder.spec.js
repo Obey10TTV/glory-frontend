@@ -68,3 +68,56 @@ test('signed-in sellers open the builder and save what they preview', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Storefront saved.' })).toBeVisible()
   await expect(page.getByText(/Your storefront goes live once you have an approved listing/)).toBeVisible()
 })
+
+test('advertisers keep the selected market and campaign through signup and storefront setup', async ({ page }) => {
+  const plan = {
+    code: 'homepage_hero_7', placement: 'homepage_hero', label: 'Homepage Brand Feature',
+    currency: 'CAD', feeMinor: 35000, durationDays: 7, requiresCreative: true, tier: 'premium'
+  }
+  const profile = {
+    ...sellerProfile,
+    twoFactorEnabled: true,
+    sellerProfile: { ...sellerProfile.sellerProfile, marketCode: 'CA', verificationStatus: 'verified' }
+  }
+  const listing = { _id: 'approved-serum', name: 'Ava Serum', marketCode: 'CA', approvalStatus: 'approved', countInStock: 5 }
+  const spotlight = {
+    ...plan, code: 'homepage_spotlight_7', placement: 'homepage_featured', label: 'Homepage Spotlight',
+    feeMinor: 12900, requiresCreative: false, tier: 'regular', recommended: true
+  }
+  const config = { marketCode: 'CA', currency: 'CAD', promotionBillingEnabled: true, promotionPlans: [spotlight, plan] }
+  await installMocks(page)
+  await page.route('**/api/marketplace/config?**', route => route.fulfill({ json: config }))
+  await page.route('**/api/marketplace/seller/status', route => route.fulfill({ json: config }))
+  await page.route('**/api/products/mine', route => route.fulfill({ json: [listing] }))
+  await page.route('**/api/users/register', route => {
+    expect(route.request().postDataJSON()).toMatchObject({ isSeller: true, marketCode: 'CA' })
+    return route.fulfill({ status: 201, json: { requiresEmailVerification: true, isSeller: true, email: profile.email } })
+  })
+  await page.route('**/api/users/verify-email', route => route.fulfill({ json: profile }))
+  await page.route('**/api/users/seller-profile', route => {
+    const changes = route.request().postDataJSON()
+    expect(changes.storeName).toBe('Ava Studio')
+    return route.fulfill({ json: { ...profile, sellerProfile: { ...profile.sellerProfile, ...changes } } })
+  })
+  await page.goto('/ca', { waitUntil: 'commit' })
+  await page.getByRole('link', { name: 'Advertise on Glory' }).click()
+  await expect(page.getByRole('heading', { name: 'Advertise on Glory' })).toBeVisible({ timeout: 20000 })
+  await expect(page.getByRole('link', { name: 'Read the advertising policy' })).toHaveAttribute('href', '/paid-promotion-terms')
+  await page.getByRole('link', { name: /Choose Homepage Brand Feature.*350/ }).click()
+  await expect(page).toHaveURL(/\/register\?campaign=homepage_hero_7&market=CA&type=seller$/)
+  await page.reload({ waitUntil: 'commit' })
+  await page.getByPlaceholder('e.g. Glow Lab Beauty').fill('Ava Beauty')
+  await page.getByPlaceholder('Your full name').fill('Ava Seller')
+  await page.getByPlaceholder('you@example.com').fill(profile.email)
+  await page.getByPlaceholder('Create a strong password').fill('TestingOnly123!')
+  await page.getByPlaceholder('Confirm your password').fill('TestingOnly123!')
+  await page.getByRole('button', { name: 'Create Account' }).click()
+  await page.getByPlaceholder('000000', { exact: true }).fill('824641')
+  await page.getByRole('button', { name: 'Verify and Continue' }).click()
+  await expect(page).toHaveURL(/\/seller\/storefront-builder\?campaign=homepage_hero_7&market=CA$/)
+  await page.getByLabel('Public store name').fill('Ava Studio')
+  await page.getByRole('button', { name: 'Save storefront' }).click()
+  await page.getByRole('link', { name: 'Continue to campaign setup' }).click()
+  await expect(page).toHaveURL(/\/seller\?campaign=homepage_hero_7#homepage-advertising$/)
+  await expect(page.getByRole('combobox', { name: 'Campaign', exact: true })).toHaveValue('homepage_hero_7', { timeout: 20000 })
+})

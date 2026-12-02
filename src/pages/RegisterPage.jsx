@@ -15,6 +15,8 @@ import SellerActivationNotice from '../components/SellerActivationNotice'
 import { FiEye, FiEyeOff, FiMail, FiPackage, FiRefreshCw, FiShield, FiShoppingBag } from 'react-icons/fi'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useMarket } from '../context/MarketContext'
+import { getMarket } from '../data/markets'
+import { advertisingBuilderPath, advertisingSelectionParams, readAdvertisingSelection } from '../utils/advertising'
 
 const passwordIsStrong = (value) => (
   value.length >= 10
@@ -28,7 +30,8 @@ const RegisterPage = () => {
   const navigate = useNavigate()
   const { state } = useLocation()
   const [searchParams] = useSearchParams()
-  const { market } = useMarket()
+  const { market: currentMarket } = useMarket()
+  const advertisingSelection = readAdvertisingSelection(searchParams)
   const { login } = useUser()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -38,6 +41,7 @@ const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isSeller, setIsSeller] = useState(() => searchParams.get('type') === 'seller')
+  const market = isSeller && advertisingSelection?.market ? getMarket(advertisingSelection.market) : currentMarket
   const [activationConfig, setActivationConfig] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -60,7 +64,9 @@ const RegisterPage = () => {
 
   const finishLogin = (data) => {
     login(data)
-    const sellerDestination = state?.afterSignup === 'storefront-builder' ? '/seller/storefront-builder' : '/seller'
+    const sellerDestination = advertisingSelection || state?.afterSignup === 'storefront-builder'
+      ? advertisingBuilderPath(advertisingSelection)
+      : '/seller'
     navigate(data.isSeller ? sellerDestination : '/', { replace: true })
   }
 
@@ -484,7 +490,7 @@ const RegisterPage = () => {
         <Divider text='already have an account?' extraStyle={{ margin: '24px 0 16px' }} />
 
         <div style={{ textAlign: 'center', fontSize: '13px' }}>
-          <Link to='/login' style={{ color: '#111', fontWeight: '600', textDecoration: 'underline' }}>
+          <Link to={advertisingSelection ? `/login?${advertisingSelectionParams(advertisingSelection)}` : '/login'} style={{ color: '#111', fontWeight: '600', textDecoration: 'underline' }}>
             Sign in
           </Link>
         </div>

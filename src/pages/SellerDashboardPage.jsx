@@ -184,7 +184,8 @@ const SellerDashboardPage = () => {
   const [promotionPlans, setPromotionPlans] = useState([])
   const [promotions, setPromotions] = useState([])
   const [selectedPromotionListingId, setSelectedPromotionListingId] = useState('')
-  const [selectedPromotionPlanCode, setSelectedPromotionPlanCode] = useState('')
+  const requestedCampaign = searchParams.get('campaign')
+  const [selectedPromotionPlanCode, setSelectedPromotionPlanCode] = useState(() => requestedCampaign || '')
   const [promotionStartDates, setPromotionStartDates] = useState([])
   const [selectedPromotionStartDate, setSelectedPromotionStartDate] = useState('')
   const [acceptedPromotionTerms, setAcceptedPromotionTerms] = useState('')
@@ -222,6 +223,12 @@ const SellerDashboardPage = () => {
   const [videoUploading, setVideoUploading] = useState(false)
 
   const categories = Object.keys(categoryProductTypes)
+
+  useEffect(() => {
+    if (requestedCampaign && !loading) {
+      document.getElementById('homepage-advertising')?.scrollIntoView({ block: 'start' })
+    }
+  }, [requestedCampaign, loading])
 
   const normalizeSellerProfile = (profile = {}) => ({
     ...emptySellerProfile,
@@ -1648,7 +1655,7 @@ const SellerDashboardPage = () => {
               </article>
             )}
 
-            <article className='glory-commerce-card glory-promotion-card'>
+            <article id='homepage-advertising' className='glory-commerce-card glory-promotion-card'>
               <div className='glory-commerce-card-heading'>
                 <span><FiTrendingUp size={18} /></span>
                 <div>

@@ -10,6 +10,7 @@ import ProductsPage from './pages/ProductsPage'
 import { useUser } from './context/UserContext'
 import { MarketProvider } from './context/MarketContext'
 import { infoPageRoutes } from './data/infoPages'
+import { advertisingSelectionParams, readAdvertisingSelection } from './utils/advertising'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
@@ -22,6 +23,7 @@ const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const InfoPage = lazy(() => import('./pages/InfoPage'))
 const SellerPricingPage = lazy(() => import('./pages/SellerPricingPage'))
+const AdvertisePage = lazy(() => import('./pages/AdvertisePage'))
 const CartPage = lazy(() => import('./pages/CartPage'))
 const StorefrontBuilderPage = lazy(() => import('./pages/StorefrontBuilderPage'))
 const SellerStorefrontPage = lazy(() => import('./pages/SellerStorefrontPage'))
@@ -43,8 +45,14 @@ const RequireAccess = ({ children, role }) => {
 
 const SellerStorefrontEntry = () => {
   const { user, authLoading } = useUser()
+  const { search } = useLocation()
   if (authLoading) return <div className='glory-route-loader'><Loader /></div>
-  if (!user?.isSeller) return <Navigate to='/register?type=seller' replace state={{ afterSignup: 'storefront-builder' }} />
+  if (!user?.isSeller) {
+    const selection = readAdvertisingSelection(new URLSearchParams(search))
+    const params = selection ? advertisingSelectionParams(selection) : new URLSearchParams()
+    params.set('type', 'seller')
+    return <Navigate to={`/register?${params}`} replace state={{ afterSignup: 'storefront-builder' }} />
+  }
   return <StorefrontBuilderPage key={user._id} />
 }
 
@@ -91,6 +99,7 @@ function AppContent() {
             <Route path='/admin' element={<RequireAccess role='admin'><AdminDashboardPage /></RequireAccess>} />
             <Route path='/about' element={<AboutPage />} />
             <Route path='/seller-pricing' element={<SellerPricingPage />} />
+            <Route path='/advertise' element={<AdvertisePage />} />
             <Route path='/sell-on-glory' element={<Navigate to='/seller/storefront-builder' replace />} />
             {infoPageRoutes
               .filter(slug => !['seller-pricing', 'sell-on-glory'].includes(slug))
