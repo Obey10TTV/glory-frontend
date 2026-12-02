@@ -1,3 +1,4 @@
+import './HomeSellerBand.css'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -786,20 +787,20 @@ const HomePage = () => {
           </div>
         </section>
 
-        <section className='glory-home-seller-v3'>
-          <div className='glory-home-shell-v3 glory-home-seller-inner-v3'>
-            <div>
-              <span className='glory-home-kicker'>For beauty brands with something to say</span>
-              <h2>Build your next chapter on Glory.</h2>
+        <section className='glory-seller-band' aria-labelledby='glory-seller-band-title'>
+          <div className='glory-home-shell-v3'>
+            <div className='glory-seller-band-copy'>
+              <span className='glory-home-kicker'>For beauty brands</span>
+              <h2 id='glory-seller-band-title'>Build your next chapter on Glory.</h2>
+              <p>Open your storefront, submit products for review and reach beauty shoppers in {market.name}.</p>
+              <div className='glory-seller-band-actions'>
+                <Link to='/sell-on-glory'>Sell on Glory <FiArrowRight size={17} aria-hidden='true' /></Link>
+                <Link to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
+              </div>
             </div>
-            <div>
-              <p>Open a verified storefront, submit products for review and meet shoppers across {market.name} and the wider Glory community.</p>
-              <button type='button' onClick={() => navigate('/sell-on-glory')}>
-                Sell on Glory
-                <FiArrowRight size={17} aria-hidden='true' />
-              </button>
-              <Link className='glory-ad-policy-link' to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
-            </div>
+          </div>
+          <div className='glory-seller-band-photo'>
+            <img src='/images/editorial/seller-studio.webp' alt='' width='960' height='720' loading='lazy' />
           </div>
         </section>
 

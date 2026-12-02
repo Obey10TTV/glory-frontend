@@ -1,0 +1,108 @@
+.glory-seller-band {
+  --seller-band-bg: #39252a;
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background: var(--seller-band-bg);
+  border-bottom: 1px solid var(--glory-home-line);
+}
+
+.glory-seller-band-copy {
+  position: relative;
+  z-index: 1;
+  width: min(47%, 520px);
+  padding-block: clamp(44px, 6vw, 88px);
+}
+
+.glory-seller-band-copy .glory-home-kicker {
+  color: #f4bdcb;
+}
+
+.glory-seller-band h2 {
+  max-width: 22ch;
+  margin: 9px 0 0;
+  font-family: inherit;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.glory-seller-band p {
+  max-width: 39ch;
+  margin: 14px 0 22px;
+  color: #faeef0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.glory-seller-band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.glory-seller-band-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #fff5f5;
+  border-radius: 6px;
+  background: #fff5f5;
+  color: #39252a;
+  font-weight: 700;
+}
+
+.glory-seller-band-actions a + a {
+  background: var(--seller-band-bg);
+  color: #fff5f5;
+}
+
+.glory-seller-band-actions a:is(:hover, :focus-visible) {
+  background: #f4bdcb;
+  border-color: #f4bdcb;
+  color: #39252a;
+}
+
+.glory-seller-band-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 55%;
+}
+
+.glory-seller-band-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+}
+
+.glory-seller-band-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--seller-band-bg), transparent 28%);
+}
+
+@media (max-width: 760px) {
+  .glory-seller-band-copy {
+    width: 100%;
+    padding-block: 34px 20px;
+  }
+
+  .glory-seller-band-photo {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 1.9;
+  }
+
+  .glory-seller-band-photo::after {
+    background: linear-gradient(180deg, var(--seller-band-bg), transparent 32%);
+  }
+}
