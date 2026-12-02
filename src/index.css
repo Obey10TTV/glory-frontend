@@ -10641,14 +10641,21 @@ button {
 
 .glory-market-trigger-chevron { color: #745768; }
 .glory-catalog-market-note { margin: 0 0 18px; color: #674454; font-size: 14px; line-height: 1.5; }
+.glory-drawer-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
 .glory-drawer-location {
   width: 100%;
   min-height: 70px;
   padding: 12px 20px;
-  margin-top: 8px;
   border: 0;
-  border-top: 1px solid #ece9ea;
-  background: #fff;
+  border-bottom: 1px solid #ece9ea;
+  background: #fbf6f8;
   color: #242022;
   display: flex;
   align-items: center;

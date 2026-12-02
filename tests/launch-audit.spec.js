@@ -605,7 +605,11 @@ test('marketplace picker keeps circular country flags and works on desktop and m
       await page.getByRole('button', { name: /Change marketplace. Current marketplace United Kingdom/ }).click()
     } else {
       await page.getByRole('button', { name: 'Open navigation menu' }).click()
-      await page.getByRole('button', { name: /United Kingdom.*Change marketplace/ }).click()
+      const drawer = page.locator('.glory-mobile-drawer')
+      const country = drawer.getByRole('button', { name: /Change country.*United Kingdom.*GBP/ })
+      const saved = drawer.getByRole('link', { name: 'Saved', exact: true })
+      expect((await country.boundingBox()).y).toBeLessThan((await saved.boundingBox()).y)
+      await country.click()
     }
     const dialog = page.getByRole('dialog', { name: 'Choose your marketplace' })
     await expect(dialog).toBeVisible()
@@ -623,6 +627,14 @@ test('marketplace picker keeps circular country flags and works on desktop and m
     await usa.click()
     await expect(page).toHaveURL(/\/us$/)
     await expect(dialog).toHaveCount(0)
+    if (width <= 1024) {
+      await page.goto('/products?category=Body+Liquid')
+      await page.getByRole('button', { name: 'Open navigation menu' }).click()
+      const drawer = page.locator('.glory-mobile-drawer')
+      await drawer.getByRole('link', { name: 'Glory United States home' }).click()
+      await expect(page).toHaveURL(/\/us$/)
+      await expect(drawer).toHaveCount(0)
+    }
   }
 })
 

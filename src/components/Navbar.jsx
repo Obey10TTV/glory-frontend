@@ -667,7 +667,14 @@ const Navbar = () => {
               alignItems: 'center', padding: '18px 20px',
               borderBottom: '1px solid #f0f0f0'
             }}>
-              <span style={{ fontWeight: '900', fontSize: '19px', letterSpacing: '-0.5px' }}>GLORY.</span>
+              <Link
+                to={`/${market.slug}`}
+                onClick={() => setDrawerOpen(false)}
+                aria-label={`Glory ${market.name} home`}
+                className='glory-drawer-home'
+              >
+                GLORY.
+              </Link>
               <button
                 onClick={() => setDrawerOpen(false)}
                 aria-label='Close navigation menu'
@@ -680,6 +687,22 @@ const Navbar = () => {
                 <FiX size={22} color='#111' />
               </button>
             </div>
+            <button
+              type='button'
+              className='glory-drawer-location'
+              aria-haspopup='dialog'
+              onClick={() => {
+                setDrawerOpen(false)
+                setMarketSelectorOpen(true)
+              }}
+            >
+              <span className='glory-market-trigger-flag'><MarketFlag market={market} size={24} /></span>
+              <span>
+                <strong>Change country</strong>
+                <small>{market.name} · {market.currency}</small>
+              </span>
+              <FiChevronDown size={16} aria-hidden='true' />
+            </button>
             <div style={{ padding: '8px 0' }}>
               {user && (
                 <Link
@@ -774,22 +797,6 @@ const Navbar = () => {
                 )
               })}
             </div>
-            <button
-              type='button'
-              className='glory-drawer-location'
-              aria-haspopup='dialog'
-              onClick={() => {
-                setDrawerOpen(false)
-                setMarketSelectorOpen(true)
-              }}
-            >
-              <span className='glory-market-trigger-flag'><MarketFlag market={market} size={24} /></span>
-              <span>
-                <strong>{market.name}</strong>
-                <small>Prices in {market.currency} - Change marketplace</small>
-              </span>
-              <FiChevronDown size={16} aria-hidden='true' />
-            </button>
           </div>
           <style>{`
             @keyframes slideInLeft {
