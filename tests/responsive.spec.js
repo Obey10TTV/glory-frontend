@@ -245,7 +245,7 @@ const getCompactHomeLayout = () => {
   return {
     departmentColumns: columnCount('.glory-home-departments.is-gallery .glory-home-department-rail'),
     storyColumns: columnCount('.glory-home-stories .glory-home-story-grid'),
-    sellerColumns: columnCount('.glory-home-seller-layout'),
+    sellerColumns: columnCount('.glory-home-seller-inner-v3'),
     trustColumns: columnCount('.glory-home-trust-grid-v3'),
     footerColumns: columnCount('.glory-footer-links'),
     departmentCardWidth: Math.round(document.querySelector('.glory-home-departments.is-gallery .glory-home-department')?.getBoundingClientRect().width || 0),
@@ -408,47 +408,6 @@ test('home page keeps content readable on compact iPhones', async ({ page }) => 
     expect(layout.sellerColumns, `seller section columns at ${width}px`).toBe(1)
     expect(layout.trustColumns, `trust columns at ${width}px`).toBe(1)
     expect(layout.footerColumns, `footer columns at ${width}px`).toBe(width <= 480 ? 1 : 2)
-  }
-})
-
-test('seller photo fills its frame and trust highlights align with the feature', async ({ page }) => {
-  const split = page.locator('.glory-home-seller-layout')
-  const photo = split.locator('img')
-  await page.goto('/ca', { waitUntil: 'domcontentloaded' })
-  await photo.scrollIntoViewIfNeeded()
-  await expect.poll(() => photo.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
-
-  for (const width of [320, 740, 741, 1280, 1536, 1920]) {
-    await page.setViewportSize({ width, height: 900 })
-
-    const layout = await split.evaluate(element => {
-      const image = element.querySelector('img')
-      const frame = image.parentElement.getBoundingClientRect()
-      const imageBounds = image.getBoundingClientRect()
-      const panel = element.getBoundingClientRect()
-      const highlights = document.querySelector('.glory-home-trust-grid-v3')
-      const band = highlights.getBoundingClientRect()
-
-      return {
-        columns: getComputedStyle(element).gridTemplateColumns.split(' ').length,
-        imageHeightGap: Math.abs(frame.height - imageBounds.height),
-        imageWidthGap: Math.abs(frame.width - imageBounds.width),
-        inset: panel.left,
-        background: getComputedStyle(element).backgroundColor,
-        panelAlignmentGap: Math.abs(panel.left - band.left) + Math.abs(panel.right - band.right),
-        dividers: Array.from(highlights.children).some(item =>
-          ['Top', 'Right', 'Bottom', 'Left'].some(side => getComputedStyle(item)['border' + side + 'Width'] !== '0px')
-        ),
-      }
-    })
-
-    expect(layout.columns).toBe(width <= 740 ? 1 : 2)
-    expect(layout.imageHeightGap).toBeLessThan(1)
-    expect(layout.imageWidthGap).toBeLessThan(1)
-    expect(layout.inset).toBeGreaterThanOrEqual(16)
-    expect(layout.background).toBe('rgba(0, 0, 0, 0)')
-    expect(layout.panelAlignmentGap).toBeLessThan(1)
-    expect(layout.dividers).toBe(false)
   }
 })
 

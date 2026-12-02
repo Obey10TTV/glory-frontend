@@ -25,12 +25,14 @@
   }
 
   .glory-home-stories .glory-home-story-grid,
+  .glory-home-seller-inner-v3,
   .glory-home-trust-grid-v3,
   .glory-footer-topline {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
   .glory-home-story-copy,
+  .glory-home-seller-inner-v3 > div,
   .glory-home-trust-item-v3,
   .glory-footer-links,
   .glory-footer-links nav {

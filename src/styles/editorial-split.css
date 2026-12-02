@@ -56,57 +56,7 @@
   color: #fff;
 }
 
-.glory-home-seller-feature {
-  background: #fff;
-  padding-block: clamp(36px, 5vw, 80px) clamp(28px, 4vw, 56px);
-}
-
-.glory-home-seller-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: clamp(28px, 5vw, 88px);
-}
-
-.glory-home-seller-copy h2 {
-  max-width: 25ch;
-  margin: 0;
-  color: #2d181d;
-  font-size: clamp(1.5rem, 2.65vw, 2.25rem);
-  font-weight: 650;
-  line-height: 1.16;
-  text-wrap: balance;
-}
-
-.glory-home-seller-copy p {
-  max-width: 45ch;
-  margin: 12px 0 20px;
-  line-height: 1.55;
-}
-
-.glory-home-seller-photo {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 2;
-  border-radius: 8px;
-}
-
-.glory-home-seller-photo img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 28%;
-}
-
 @media (max-width: 740px) {
-  .glory-editorial-split,
-  .glory-home-seller-layout { grid-template-columns: minmax(0, 1fr); }
-
+  .glory-editorial-split { grid-template-columns: minmax(0, 1fr); }
   .glory-editorial-photo { height: auto; aspect-ratio: 2.35; }
-
-  .glory-home-seller-layout { gap: 22px; }
-  .glory-home-seller-photo { aspect-ratio: 1.65; }
 }

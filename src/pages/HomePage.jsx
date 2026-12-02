@@ -786,18 +786,19 @@ const HomePage = () => {
           </div>
         </section>
 
-        <section className='glory-home-seller-feature' aria-labelledby='glory-seller-feature-title'>
-          <div className='glory-home-shell-v3 glory-home-seller-layout'>
-            <div className='glory-home-seller-copy'>
-              <h2 id='glory-seller-feature-title'>Build your next chapter on Glory.</h2>
-              <p>Open your storefront, submit products for review and reach beauty shoppers in {market.name}.</p>
-              <div className='glory-editorial-actions'>
-                <Link className='glory-editorial-action' to='/sell-on-glory'>Sell on Glory <FiArrowRight size={17} aria-hidden='true' /></Link>
-                <Link className='glory-editorial-action is-secondary' to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
-              </div>
+        <section className='glory-home-seller-v3'>
+          <div className='glory-home-shell-v3 glory-home-seller-inner-v3'>
+            <div>
+              <span className='glory-home-kicker'>For beauty brands with something to say</span>
+              <h2>Build your next chapter on Glory.</h2>
             </div>
-            <div className='glory-home-seller-photo'>
-              <img src='/images/editorial/seller-studio.webp' alt='' width='960' height='720' loading='lazy' />
+            <div>
+              <p>Open a verified storefront, submit products for review and meet shoppers across {market.name} and the wider Glory community.</p>
+              <button type='button' onClick={() => navigate('/sell-on-glory')}>
+                Sell on Glory
+                <FiArrowRight size={17} aria-hidden='true' />
+              </button>
+              <Link className='glory-ad-policy-link' to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
             </div>
           </div>
         </section>

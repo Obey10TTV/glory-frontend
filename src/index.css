@@ -8008,6 +8008,7 @@ button {
 .glory-home-stage-copy h1,
 .glory-home-section-heading-v3 h2,
 .glory-home-motion-copy h2,
+.glory-home-seller-v3 h2,
 .glory-footer-invite h2 {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 700;
@@ -8049,6 +8050,7 @@ button {
 
 .glory-home-stage-actions button,
 .glory-home-motion-copy button,
+.glory-home-seller-v3 button,
 .glory-home-empty-v3 button,
 .glory-home-catalog-alert button {
   min-height: 48px;
@@ -8202,6 +8204,7 @@ button {
 }
 
 .glory-home-section-heading-v3 .glory-home-kicker,
+.glory-home-seller-v3 .glory-home-kicker,
 .glory-home-motion-copy .glory-home-kicker {
   color: var(--glory-home-rose);
 }
@@ -8883,26 +8886,72 @@ button {
   background: var(--glory-home-paper);
 }
 
+.glory-home-seller-v3 {
+  padding: 84px 0;
+  color: #fff;
+  background: var(--glory-deep-taupe);
+}
+
+.glory-home-seller-inner-v3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.75fr);
+  align-items: end;
+  gap: 80px;
+}
+
+.glory-home-seller-v3 .glory-home-kicker {
+  color: #efb4c6;
+}
+
+.glory-home-seller-v3 h2 {
+  max-width: 660px;
+  margin-top: 10px;
+  font-size: 62px;
+  line-height: 0.94;
+}
+
+.glory-home-seller-v3 p {
+  max-width: 430px;
+  margin-bottom: 24px;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.glory-home-seller-v3 button {
+  border-color: #fff;
+  color: #171514;
+  background: #fff;
+}
+
+.glory-home-seller-v3 button:hover {
+  border-color: #efb4c6;
+  color: #171514;
+  background: #efb4c6;
+}
+
 .glory-home-trust-v3 {
-  padding-bottom: clamp(32px, 5vw, 64px);
+  border-bottom: 1px solid var(--glory-home-line);
   background: #fff;
 }
 
 .glory-home-trust-grid-v3 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(16px, 2vw, 32px);
-  padding: clamp(18px, 2.5vw, 32px);
-  border-radius: 12px;
-  background: #f8f4f1;
 }
 
 .glory-home-trust-item-v3 {
   min-width: 0;
+  min-height: 124px;
+  border-right: 1px solid var(--glory-home-line);
+  padding: 25px 22px;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  overflow-wrap: anywhere;
+  align-items: center;
+  gap: 13px;
+}
+
+.glory-home-trust-item-v3:first-child {
+  border-left: 1px solid var(--glory-home-line);
 }
 
 .glory-home-trust-item-v3 > svg {
@@ -8917,15 +8966,16 @@ button {
 
 .glory-home-trust-item-v3 strong {
   color: #171514;
-  font-size: 15px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 800;
   line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .glory-home-trust-item-v3 small {
   margin-top: 5px;
   color: #67605b;
-  font-size: 13px;
+  font-size: 11px;
   line-height: 1.45;
 }
 
@@ -9160,7 +9210,8 @@ button {
   }
 
   .glory-home-section-v3,
-  .glory-home-motion {
+  .glory-home-motion,
+  .glory-home-seller-v3 {
     padding: 66px 0;
   }
 
@@ -9183,7 +9234,8 @@ button {
   }
 
   .glory-home-story-grid,
-  .glory-home-motion-frame {
+  .glory-home-motion-frame,
+  .glory-home-seller-inner-v3 {
     grid-template-columns: 1fr;
   }
 
@@ -9195,8 +9247,26 @@ button {
     padding: 44px 40px 48px;
   }
 
+  .glory-home-seller-inner-v3 {
+    align-items: start;
+    gap: 30px;
+  }
+
+  .glory-home-seller-v3 h2 {
+    font-size: 54px;
+  }
+
   .glory-home-trust-grid-v3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .glory-home-trust-item-v3:nth-child(3),
+  .glory-home-trust-item-v3:nth-child(4) {
+    border-top: 1px solid var(--glory-home-line);
+  }
+
+  .glory-home-trust-item-v3:nth-child(3) {
+    border-left: 1px solid var(--glory-home-line);
   }
 
   .glory-footer-topline {
@@ -9273,7 +9343,8 @@ button {
   }
 
   .glory-home-section-v3,
-  .glory-home-motion {
+  .glory-home-motion,
+  .glory-home-seller-v3 {
     padding: 54px 0;
   }
 
@@ -9357,12 +9428,37 @@ button {
     font-size: 14px;
   }
 
-  .glory-home-motion-copy button {
+  .glory-home-motion-copy button,
+  .glory-home-seller-v3 button {
     width: 100%;
+  }
+
+  .glory-home-seller-v3 h2 {
+    font-size: 45px;
   }
 
   .glory-home-trust-grid-v3 {
     grid-template-columns: 1fr;
+  }
+
+  .glory-home-trust-item-v3,
+  .glory-home-trust-item-v3:first-child,
+  .glory-home-trust-item-v3:nth-child(3),
+  .glory-home-trust-item-v3:nth-child(4) {
+    min-height: 96px;
+    border-right: 1px solid var(--glory-home-line);
+    border-bottom: 1px solid var(--glory-home-line);
+    border-left: 1px solid var(--glory-home-line);
+    border-top: 0;
+    padding: 19px 17px;
+  }
+
+  .glory-home-trust-item-v3:first-child {
+    border-top: 1px solid var(--glory-home-line);
+  }
+
+  .glory-home-trust-item-v3:last-child {
+    border-bottom: 0;
   }
 
   .glory-footer-invite .glory-footer-shell {
@@ -9423,6 +9519,9 @@ button {
     font-size: 36px;
   }
 
+  .glory-home-seller-v3 h2 {
+    font-size: 41px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -11597,8 +11696,54 @@ button {
     font-size: clamp(44px, 12vw, 56px);
   }
 
+  .glory-home-seller-v3 {
+    padding: 64px 0;
+  }
+
+  .glory-home-seller-inner-v3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: start;
+    gap: 26px;
+  }
+
+  .glory-home-seller-v3 h2 {
+    max-width: 10ch;
+    font-size: clamp(42px, 13vw, 54px);
+    line-height: 0.95;
+  }
+
+  .glory-home-seller-v3 p {
+    max-width: 34rem;
+    margin-bottom: 22px;
+    font-size: 15px;
+  }
+
+  .glory-home-seller-v3 button {
+    width: 100%;
+  }
+
   .glory-home-trust-grid-v3 {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .glory-home-trust-item-v3,
+  .glory-home-trust-item-v3:first-child,
+  .glory-home-trust-item-v3:nth-child(3),
+  .glory-home-trust-item-v3:nth-child(4) {
+    min-height: 94px;
+    border-right: 1px solid var(--glory-home-line);
+    border-bottom: 1px solid var(--glory-home-line);
+    border-left: 1px solid var(--glory-home-line);
+    border-top: 0;
+    padding: 18px 16px;
+  }
+
+  .glory-home-trust-item-v3:first-child {
+    border-top: 1px solid var(--glory-home-line);
+  }
+
+  .glory-home-trust-item-v3:last-child {
+    border-bottom: 0;
   }
 
   .glory-footer-topline {
