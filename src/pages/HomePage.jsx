@@ -794,7 +794,6 @@ const HomePage = () => {
               <h2 id='glory-seller-band-title'>Build your next chapter on Glory.</h2>
               <p>Open your storefront, submit products for review and reach beauty shoppers in {market.name}.</p>
               <div className='glory-seller-band-actions'>
-                <Link to='/sell-on-glory'>Sell on Glory <FiArrowRight size={17} aria-hidden='true' /></Link>
                 <Link to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
               </div>
             </div>

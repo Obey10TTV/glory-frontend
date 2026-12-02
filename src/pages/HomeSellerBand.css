@@ -56,11 +56,6 @@
   font-weight: 700;
 }
 
-.glory-seller-band-actions a + a {
-  background: var(--seller-band-bg);
-  color: #fff5f5;
-}
-
 .glory-seller-band-actions a:is(:hover, :focus-visible) {
   background: #f4bdcb;
   border-color: #f4bdcb;
