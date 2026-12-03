@@ -6038,17 +6038,6 @@ select:focus-visible,
   font-weight: 800;
 }
 
-.glory-product-actions-v2 .is-primary {
-  border: 1px solid #111;
-  background: #111;
-  color: #fff;
-}
-
-.glory-product-actions-v2 .is-primary:hover {
-  border-color: #8f2648;
-  background: #8f2648;
-}
-
 .glory-product-actions-v2 button:disabled {
   cursor: not-allowed;
   opacity: 0.45;
