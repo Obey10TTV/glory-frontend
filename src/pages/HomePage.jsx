@@ -1,4 +1,5 @@
 import './HomeSellerBand.css'
+import './HomeHero.css'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -6,11 +7,8 @@ import {
   FiArrowRight,
   FiCheckCircle,
   FiHeart,
-  FiPause,
-  FiPlay,
   FiRefreshCw,
   FiShield,
-  FiShoppingBag,
   FiTruck,
 } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
@@ -193,41 +191,6 @@ const getProductTime = (product) => {
   return Number.isNaN(time) ? 0 : time
 }
 
-const HeroSlideMedia = ({ slide, isActive, playMotion, onReady }) => {
-  const className = `glory-home-stage-image ${isActive ? 'is-active' : ''}`
-  const style = { objectPosition: slide.imagePosition, '--glory-stage-mobile-position': slide.mobilePosition }
-  if (slide.mediaType === 'video' && playMotion) {
-    return (
-      <video className={className} style={style} poster={slide.poster} muted loop playsInline autoPlay preload='none' aria-hidden='true'>
-        <source src={slide.media} type='video/mp4' />
-      </video>
-    )
-  }
-
-  const photo = slide.mediaType === 'video' ? slide.poster : slide.media
-  if (!photo) return null
-  const mobilePhoto = photo.startsWith('/images/home/') && photo.endsWith('-hero.webp')
-    ? photo.replace(/\.webp$/, '-mobile.webp')
-    : null
-  return (
-    <picture>
-      {mobilePhoto && <source media='(max-width: 760px)' srcSet={mobilePhoto} />}
-      <img
-        className={className}
-        src={photo}
-        alt=''
-        aria-hidden='true'
-        width='1440'
-        height='720'
-        style={style}
-        fetchPriority={isActive ? 'high' : 'low'}
-        onLoad={onReady}
-        onError={onReady}
-      />
-    </picture>
-  )
-}
-
 const SkincareFilm = ({ poster, reducedMotion }) => {
   const mediaRef = useRef(null)
   const [visible, setVisible] = useState(false)
@@ -250,6 +213,30 @@ const SkincareFilm = ({ poster, reducedMotion }) => {
   )
 }
 
+const SponsoredHomepageFeature = ({ campaign, market }) => {
+  const { creative, listing } = campaign
+  const name = listing.seller?.sellerProfile?.storeName || listing.brand || 'Glory seller'
+  const storefront = sellerStorefrontPath(listing, market.code)
+
+  return (
+    <article className='glory-home-brand-feature' aria-label='Sponsored homepage feature'>
+      <div className='glory-home-brand-feature-media'>
+        {creative.type === 'image'
+          ? <Link to={storefront} aria-label={'Visit ' + name + ' storefront'}><img src={creative.mediaUrl} alt='' loading='lazy' /></Link>
+          : <video controls playsInline preload='none' poster={getProductCardImageUrl(listing) || market.hero.media} aria-label={name + ' promotional video'} src={creative.mediaUrl} />}
+      </div>
+      <div className='glory-home-brand-feature-copy'>
+        <span>Ad</span>
+        <h2>{creative.headline || name}</h2>
+        {creative.copy && <p>{creative.copy}</p>}
+        <Link className='glory-home-text-link' to={storefront}>
+          Shop {name} <FiArrowRight size={16} aria-hidden='true' />
+        </Link>
+      </div>
+    </article>
+  )
+}
+
 const HomePage = () => {
   const navigate = useNavigate()
   const { market } = useMarket()
@@ -257,79 +244,16 @@ const HomePage = () => {
   const [sponsoredResult, setSponsoredResult] = useState(null)
   const [loading, setLoading] = useState(true)
   const [catalogError, setCatalogError] = useState('')
-  const [activeSlide, setActiveSlide] = useState(0)
-  const [readyHeroMedia, setReadyHeroMedia] = useState(() => new Set())
-  const [heroPaused, setHeroPaused] = useState(false)
-  const [heroMotionPaused, setHeroMotionPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const catalogueRequest = useRef(null)
-  const heroSwipeStartX = useRef(null)
-  const heroSwiped = useRef(false)
-  const heroActionPath = useRef('')
   const regionalContent = marketSectionContent[market.code] || marketSectionContent.GB
   const regionalDepartments = useMemo(() => categoryTiles.filter((category) => (
     regionalContent.departmentNames.includes(category.name)
   )), [regionalContent])
   const sponsoredCampaigns = sponsoredResult?.marketCode === market.code ? sponsoredResult.items : emptyRail
   const rowCampaigns = useMemo(() => sponsoredCampaigns.filter(item => item.placement !== 'homepage_hero'), [sponsoredCampaigns])
-  const sponsoredHero = sponsoredCampaigns.find(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl)
+  const sponsoredHero = sponsoredCampaigns.find(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl && item.listing)
   const advertisingPath = `/advertise?market=${market.code}`
-
-  const heroSlides = useMemo(() => {
-    const organicSlides = [{
-      ...market.hero,
-      primaryPath: market.hero.primaryPath || '/products',
-      secondaryPath: market.hero.secondaryPath || '/sell-on-glory'
-    }, ...(market.hero.slides || []), {
-      id: `${market.slug}-fragrance-film`,
-      eyebrow: `Glory fragrance · ${market.name}`,
-      title: 'Find a scent that feels like you.',
-      copy: 'Explore personal fragrance from independent beauty sellers, from everyday favourites to something for a special occasion.',
-      media: `/images/home/${market.slug}-fragrance-film.mp4?v=hd`,
-      poster: '/images/home/fragrance-film-poster.webp',
-      mediaType: 'video',
-      imagePosition: '70% center',
-      primaryLabel: 'Explore fragrance',
-      primaryPath: '/products?category=Fragrance',
-      secondaryLabel: 'Start selling',
-      secondaryPath: '/sell-on-glory',
-      tone: 'dark'
-    }]
-    if (!sponsoredHero?.creative?.mediaUrl || !sponsoredHero.listing) return organicSlides
-
-    const brandName = sponsoredHero.listing.seller?.sellerProfile?.storeName
-      || sponsoredHero.listing.brand
-      || 'this beauty brand'
-    const brandPath = sellerStorefrontPath(sponsoredHero.listing, market.code)
-    const sponsoredSlide = {
-      id: `sponsored-${sponsoredHero.id}`,
-      tone: 'sponsored',
-      eyebrow: `Ad · ${brandName}`,
-      title: sponsoredHero.creative.headline || brandName,
-      copy: sponsoredHero.creative.copy || `Discover the latest from ${brandName}.`,
-      media: sponsoredHero.creative.mediaUrl,
-      mediaType: sponsoredHero.creative.type === 'image' ? 'image' : 'video',
-      poster: getProductCardImageUrl(sponsoredHero.listing) || market.hero.media,
-      imagePosition: 'center',
-      primaryLabel: `Shop ${brandName}`,
-      primaryPath: brandPath,
-      storefrontLabel: `Visit ${brandName} storefront`
-    }
-
-    // Glory opens the carousel; a single approved sponsor follows the first two organic slides.
-    return [...organicSlides.slice(0, 2), sponsoredSlide, ...organicSlides.slice(2)]
-  }, [market, sponsoredHero])
-  const nextHeroSlide = (activeSlide + 1) % heroSlides.length
-  const activeIsVideo = heroSlides[activeSlide]?.mediaType === 'video'
-  const activeHeroReady = activeIsVideo || readyHeroMedia.has(heroSlides[activeSlide]?.media)
-  const nextHeroReady = heroSlides[nextHeroSlide]?.mediaType === 'video' || readyHeroMedia.has(heroSlides[nextHeroSlide]?.media)
-  const noteHeroMediaReady = (media) => {
-    setReadyHeroMedia(current => current.has(media) ? current : new Set([...current, media]))
-  }
-
-  useEffect(() => {
-    setActiveSlide(0)
-  }, [market.code, sponsoredHero?.id])
 
   const loadProducts = useCallback(async () => {
     catalogueRequest.current?.abort()
@@ -386,52 +310,6 @@ const HomePage = () => {
     motionQuery.addEventListener('change', updateMotionPreference)
     return () => motionQuery.removeEventListener('change', updateMotionPreference)
   }, [])
-
-  const moveHeroSlide = useCallback((direction) => {
-    setActiveSlide((current) => (current + direction + heroSlides.length) % heroSlides.length)
-  }, [heroSlides.length])
-
-  useEffect(() => {
-    if (heroPaused || heroMotionPaused || reducedMotion || !activeHeroReady || !nextHeroReady) return undefined
-    const timer = window.setTimeout(() => {
-      moveHeroSlide(1)
-    }, activeIsVideo ? 6500 : 1650)
-    return () => window.clearTimeout(timer)
-  }, [activeSlide, activeHeroReady, activeIsVideo, heroPaused, heroMotionPaused, moveHeroSlide, nextHeroReady, reducedMotion])
-
-  const handleHeroPointerDown = (event) => {
-    heroSwipeStartX.current = event.clientX
-    heroSwiped.current = false
-    setHeroPaused(true)
-  }
-
-  const handleHeroPointerUp = (event) => {
-    const startX = heroSwipeStartX.current
-    heroSwipeStartX.current = null
-    setHeroPaused(false)
-
-    if (startX == null || Math.abs(event.clientX - startX) < 44) return
-    heroSwiped.current = true
-    moveHeroSlide(event.clientX > startX ? -1 : 1)
-  }
-
-  const handleHeroPointerCancel = () => {
-    heroSwipeStartX.current = null
-    heroActionPath.current = ''
-    setHeroPaused(false)
-  }
-
-  const captureHeroAction = (path) => {
-    heroActionPath.current = path
-    setHeroPaused(true)
-  }
-
-  const runHeroAction = (event, fallbackPath) => {
-    const path = heroActionPath.current || fallbackPath
-    heroActionPath.current = ''
-    if (event.detail > 0 && heroSwiped.current) return
-    navigate(path)
-  }
 
   const sortedProducts = useMemo(
     () => products.slice().sort((a, b) => getProductTime(b) - getProductTime(a)),
@@ -490,138 +368,38 @@ const HomePage = () => {
     return <HomeProductRail key={railKey} products={items} />
   }
 
-  const selectedHero = heroSlides[activeSlide] || heroSlides[0]
-
   return (
     <div className='glory-page glory-home-page glory-home-v3' data-market={market.code.toLowerCase()}>
       <Navbar />
 
       <main>
-        <section
-          className={`glory-home-stage is-${selectedHero.tone}${selectedHero.groupComposition ? ' is-group' : ''}${selectedHero.wallPlaque ? ' has-plaque' : ''}`}
-          data-art={selectedHero.artDirection}
-          data-panels={selectedHero.artworkPanels ? '' : undefined}
-          aria-roledescription='carousel'
-          aria-label='Featured Glory beauty collections'
-          onMouseEnter={() => setHeroPaused(true)}
-          onMouseLeave={() => setHeroPaused(false)}
-          onFocus={() => setHeroPaused(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setHeroPaused(false)
-          }}
-          onPointerDown={handleHeroPointerDown}
-          onPointerUp={handleHeroPointerUp}
-          onPointerCancel={handleHeroPointerCancel}
-        >
-          <div className='glory-home-shell-v3'>
-            <div className='glory-home-stage-frame'>
-              {heroSlides.map((slide, index) => {
-                const isActive = slide === selectedHero
-                const isNext = index === nextHeroSlide && activeHeroReady && !heroMotionPaused && !reducedMotion
-                if (!isActive && (slide.mediaType === 'video' || (!isNext && !readyHeroMedia.has(slide.media)))) return null
-                return (
-                  <HeroSlideMedia
-                    key={slide.id}
-                    slide={slide}
-                    isActive={isActive}
-                    playMotion={!heroMotionPaused && !reducedMotion}
-                    onReady={() => noteHeroMediaReady(slide.media)}
-                  />
-                )
-              })}
-
-              {selectedHero.storefrontLabel && (
-                <Link
-                  className='glory-home-stage-ad-link'
-                  to={selectedHero.primaryPath}
-                  aria-label={selectedHero.storefrontLabel}
-                  draggable={false}
-                  onClick={event => { if (event.detail > 0 && heroSwiped.current) event.preventDefault() }}
-                />
-              )}
-
-              <div className='glory-home-stage-copy'>
-                <span className='glory-home-kicker'>{selectedHero.eyebrow}</span>
-                <h1>{selectedHero.title}</h1>
-                <p>{selectedHero.copy}</p>
-                <div key={selectedHero.id} className='glory-home-stage-actions'>
-                  <button
-                    type='button'
-                    className='is-primary'
-                    onPointerDown={() => captureHeroAction(selectedHero.primaryPath)}
-                    onClick={event => runHeroAction(event, selectedHero.primaryPath)}
-                  >
-                    <FiShoppingBag size={17} aria-hidden='true' />
-                    {selectedHero.primaryLabel}
-                  </button>
-                  {selectedHero.secondaryPath && (
-                    <button
-                      type='button'
-                      className='is-secondary'
-                      onPointerDown={() => captureHeroAction(selectedHero.secondaryPath)}
-                      onClick={event => runHeroAction(event, selectedHero.secondaryPath)}
-                    >
-                      {selectedHero.secondaryLabel}
-                      <FiArrowRight size={17} aria-hidden='true' />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className='glory-home-stage-controls'>
-                <div className='glory-home-stage-arrows'>
-                  <button
-                    type='button'
-                    className='glory-home-round-button'
-                    aria-label='Previous featured collection'
-                    onClick={() => moveHeroSlide(-1)}
-                  >
-                    <FiArrowLeft size={18} aria-hidden='true' />
-                  </button>
-                  <button
-                    type='button'
-                    className='glory-home-round-button'
-                    aria-label='Next featured collection'
-                    onClick={() => moveHeroSlide(1)}
-                  >
-                    <FiArrowRight size={18} aria-hidden='true' />
-                  </button>
-                  {!reducedMotion && (
-                    <button
-                      type='button'
-                      className='glory-home-round-button'
-                      aria-label={heroMotionPaused ? 'Resume hero motion' : 'Pause hero motion'}
-                      onClick={() => setHeroMotionPaused(paused => !paused)}
-                    >
-                      {heroMotionPaused ? <FiPlay size={17} aria-hidden='true' /> : <FiPause size={17} aria-hidden='true' />}
-                    </button>
-                  )}
-                </div>
-
-                <div className='glory-home-stage-dots' role='tablist' aria-label='Choose featured collection'>
-                  {heroSlides.map((slide, index) => (
-                    <button
-                      key={slide.id}
-                      type='button'
-                      role='tab'
-                      aria-selected={activeSlide === index}
-                      aria-label={`Show ${slide.title}`}
-                      className={activeSlide === index ? 'is-active' : ''}
-                      onClick={() => setActiveSlide(index)}
-                    />
-                  ))}
-                </div>
-              </div>
+        <section className='glory-home-stage glory-opening-hero' aria-labelledby='glory-opening-title'>
+          <picture>
+            <source media='(max-width: 760px)' srcSet='/images/home/glory-opening-diptych-mobile.webp' />
+            <img
+              src='/images/home/glory-opening-diptych.webp'
+              alt=''
+              width='1672'
+              height='941'
+              fetchPriority='high'
+            />
+          </picture>
+          <div className='glory-opening-copy'>
+            <h1 id='glory-opening-title'>GLORY.</h1>
+            <div className='glory-opening-actions'>
+              <Link to='/products'>Shop Beauty</Link>
+              <Link to='/sell-on-glory'>Start Selling</Link>
             </div>
           </div>
         </section>
 
         <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
           <div className='glory-home-shell-v3'>
+            {sponsoredHero && <SponsoredHomepageFeature campaign={sponsoredHero} market={market} />}
             <div className='glory-home-section-heading-v3'>
               <div>
-                <h2 id='glory-sponsored-title'>{rowCampaigns.length ? 'Sponsored storefronts' : 'Feature your storefront'}</h2>
-                {!rowCampaigns.length && <p>Glory sellers can book a placement in the hero carousel or in this sponsored row.</p>}
+                <h2 id='glory-sponsored-title'>{sponsoredHero || rowCampaigns.length ? 'Sponsored storefronts' : 'Feature your storefront'}</h2>
+                {!sponsoredHero && !rowCampaigns.length && <p>Glory sellers can book a homepage brand feature or a spot in the sponsored row.</p>}
               </div>
               <Link className='glory-home-text-link' to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
             </div>

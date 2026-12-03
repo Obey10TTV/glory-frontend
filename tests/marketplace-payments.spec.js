@@ -210,7 +210,7 @@ test('homepage clearly labels active paid placement as sponsored', async ({ page
   expect((await sponsoredSection.locator('.glory-home-product-track').boundingBox()).width).toBe(390)
 })
 
-test('hero and second-section ads open the seller storefront with Glory-only support', async ({ page }) => {
+test('homepage feature and second-section ads open the seller storefront with Glory-only support', async ({ page }) => {
   const listing = { ...approvedListing, seller: { _id: '605bcca50301b661a8a5d930', sellerProfile: { storeName: 'Ava Beauty' } } }
   await installApiMocks(page, customer, [
     { id: 'regular', tier: 'regular', placement: 'homepage_featured', listing },
@@ -235,8 +235,9 @@ test('hero and second-section ads open the seller storefront with Glory-only sup
   await expect(page.getByText('Contact seller', { exact: true })).toHaveCount(0)
 
   await page.goto('/gb')
-  await page.getByRole('tab', { name: 'Show The Ava Beauty edit' }).click({ timeout: 15000 })
-  await page.getByRole('link', { name: 'Visit Ava Beauty storefront' }).click({ position: { x: 25, y: 65 }, timeout: 15000 })
+  const feature = page.getByRole('article', { name: 'Sponsored homepage feature' })
+  await expect(feature.getByRole('heading', { name: 'The Ava Beauty edit' })).toBeVisible()
+  await feature.getByRole('link', { name: 'Visit Ava Beauty storefront' }).click()
   await expect(page.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
 })
 

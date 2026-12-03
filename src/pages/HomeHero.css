@@ -1,0 +1,108 @@
+.glory-home-v3 .glory-opening-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(410px, 45vw, 670px);
+  padding: 24px;
+  background: #28252a;
+  color: #fff;
+}
+
+.glory-opening-hero > picture,
+.glory-opening-hero::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glory-opening-hero > picture { z-index: -2; }
+
+.glory-opening-hero > picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.glory-opening-hero::before {
+  content: '';
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #130e1a99, #130e1a26 76%);
+}
+
+.glory-opening-copy { text-align: center; }
+
+.glory-opening-copy h1 {
+  margin: 0 0 clamp(16px, 2.8vw, 32px);
+  color: #fff;
+  font: normal 850 clamp(3rem, 7vw, 5.75rem)/1 'Inter', sans-serif;
+  letter-spacing: -0.05em;
+  text-shadow: 0 2px 16px #0e0a14a6;
+}
+
+.glory-opening-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.glory-opening-actions a {
+  display: grid;
+  min-height: 46px;
+  min-width: min(134px, 44vw);
+  place-items: center;
+  padding: 8px 15px;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  background: #fff;
+  color: #221a23;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.glory-opening-actions a + a {
+  color: #fff;
+  background: #2f202a;
+}
+
+.glory-opening-actions a:is(:hover, :focus-visible) {
+  border-color: #f7d4e1;
+  background: #f7d4e1;
+  color: #3b2332;
+}
+
+.glory-opening-actions a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+.glory-home-brand-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(18px, 4vw, 54px);
+  margin-bottom: clamp(24px, 4vw, 56px);
+  background: #fff;
+}
+
+.glory-home-brand-feature-media { background: #30252d; }
+.glory-home-brand-feature-media :is(img, video) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.glory-home-brand-feature-copy { padding: 16px 20px; }
+.glory-home-brand-feature-copy h2 { margin: 6px 0 12px; }
+
+@media (max-width: 760px) {
+  .glory-home-v3 .glory-opening-hero {
+    min-height: clamp(380px, 112vw, 620px);
+    padding-inline: 16px;
+  }
+
+  .glory-home-brand-feature { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

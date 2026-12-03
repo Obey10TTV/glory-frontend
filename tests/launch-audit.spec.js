@@ -360,7 +360,7 @@ test('regional hero photography fills the viewport on desktop and mobile', async
     for (const region of ['gb', 'us', 'ca']) {
       await page.goto(`/${region}`)
       const hero = page.locator('.glory-home-stage')
-      const photo = hero.locator('img.is-active')
+      const photo = hero.locator('img')
       await expect(photo).toBeVisible()
       await expect(photo).toHaveCSS('object-fit', 'cover')
       const bounds = await photo.boundingBox()
@@ -371,29 +371,21 @@ test('regional hero photography fills the viewport on desktop and mobile', async
   }
 })
 
-test('regional heroes start with WebP images and play the film only when selected', async ({ page }) => {
+test('the opening hero uses a single artwork, wordmark and two links', async ({ page }) => {
   await installMocks(page)
   await page.setViewportSize({ width: 390, height: 830 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const [region, asset] of [['gb', 'uk-ritual'], ['us', 'us-makeup'], ['ca', 'canada-ritual']]) {
-    await page.goto(`/${region}`)
-    const stage = page.locator('.glory-home-stage')
-    const active = stage.locator('img.is-active')
-    await expect.poll(() => active.evaluate(image => image.complete ? image.currentSrc : '')).toContain(`${asset}-hero-mobile.webp`)
-    await expect(stage.locator('.glory-home-stage-actions .is-secondary')).toHaveCSS('background-color', 'rgb(113, 28, 68)')
-    await expect(stage.locator('video')).toHaveCount(0)
+  for (const region of ['gb', 'us', 'ca']) {
+    await page.goto('/' + region)
+    const hero = page.locator('.glory-opening-hero')
+    await expect(hero.getByRole('heading')).toHaveText('GLORY.')
+    await expect(hero.getByRole('heading')).toHaveCSS('font-style', 'normal')
+    await expect(hero.locator('img')).toHaveCount(1)
+    await expect.poll(() => hero.locator('img').evaluate(image => image.complete && image.naturalWidth > 0 ? image.currentSrc : '')).toContain('glory-opening-diptych-mobile.webp')
+    await expect(hero.getByRole('link')).toHaveCount(2)
+    await expect(hero.getByRole('link', { name: 'Shop Beauty' })).toHaveAttribute('href', '/products')
+    await expect(hero.getByRole('link', { name: 'Start Selling' })).toHaveAttribute('href', '/sell-on-glory')
+    await expect(hero.locator('p, video, [role="tablist"]')).toHaveCount(0)
   }
-
-  const stage = page.locator('.glory-home-stage')
-  await stage.getByRole('tab', { name: /Find a scent that feels like you/ }).click()
-  await expect(stage.locator('img.is-active')).toHaveAttribute('src', '/images/home/fragrance-film-poster.webp')
-  await expect(stage.locator('video')).toHaveCount(0)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  const film = stage.locator('video.is-active')
-  await expect.poll(() => film.evaluate(video => video.currentTime)).toBeGreaterThan(0)
-  expect((await film.boundingBox()).width).toBe(390)
-  await stage.getByRole('button', { name: 'Pause hero motion' }).click()
-  await expect(stage.locator('video')).toHaveCount(0)
 })
 
 test('anonymous visitor can follow primary CTAs and reaches OTP-gated seller signup', async ({ page }) => {
@@ -401,21 +393,21 @@ test('anonymous visitor can follow primary CTAs and reaches OTP-gated seller sig
   await page.setViewportSize({ width: 320, height: 568 })
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { name: 'Beauty, in all your glory.' })).toBeVisible()
-  await page.getByRole('button', { name: 'Start selling' }).click()
+  await expect(page.getByRole('heading', { name: 'GLORY.', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Start Selling', exact: true }).click()
   await expect(page).toHaveURL(/\/register\?type=seller$/)
   await expect(page.getByPlaceholder('e.g. Glow Lab Beauty')).toBeVisible()
-  await expect(page.getByRole('button', { name: /Sell Start my store/ })).toHaveCSS('background-color', 'rgb(17, 17, 17)')
+  await expect(page.getByRole('button', { name: /Sell Start my store/ })).toHaveAttribute('aria-pressed', 'true')
 
   await page.goto('/register')
-  await expect(page.getByRole('link', { name: 'Privacy Policy', exact: true })).toHaveAttribute('href', '/privacy')
-  await expect(page.getByRole('button', { name: 'Sign up with Google' })).toBeVisible()
   await page.getByRole('button', { name: /Sell Start my store/ }).click()
   await page.getByPlaceholder('e.g. Glow Lab Beauty').fill('New Seller Studio')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('link', { name: 'Privacy Policy', exact: true })).toHaveAttribute('href', '/privacy')
   await page.getByPlaceholder('Your full name').fill('New Seller')
   await page.getByPlaceholder('you@example.com').fill('new.seller@example.com')
-  await page.getByPlaceholder('Create a strong password').fill('StrongPass1!')
-  await page.getByPlaceholder('Confirm your password').fill('StrongPass1!')
+  await page.getByLabel('Password', { exact: true }).fill('StrongPass1!')
+  await page.getByLabel('Confirm password', { exact: true }).fill('StrongPass1!')
   await page.getByRole('button', { name: 'Create Account' }).click()
 
   await expect(page.getByText('Email OTP required')).toBeVisible()

@@ -12,7 +12,7 @@ import { formatMinorCurrency } from '../utils/currency'
 import './AdvertisePage.css'
 
 const groups = [
-  { placement: 'homepage_hero', label: 'Hero carousel', copy: 'Use a reviewed image or short video to send shoppers from a sponsored slide to your storefront.' },
+  { placement: 'homepage_hero', label: 'Homepage brand feature', copy: 'Feature a reviewed image or short video directly below the opening banner and link to your storefront.' },
   { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Feature a product in the row below the hero. Shoppers can open your storefront from the card.' },
   { placement: 'homepage_video', label: 'Video in the sponsored row', copy: 'Invite shoppers from the sponsored row to your storefront, where they can watch your reviewed video.' }
 ]
