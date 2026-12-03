@@ -28,7 +28,7 @@
 .glory-home-ad-invitation a:is(:hover, :focus-visible) { color: #a63a64; }
 
 .glory-home-v3 .glory-home-sponsored .glory-sponsored-track {
-  grid-auto-columns: minmax(360px, 36%);
+  grid-auto-columns: clamp(360px, 36%, 720px);
   gap: clamp(12px, 1.2vw, 20px);
 }
 
@@ -85,7 +85,7 @@
   --category-gutter: clamp(16px, 3vw, 56px);
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(210px, 22%);
+  grid-auto-columns: clamp(220px, 22%, 350px);
   gap: clamp(12px, 1.6vw, 22px);
   padding: 4px var(--category-gutter) 14px;
   overflow-x: auto;
