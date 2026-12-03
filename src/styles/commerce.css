@@ -106,8 +106,6 @@
 
 .glory-card-purchase-actions .glory-product-buy-button,
 .glory-listing-actions .is-primary {
-  --glory-button-pink: #765064;
-  --glory-button-pink-pressed: #513347;
   border: 1px solid #d5b5c5;
   background: #f2e3eb;
   color: #533749;
