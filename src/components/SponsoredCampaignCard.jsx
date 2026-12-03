@@ -5,7 +5,7 @@ import { getProductCardImageUrls, getProductReferenceImage } from '../utils/prod
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
 import { sellerStorefrontPath } from '../utils/sellerStorefront'
 
-const SponsoredCampaignCard = ({ campaign }) => {
+const SponsoredCampaignCard = ({ campaign, featured = false }) => {
   const { listing, creative } = campaign
   const photos = [...new Set([creative?.type === 'image' && creative.mediaUrl, ...getProductCardImageUrls(listing)].filter(Boolean))]
   const [photoIndex, setPhotoIndex] = useState(0)
@@ -23,7 +23,7 @@ const SponsoredCampaignCard = ({ campaign }) => {
         <div className='glory-sponsored-card-content'>
           <span>Ad</span>
           <strong>{name}</strong>
-          <p>{listing.name}</p>
+          <p>{featured && creative?.headline ? creative.headline : listing.name}</p>
           <span className='glory-sponsored-card-action'>Shop storefront <FiArrowRight size={16} aria-hidden='true' /></span>
         </div>
       </Link>

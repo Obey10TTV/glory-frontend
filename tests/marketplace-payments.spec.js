@@ -219,13 +219,14 @@ test('homepage feature and second-section ads open the seller storefront with Gl
     { id: 'premium', tier: 'premium', placement: 'homepage_hero', listing, creative: {
       type: 'image', headline: 'The Ava Beauty edit', mediaUrl: '/images/home/uk-ritual-hero.webp'
     } },
-    ...Array.from({ length: 3 }, (_, index) => ({ id: 'extra-' + index, tier: 'regular', placement: 'homepage_featured', listing }))
+    ...Array.from({ length: 6 }, (_, index) => ({ id: 'extra-' + index, tier: 'regular', placement: 'homepage_featured', listing })),
+    { id: 'video', tier: 'premium', placement: 'homepage_video', listing }
   ])
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/gb', { waitUntil: 'domcontentloaded' })
   const adRail = page.getByRole('group', { name: 'Scrollable sponsored promotions' })
-  await expect(adRail.locator('.glory-sponsored-card')).toHaveCount(5, { timeout: 15000 })
+  await expect(adRail.locator('.glory-sponsored-card')).toHaveCount(9, { timeout: 15000 })
   expect(await adRail.evaluate(rail => rail.scrollWidth > rail.clientWidth)).toBe(true)
   expect(await adRail.evaluate(rail => rail.closest('section').previousElementSibling.classList.contains('glory-home-stage'))).toBe(true)
   await adRail.getByRole('link').first().click()
@@ -252,10 +253,10 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   await expect(page).toHaveURL(/\/brands$/)
   await expect(page.getByRole('heading', { name: 'Shop Brands', exact: true })).toBeVisible()
   const directory = page.getByRole('region', { name: 'Brand directory' })
-  const featureRegion = page.getByRole('region', { name: 'Featured storefronts' })
+  const featureRegion = page.getByRole('region', { name: 'Shop Brands', exact: true })
   const sponsoredRow = page.getByRole('region', { name: 'Sponsored storefronts', exact: true })
   const adTiles = sponsoredRow.getByRole('group', { name: 'Sponsored storefronts' })
-  await expect(featureRegion.locator('.glory-sponsored-card')).toHaveCount(4)
+  await expect(featureRegion.locator('.glory-sponsored-card')).toHaveCount(8)
   await expect(featureRegion.locator('.glory-brand-preview-card')).toHaveCount(0)
   await expect(featureRegion.getByRole('link').first()).toHaveAttribute('href', '/storefront/605bcca50301b661a8a5d930?market=GB')
   expect((await featureRegion.boundingBox()).y).toBeLessThan((await directory.boundingBox()).y)

@@ -389,14 +389,19 @@ test('the opening hero uses a single artwork, wordmark and two links', async ({ 
   }
 })
 
-test('Shop Brands shows four honest previews before any campaigns run', async ({ page, baseURL }) => {
+test('Shop Brands opens with an eight-card storefront carousel', async ({ page, baseURL }) => {
   await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   await installMocks(page)
   await page.route('**/api/promotions/homepage?*', route => route.fulfill({ json: { items: [] } }))
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/brands', { waitUntil: 'commit' })
-  const previews = page.getByRole('region', { name: 'Featured storefronts' })
-  await expect(previews.getByRole('link', { name: /storefront preview, coming soon/ })).toHaveCount(4)
+  const hero = page.getByRole('region', { name: 'Shop Brands', exact: true })
+  const previews = hero.getByRole('group', { name: 'Featured storefronts' })
+  await expect(page.locator('main > header img')).toHaveCount(0)
+  await expect(previews.getByRole('link', { name: /storefront preview, coming soon/ })).toHaveCount(8)
+  const next = hero.getByRole('button', { name: 'Next featured storefront' })
+  await next.click()
+  await expect.poll(() => previews.evaluate(track => track.scrollLeft)).toBeGreaterThan(0)
   await expect(previews.locator('.glory-sponsored-card')).toHaveCount(0)
   await previews.getByRole('link', { name: 'Fragrance storefront preview, coming soon' }).click()
   await expect(page).toHaveURL(/\/brands-coming-soon$/)
