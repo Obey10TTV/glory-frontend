@@ -2079,7 +2079,7 @@ const SellerDashboardPage = () => {
                 <p id='listing-photo-count' className='glory-form-help' role='status'>
                   {productPhotoCount < MIN_PRODUCT_PHOTOS
                     ? `${productPhotoCount} of ${MIN_PRODUCT_PHOTOS} required photos uploaded`
-                    : `${productPhotoCount} photos uploaded · Minimum met`}
+                    : `${productPhotoCount} photos uploaded · ${image ? 'Minimum met' : 'Main photo still required'}`}
                 </p>
                 <div className='glory-gallery-uploader'>
                   {galleryPhotos.map((galleryImage, index) => (
