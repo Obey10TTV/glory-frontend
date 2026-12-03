@@ -92,7 +92,10 @@
   overscroll-behavior-inline: contain;
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--category-gutter);
+  scrollbar-width: none;
 }
+
+.glory-home-category-track::-webkit-scrollbar { display: none; }
 
 .glory-home-category-track a {
   min-width: 0;

@@ -244,7 +244,7 @@ test('both UK product rows scroll independently on desktop and phones without ca
       pagination: { pages: 2, total: 9 },
     } })
   })
-  const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
+  const arrivals = page.getByRole('region', { name: 'New in', exact: true })
   const cards = arrivals.locator('.glory-product-card')
 
   const track = arrivals.getByRole('group', { name: 'Scrollable products' })
@@ -316,7 +316,7 @@ test('a product reference photo renders on desktop and mobile when the listing h
   for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 780 })
     await page.goto('/gb')
-    const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
+    const arrivals = page.getByRole('region', { name: 'New in', exact: true })
     const photo = arrivals.getByRole('img', { name: /African Black Soap Body Wash.*reference photo/ })
     await photo.scrollIntoViewIfNeeded()
     await expect.poll(() => photo.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
@@ -343,7 +343,7 @@ test('a seeded listing has a labelled AI cutout and a seller photo takes precede
     ...illustrated, image: '/images/flags/gb.svg'
   } }))
   await page.goto('/gb')
-  const arrivals = page.getByRole('region', { name: 'The latest on the shelf.' })
+  const arrivals = page.getByRole('region', { name: 'New in', exact: true })
   const image = arrivals.getByRole('img', { name: 'Gua Sha & Jade Roller Set, AI illustration' })
   await image.scrollIntoViewIfNeeded()
   await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)

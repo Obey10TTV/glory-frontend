@@ -87,27 +87,6 @@ const categoryPath = ({ category, type, query }) => '/products?' + new URLSearch
   category, ...(type && { productType: type }), ...(query && { q: query }),
 })
 
-const marketSectionContent = {
-  GB: {
-    newInEyebrow: 'New to the UK edit',
-    newInTitle: 'The latest on the shelf.',
-    newInCopy: 'New independent labels, everyday essentials and colour worth a second look.',
-    newInLabel: 'Shop the UK edit'
-  },
-  US: {
-    newInEyebrow: 'Trending in the US',
-    newInTitle: 'The beauty conversation, now.',
-    newInCopy: 'A quick read on the newest independent products, textures and colour stories.',
-    newInLabel: 'View the US edit'
-  },
-  CA: {
-    newInEyebrow: 'New in Canada',
-    newInTitle: 'A softer kind of new.',
-    newInCopy: 'Considered skincare, haircare and small luxuries from independent Canadian sellers.',
-    newInLabel: 'Discover Canada'
-  }
-}
-
 const HOME_PRODUCT_LIMIT = 12
 
 const editorialStories = [
@@ -166,7 +145,6 @@ const HomePage = () => {
   const [catalogError, setCatalogError] = useState('')
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const catalogueRequest = useRef(null)
-  const regionalContent = marketSectionContent[market.code] || marketSectionContent.GB
   const sponsoredCampaigns = useHomepageCampaigns(market.code)
   const heroCampaigns = sponsoredCampaigns.filter(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl)
   const rowCampaigns = sponsoredCampaigns.filter(item => item.placement === 'homepage_featured' || item.placement === 'homepage_video')
@@ -305,21 +283,16 @@ const HomePage = () => {
         <section className={`glory-home-section-v3 glory-home-product-section glory-home-new-in is-${market.code.toLowerCase()}`} aria-labelledby='glory-new-in-title'>
           <div className='glory-home-shell-v3'>
             <div className='glory-home-section-heading-v3'>
-              <div>
-                <span className='glory-home-kicker'>{regionalContent.newInEyebrow}</span>
-                <h2 id='glory-new-in-title'>{regionalContent.newInTitle}</h2>
-                <p>{sortedProducts.length > 0 && sortedProducts.every(product => product.catalogueReferenceId)
-                  ? 'Browse the Glory catalogue while local stock is being confirmed.' : regionalContent.newInCopy}</p>
-              </div>
-              <button type='button' className='glory-home-text-link' onClick={() => navigate('/products')}>
-                {regionalContent.newInLabel}
+              <h2 id='glory-new-in-title'>New in</h2>
+              <Link className='glory-home-text-link' to='/products'>
+                Browse all
                 <FiArrowRight size={16} aria-hidden='true' />
-              </button>
+              </Link>
             </div>
 
             {renderCatalogState(
               sortedProducts,
-              `New listings for ${market.name} are being prepared.`,
+              'New listings are on the way.',
               market.code
             )}
           </div>
