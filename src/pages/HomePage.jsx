@@ -74,14 +74,25 @@ const HomeProductRail = ({ products = emptyRail, campaigns = emptyRail }) => {
   )
 }
 
-const categoryTiles = [
-  { name: 'Wigs', category: 'Haircare', query: 'wig', art: 'wig' },
-  { name: 'Lashes', category: 'Lashes', image: '/images/products/illustrations/magnetic-lash-kit.webp' },
-  { name: 'Creams', category: 'Body Care', query: 'cream', image: '/images/products/illustrations/shea-butter-body-cream.webp' },
-  { name: 'Haircare', category: 'Haircare', image: '/images/home/uk-beauty-gallery/uk-haircare-texture.webp' },
-  { name: 'Press-on nails', category: 'Nails', type: 'Press-on Nails', art: 'nails' },
-  { name: 'Fragrance', category: 'Fragrance', art: 'fragrance' },
-]
+const categoryTiles = {
+  wigs: { name: 'Wigs', category: 'Haircare', query: 'wig', art: 'wig' },
+  lashes: { name: 'Lashes', category: 'Lashes', image: '/images/products/illustrations/magnetic-lash-kit.webp' },
+  creams: { name: 'Creams', category: 'Body Care', query: 'cream', image: '/images/products/illustrations/shea-butter-body-cream.webp' },
+  haircare: {
+    name: 'Haircare',
+    category: 'Haircare',
+    image: '/images/home/uk-beauty-gallery/uk-haircare-texture.webp',
+    regionalImages: { US: '/images/home/us-haircare-hero.webp', CA: '/images/home/canada-haircare-hero.webp' },
+  },
+  nails: { name: 'Press-on nails', category: 'Nails', type: 'Press-on Nails', art: 'nails' },
+  fragrance: { name: 'Fragrance', category: 'Fragrance', art: 'fragrance' },
+}
+
+const categoryLayouts = {
+  GB: { layout: 'gallery', order: ['wigs', 'lashes', 'creams', 'haircare', 'nails', 'fragrance'] },
+  US: { layout: 'studio', order: ['haircare', 'nails', 'fragrance', 'lashes', 'creams', 'wigs'] },
+  CA: { layout: 'seasonal', order: ['fragrance', 'creams', 'haircare', 'wigs', 'nails', 'lashes'] },
+}
 
 const categoryPath = ({ category, type, query }) => '/products?' + new URLSearchParams({
   category, ...(type && { productType: type }), ...(query && { q: query }),
@@ -145,6 +156,7 @@ const HomePage = () => {
   const [catalogError, setCatalogError] = useState('')
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const catalogueRequest = useRef(null)
+  const categoryLayout = categoryLayouts[market.code] || categoryLayouts.GB
   const sponsoredCampaigns = useHomepageCampaigns(market.code)
   const heroCampaigns = sponsoredCampaigns.filter(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl)
   const rowCampaigns = sponsoredCampaigns.filter(item => item.placement === 'homepage_featured' || item.placement === 'homepage_video')
@@ -261,22 +273,29 @@ const HomePage = () => {
           )}
         </section>
 
-        <section className='glory-home-section-v3 glory-home-categories' aria-labelledby='glory-departments-title'>
+        <section className={`glory-home-section-v3 glory-home-categories is-${categoryLayout.layout}`} aria-labelledby='glory-departments-title'>
           <div className='glory-home-shell-v3'>
             <div className='glory-home-section-heading-v3'>
               <h2 id='glory-departments-title'>Shop by category</h2>
               <Link className='glory-home-text-link' to='/products'>Shop all <FiArrowRight size={16} aria-hidden='true' /></Link>
             </div>
           </div>
-          <div className='glory-home-category-track' role='group' aria-label='Scrollable beauty categories' tabIndex={0}>
-            {categoryTiles.map(tile => (
-              <Link key={tile.name} to={categoryPath(tile)} aria-label={'Shop ' + tile.name}>
-                <span className={'glory-home-category-media' + (tile.art ? ' is-' + tile.art : '')}>
-                  {tile.image && <img src={tile.image} alt='' loading='lazy' />}
-                </span>
-                <span className='glory-featured-brand-name'>{tile.name}</span>
-              </Link>
-            ))}
+          <div className='glory-home-category-track' role='group' aria-label='Beauty categories' tabIndex={0} key={market.code}>
+            {categoryLayout.order.map(category => {
+              const tile = categoryTiles[category]
+              const image = tile.regionalImages?.[market.code] || tile.image
+              return (
+                <Link key={category} to={categoryPath(tile)} aria-label={'Shop ' + tile.name}>
+                  <span className={'glory-home-category-media' + (tile.art ? ' is-' + tile.art : '')}>
+                    {image && <img src={image} alt='' loading='lazy' />}
+                  </span>
+                  <span className='glory-home-category-name'>
+                    {tile.name}
+                    <FiArrowRight size={15} aria-hidden='true' />
+                  </span>
+                </Link>
+              )
+            })}
           </div>
         </section>
 
