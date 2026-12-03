@@ -210,7 +210,8 @@ test('homepage clearly labels active paid placement as sponsored', async ({ page
   expect((await sponsoredSection.locator('.glory-home-product-track').boundingBox()).width).toBe(390)
 })
 
-test('homepage feature and second-section ads open the seller storefront with Glory-only support', async ({ page }) => {
+test('homepage feature and second-section ads open the seller storefront with Glory-only support', async ({ page, baseURL }) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   const listing = { ...approvedListing, seller: { _id: '605bcca50301b661a8a5d930', sellerProfile: { storeName: 'Ava Beauty' } } }
   await installApiMocks(page, customer, [
     { id: 'regular', tier: 'regular', placement: 'homepage_featured', listing },
@@ -261,7 +262,8 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   expect((await featureRegion.boundingBox()).y).toBeLessThan((await directory.boundingBox()).y)
   expect((await sponsoredRow.boundingBox()).y).toBeGreaterThan((await directory.boundingBox()).y)
   await expect(adTiles.locator('.glory-sponsored-card')).toHaveCount(2)
-  expect((await adTiles.locator('.glory-sponsored-card').first().boundingBox()).width).toBeGreaterThan(300)
+  const tileWidth = (await adTiles.locator('.glory-sponsored-card').first().boundingBox()).width
+  expect(tileWidth).toBeGreaterThan((await adTiles.boundingBox()).width * 0.75)
   await sponsoredRow.getByRole('button', { name: 'Next sponsored storefront' }).click()
   await expect.poll(() => adTiles.evaluate(track => track.scrollLeft)).toBeGreaterThan(0)
   await expect(adTiles.getByRole('link').first()).toHaveAttribute('href', '/storefront/605bcca50301b661a8a5d930?market=GB')
