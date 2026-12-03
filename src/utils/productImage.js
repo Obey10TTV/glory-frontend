@@ -119,13 +119,18 @@ export const getProductImageUrl = (product, size = 'card') => {
   return processing.cardImageUrl || processing.processedImageUrl
 }
 
+export const getGalleryImageUrl = (product, originalImageUrl, size) => {
+  const imageProcessing = product.galleryImageProcessing?.find(photo => photo.originalImageUrl === originalImageUrl)
+  return getProductImageUrl({ image: originalImageUrl, imageProcessing }, size)
+}
+
 export const getProductCardImageUrls = (product) => {
   const processing = product?.imageProcessing
   const cutouts = isProcessedImageAvailable(product) ? [processing.cardImageUrl, processing.processedImageUrl] : []
   const photos = [
     ...cutouts,
     product?.image,
-    ...(product?.images || []),
+    ...(product?.images || []).flatMap(src => [getGalleryImageUrl(product, src, 'card'), src]),
     ...(product?.variants || []).map(variant => variant.image),
     getProductReferenceImage(product)?.image,
   ]
@@ -151,7 +156,10 @@ export const getProductDetailPhotos = (product) => {
     ...(product.images || []),
     ...(product.variants || []).map(variant => variant.image),
   ]).filter(url => !primarySources.includes(url))
-  const uploaded = additionalSources.map(src => ({ sources: [src] }))
+  const uploaded = additionalSources.map(src => ({
+    sources: unique([getGalleryImageUrl(product, src, 'detail'), src]),
+    thumbnail: getGalleryImageUrl(product, src, 'thumbnail'),
+  }))
   if (primarySources.length) {
     uploaded.unshift({ sources: primarySources, thumbnail: getProductImageUrl(product, 'thumbnail') })
   }

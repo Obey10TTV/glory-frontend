@@ -51,7 +51,7 @@ import {
 import { formatCurrency, formatMinorCurrency } from '../utils/currency'
 import { categoryProductTypes, productTypesForCategory } from '../utils/catalogTaxonomy'
 import { ACTIVE_MARKETS } from '../data/markets'
-import { PRODUCT_IMAGE_BACKGROUNDS } from '../utils/productImage'
+import { getGalleryImageUrl, PRODUCT_IMAGE_BACKGROUNDS } from '../utils/productImage'
 
 const MIN_PRODUCT_PHOTOS = 3
 const MAX_GALLERY_PHOTOS = 6
@@ -217,6 +217,7 @@ const SellerDashboardPage = () => {
   const [image, setImage] = useState('')
   const [imageProcessing, setImageProcessing] = useState({ ...emptyImageProcessing })
   const [images, setImages] = useState([])
+  const [galleryImageProcessing, setGalleryImageProcessing] = useState([])
   const [variants, setVariants] = useState([])
   const [listingEvidence, setListingEvidence] = useState({ ...emptyListingEvidence })
   const [listingPaymentMethods, setListingPaymentMethods] = useState(['card'])
@@ -518,6 +519,7 @@ const SellerDashboardPage = () => {
     setImage('')
     setImageProcessing({ ...emptyImageProcessing })
     setImages([])
+    setGalleryImageProcessing([])
     setVariants([])
     setListingEvidence({ ...emptyListingEvidence })
     setListingPaymentMethods(sellerProfile.acceptedPaymentMethods?.length ? sellerProfile.acceptedPaymentMethods : ['card'])
@@ -560,6 +562,7 @@ const SellerDashboardPage = () => {
     setImage(product.image || '')
     setImageProcessing({ ...emptyImageProcessing, ...(product.imageProcessing || {}), originalImageUrl: product.imageProcessing?.originalImageUrl || product.image || '' })
     setImages(product.images || [])
+    setGalleryImageProcessing(product.galleryImageProcessing || [])
     setVariants((product.variants || []).map(variant => ({
       _id: variant._id,
       name: variant.name || '',
@@ -642,23 +645,27 @@ const SellerDashboardPage = () => {
     let active = true
     let retryTimer
     let attempts = 0
-    const checks = [new Image(), new Image()]
-    const urls = [processedImageUrl, cardImageUrl || processedImageUrl]
+    let checks = []
+    const pending = new Set([processedImageUrl, cardImageUrl || processedImageUrl])
 
     const check = () => {
       attempts++
-      const ready = checks.map(() => false)
-      checks.forEach((preview, index) => {
+      checks.forEach(preview => { preview.onload = null })
+      checks = [...pending].map(url => {
+        const preview = new Image()
         preview.onload = () => {
-          ready[index] = true
-          if (active && ready.every(Boolean)) {
+          pending.delete(url)
+          if (active && pending.size === 0) {
             window.clearTimeout(retryTimer)
             setImageProcessing(current => current.processedImageUrl === processedImageUrl ? {
               ...current, processingStatus: 'completed', backgroundRemoved: true, processingError: ''
             } : current)
           }
         }
-        preview.src = urls[index]
+        const requestUrl = new URL(url, window.location.href)
+        if (attempts > 1) requestUrl.searchParams.set('glory_retry', String(attempts))
+        preview.src = requestUrl.href
+        return preview
       })
       retryTimer = window.setTimeout(() => {
         if (attempts < 12) {
@@ -691,8 +698,15 @@ const SellerDashboardPage = () => {
       for (const file of files) {
         const formData = new FormData()
         formData.append('image', file)
+        formData.append('purpose', 'product_gallery')
         const { data } = await uploadImage(formData)
         setImages(current => [...new Set([...current, data.url])])
+        if (data.imageProcessing) {
+          setGalleryImageProcessing(current => [
+            ...current.filter(record => record.originalImageUrl !== data.url),
+            { ...data.imageProcessing, originalImageUrl: data.url },
+          ])
+        }
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Gallery upload failed')
@@ -765,6 +779,7 @@ const SellerDashboardPage = () => {
         image,
         imageProcessing,
         images: galleryPhotos,
+        galleryImageProcessing: galleryImageProcessing.filter(photo => galleryPhotos.includes(photo.originalImageUrl)),
         acceptedPaymentMethods: listingPaymentMethods,
         listingEvidence: {
           condition: listingEvidence.condition,
@@ -2076,6 +2091,7 @@ const SellerDashboardPage = () => {
                 <p id='listing-gallery-help' className='glory-form-help'>
                   Upload at least three photos of the exact product: a main front photo, a back photo, and a side photo. A fourth close-up of the label is recommended.
                 </p>
+                <p className='glory-form-help'>Glory removes backgrounds from listing photos where possible and keeps the original as a fallback.</p>
                 <p id='listing-photo-count' className='glory-form-help' role='status'>
                   {productPhotoCount < MIN_PRODUCT_PHOTOS
                     ? `${productPhotoCount} of ${MIN_PRODUCT_PHOTOS} required photos uploaded`
@@ -2084,8 +2100,22 @@ const SellerDashboardPage = () => {
                 <div className='glory-gallery-uploader'>
                   {galleryPhotos.map((galleryImage, index) => (
                     <div key={galleryImage}>
-                      <img src={galleryImage} alt={`Gallery ${index + 1}`} />
-                      <button type='button' onClick={() => setImages(current => current.filter(item => item !== galleryImage))} aria-label={`Remove gallery image ${index + 1}`}>
+                      <img
+                        src={getGalleryImageUrl({ galleryImageProcessing }, galleryImage, 'thumbnail')}
+                        alt={`Gallery ${index + 1}`}
+                        onError={event => {
+                          const photo = event.currentTarget
+                          if (photo.getAttribute('src') !== galleryImage) photo.src = galleryImage
+                        }}
+                      />
+                      <button
+                        type='button'
+                        onClick={() => {
+                          setImages(current => current.filter(item => item !== galleryImage))
+                          setGalleryImageProcessing(current => current.filter(photo => photo.originalImageUrl !== galleryImage))
+                        }}
+                        aria-label={`Remove gallery image ${index + 1}`}
+                      >
                         <FiX size={14} />
                       </button>
                     </div>

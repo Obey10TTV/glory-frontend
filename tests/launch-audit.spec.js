@@ -352,10 +352,15 @@ test('product thumbnails switch between unique seller photos and handle missing 
   const front = '/images/flags/gb.svg'
   const back = '/images/flags/ca.svg'
   const side = '/images/flags/us.svg'
+  const sideCutout = '/images/products/mielle-rosemary-mint-oil.webp'
   const broken = '/images/products/test-photo-missing.webp'
   await installMocks(page)
   await page.route('**/api/products/' + listing._id, route => route.fulfill({ json: {
     ...listing, image: front, images: [front, back, broken, side],
+    galleryImageProcessing: [
+      { originalImageUrl: back, processedImageUrl: broken, processingStatus: 'processing' },
+      { originalImageUrl: side, processedImageUrl: sideCutout, processingStatus: 'completed' },
+    ],
   } }))
   await page.route('**/test-photo-missing.webp', route => route.fulfill({ status: 404 }))
   await page.goto('/products/' + listing._id)
@@ -370,7 +375,7 @@ test('product thumbnails switch between unique seller photos and handle missing 
   await expect(mainPhoto).toHaveAttribute('src', back)
   const sideThumb = gallery.getByRole('button', { name: 'View product image 3' })
   await sideThumb.click()
-  await expect(mainPhoto).toHaveAttribute('src', side)
+  await expect(mainPhoto).toHaveAttribute('src', sideCutout)
 })
 
 test('a seeded listing has a labelled AI cutout and a seller photo takes precedence', async ({ page }) => {
@@ -896,12 +901,12 @@ test('seller cutout preview recovers when the first processed image request is p
     }
   } }))
   let checks = 0
-  await page.route('**/test-seller-cutout.svg', route => {
+  await page.route(/\/test-seller-cutout\.svg(?:\?.*)?$/, route => {
     checks++
     if (checks === 1) return route.fulfill({ status: 423, headers: { 'cache-control': 'no-store' } })
     return route.fulfill(svg)
   })
-  await page.route('**/test-seller-cutout-card.svg', route => route.fulfill(svg))
+  await page.route(/\/test-seller-cutout-card\.svg(?:\?.*)?$/, route => route.fulfill(svg))
   await page.goto('/seller')
   await page.getByRole('button', { name: 'Add Listing', exact: true }).click()
   await page.locator('.glory-upload-box input').setInputFiles({
@@ -920,9 +925,13 @@ test('seller listing photo count requires a main photo and two distinct gallery 
   await page.addInitScript(user => localStorage.setItem('gloryUser', JSON.stringify(user)), profile)
   await installMocks(page, { profile })
   const uploads = ['gb', 'us', 'gb', 'ca']
-  await page.route('**/api/upload', route => route.fulfill({
-    json: { url: `/images/flags/${uploads.shift()}.svg` },
-  }))
+  const purposes = []
+  await page.route('**/api/upload', route => {
+    const url = `/images/flags/${uploads.shift()}.svg`
+    const payload = route.request().postData()
+    purposes.push(payload.includes('product_gallery') ? 'gallery' : 'primary')
+    return route.fulfill({ json: { url } })
+  })
   const choosePhoto = name => ({
     name: name + '.png',
     mimeType: 'image/png',
@@ -945,6 +954,7 @@ test('seller listing photo count requires a main photo and two distinct gallery 
   await expect(gallery.getByRole('img', { name: /^Gallery \d+$/ })).toHaveCount(2)
   await gallery.getByRole('button', { name: 'Remove gallery image 2' }).click()
   await expect(count).toHaveText('2 of 3 required photos uploaded')
+  expect(purposes).toEqual(['primary', 'gallery', 'gallery', 'gallery'])
 })
 
 test('unverified seller is gated while verified seller sees plans and cancelled checkout state', async ({ page }) => {
