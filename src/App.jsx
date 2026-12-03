@@ -21,6 +21,7 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const SellerDashboardPage = lazy(() => import('./pages/SellerDashboardPage'))
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
+const BrandComingSoonPage = lazy(() => import('./pages/BrandComingSoonPage'))
 const BrandsPage = lazy(() => import('./pages/BrandsPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const InfoPage = lazy(() => import('./pages/InfoPage'))
@@ -68,7 +69,7 @@ const SellerStorefrontEntry = () => {
 }
 
 function AppContent() {
-  const { user } = useUser()
+  const { user, authLoading } = useUser()
   const focusMainContent = (event) => {
     event.preventDefault()
     const target = document.querySelector('main, [role="main"], .glory-container')
@@ -93,6 +94,7 @@ function AppContent() {
             <Route path='/ca' element={<HomePage />} />
             <Route path='/coming-soon/:marketSlug' element={<ComingSoonPage />} />
             <Route path='/products' element={<ProductsPage />} />
+            <Route path='/brands-coming-soon' element={<BrandComingSoonPage />} />
             <Route path='/brands' element={<BrandsPage />} />
             <Route path='/brands/:brand' element={<ProductsPage />} />
             <Route path='/storefront/:sellerId' element={<SellerStorefrontPage />} />
@@ -115,7 +117,9 @@ function AppContent() {
             <Route path='/about' element={<AboutPage />} />
             <Route path='/seller-pricing' element={<SellerPricingPage />} />
             <Route path='/advertise' element={<AdvertisePage />} />
-            <Route path='/sell-on-glory' element={<Navigate to='/seller/storefront-builder' replace />} />
+            <Route path='/sell-on-glory' element={authLoading
+              ? <div className='glory-route-loader'><Loader /></div>
+              : <Navigate to={user?.isSeller ? '/seller' : '/register?type=seller'} replace />} />
             {infoPageRoutes
               .filter(slug => !['seller-pricing', 'sell-on-glory'].includes(slug))
               .map(slug => <Route key={slug} path={`/${slug}`} element={<InfoPage slug={slug} />} />)}

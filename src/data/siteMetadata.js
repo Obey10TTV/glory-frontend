@@ -16,6 +16,7 @@ export const sitePages = {
   '/': page('Independent Beauty Marketplace', 'Discover beauty products and independent sellers in the UK, US and Canada.'),
   ...Object.fromEntries(Object.values(ACTIVE_MARKETS).map(market => ['/' + market.slug, homePage(market)])),
   '/products': page('Shop Beauty', 'Shop skincare, makeup, haircare, fragrance and beauty essentials from reviewed independent sellers.'),
+  '/brands-coming-soon': privatePage('Storefront Coming Soon', 'Discover more Glory storefronts as they open.'),
   '/brands': page('Shop Brands', 'Discover independent beauty brands and visit their Glory storefronts.'),
   '/about': page('About Glory', 'Meet Glory, a beauty marketplace for independent sellers and shoppers.'),
   '/advertise': page('Advertise on Glory', 'Compare sponsored placements on the homepage and Shop Brands.'),

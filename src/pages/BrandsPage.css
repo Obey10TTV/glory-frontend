@@ -173,7 +173,63 @@
 .glory-brand-card-copy p { margin: 5px 0 0; color: #594b52; font-size: .8rem; line-height: 1.35; }
 .glory-brand-card-copy > span { margin-top: 9px; display: inline-flex; gap: 5px; align-items: center; color: #7f3653; font-size: .83rem; font-weight: 750; }
 
-.glory-brands-feature-section .glory-brand-feature { margin-bottom: 0; }
+.glory-brands-feature-section { padding-block: clamp(24px, 4vw, 50px); }
+.glory-brands-feature-heading { padding-block: 0 14px; }
+.glory-brands-feature-heading h2 { margin: 0; }
+
+.glory-brands-feature-track {
+  --feature-gutter: max(16px, 3vw, calc((100% - 1600px) / 2));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 48px) / 4);
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 4px var(--feature-gutter) 8px;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--feature-gutter);
+}
+
+.glory-brands-feature-track > * { scroll-snap-align: start; min-width: 0; }
+
+.glory-brand-preview-card a {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #e7d7da;
+  border-radius: 8px;
+  background: #fff;
+  color: #281b23;
+  text-decoration: none;
+}
+
+.glory-brand-preview-card a:is(:hover, :focus-visible) { background: #fae7ed; }
+.glory-brand-preview-photo,
+.glory-brands-feature-track .glory-sponsored-card-media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+
+.glory-brand-preview-photo {
+  background-color: #eadfe3;
+  background-image: url('/images/editorial/brands-coming-soon.webp');
+  background-size: 200% 200%;
+}
+
+.glory-brand-preview-photo.is-preview-0 { background-position: 0 0; }
+.glory-brand-preview-photo.is-preview-1 { background-position: 100% 0; }
+.glory-brand-preview-photo.is-preview-2 { background-position: 0 100%; }
+.glory-brand-preview-photo.is-preview-3 { background-position: 100% 100%; }
+
+.glory-brands-feature-track .glory-sponsored-card-media img { position: absolute; inset: 0; }
+.glory-brand-preview-copy { padding: 14px; }
+.glory-brand-preview-copy h3 { margin: 0 0 7px; font-size: clamp(1.05rem, 2.15vw, 1.35rem); }
+.glory-brand-preview-copy span { display: inline-flex; gap: 6px; align-items: center; color: #77344f; font-size: .85rem; font-weight: 700; }
+
+@media (max-width: 880px) {
+  .glory-brands-feature-track { grid-auto-columns: clamp(165px, 43%, 310px); }
+}
 
 .glory-brands-sponsor-band {
   padding-block: clamp(24px, 4vw, 54px);

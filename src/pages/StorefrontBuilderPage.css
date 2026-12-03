@@ -47,6 +47,9 @@
 .glory-storefront-swatch { width: 20px; height: 20px; border: 1px solid #ab929d; border-radius: 50%; background: #f5eeef; }
 .glory-storefront-swatch.theme-ivory { background: #f7f0e0; }
 .glory-storefront-swatch.theme-plum { background: #38242e; }
+.glory-storefront-publish { display: flex; align-items: center; gap: 9px; min-height: 44px; }
+.glory-storefront-publish input { accent-color: #8f3d60; }
+.glory-storefront-publish-help { margin: 0 0 8px; font-size: .875rem; color: #61515a; }
 .glory-storefront-builder-form > button { min-height: 46px; }
 .glory-storefront-builder-preview .glory-storefront-banner { border-radius: 8px; }
 .glory-storefront-builder-preview .glory-storefront-intro { padding: clamp(24px, 5vw, 64px); }

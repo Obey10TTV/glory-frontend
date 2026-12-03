@@ -59,7 +59,7 @@ export default function staticSite() {
         const path = '/products/' + product._id
         pages.set(path, { data: productMetadata(product), canonical: canonicalFor(path) })
         const seller = product.seller
-        if (!objectId.test(seller?._id || '') || !Object.hasOwn(ACTIVE_MARKETS, product.marketCode)) continue
+        if (!seller?.sellerProfile?.storefrontPublished || !objectId.test(seller._id || '') || !Object.hasOwn(ACTIVE_MARKETS, product.marketCode)) continue
         const storePath = '/storefront/' + seller._id
         const canonical = canonicalFor(storePath, 'market=' + product.marketCode)
         storefrontUrls.add(canonical)

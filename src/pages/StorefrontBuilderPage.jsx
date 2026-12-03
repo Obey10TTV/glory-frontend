@@ -19,6 +19,7 @@ const StorefrontBuilderPage = () => {
   const profile = user.sellerProfile || {}
   const market = getMarket(profile.marketCode)
   const [name, setName] = useState(profile.storeName || profile.brandName || '')
+  const [publish, setPublish] = useState(profile.storefrontPublished === true)
   const [theme, setTheme] = useState(profile.storefrontTheme || 'rose')
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState(null)
@@ -49,10 +50,12 @@ const StorefrontBuilderPage = () => {
     setSaving(true)
     setFeedback(null)
     try {
-      const { data } = await updateSellerProfile({ storeName, storefrontTheme: theme })
+      const { data } = await updateSellerProfile({ storeName, storefrontTheme: theme, storefrontPublished: publish })
       login(data)
       setName(data.sellerProfile.storeName)
-      setFeedback({ type: 'success', text: 'Storefront saved.' })
+      const isPublished = data.sellerProfile.storefrontPublished === true
+      setPublish(isPublished)
+      setFeedback({ type: 'success', text: isPublished ? 'Storefront publication saved.' : 'Storefront saved. Public directory listing is off.' })
     } catch (error) {
       setFeedback({ type: 'error', text: error.response?.data?.errors?.[0]?.message
         || error.response?.data?.message || 'Your changes could not be saved. Try again.' })
@@ -91,6 +94,13 @@ const StorefrontBuilderPage = () => {
               </div>
             </fieldset>
 
+            <label className='glory-storefront-publish'>
+              <input type='checkbox' checked={publish} disabled={saving}
+                onChange={event => { setPublish(event.target.checked); setFeedback(null) }} />
+              <span>Publish my storefront on Glory</span>
+            </label>
+            <p className='glory-storefront-publish-help'>Your seller dashboard is available with or without a public storefront. Active ads keep your storefront visible until they end.</p>
+
             {feedback && <Message type={feedback.type} text={feedback.text} />}
             <button className='glory-btn' type='submit' disabled={saving}>{saving ? 'Saving…' : 'Save storefront'}</button>
           </form>
@@ -98,7 +108,7 @@ const StorefrontBuilderPage = () => {
           <section className='glory-storefront-builder-preview' aria-labelledby='storefront-preview-title'>
             <div className='glory-storefront-builder-preview-top'>
               <h2 id='storefront-preview-title'>Storefront preview</h2>
-              {listingCount > 0 && <Link to={storefront}>View live storefront <FiArrowUpRight aria-hidden='true' /></Link>}
+              {profile.storefrontPublished && listingCount > 0 && <Link to={storefront}>View live storefront <FiArrowUpRight aria-hidden='true' /></Link>}
             </div>
             <div className={`glory-storefront-banner ${storefrontThemeClass(theme)}`}>
               <div className='glory-storefront-intro'>
@@ -106,8 +116,8 @@ const StorefrontBuilderPage = () => {
                 <p>{market.name}</p>
               </div>
             </div>
-            {listingCount === 0 && <p>Your storefront goes live once you have an approved listing. <Link to='/seller'>Manage products</Link></p>}
-            {listingCount > 0 && <p>{listingCount} {listingCount === 1 ? 'approved product' : 'approved products'} in your storefront.</p>}
+            {listingCount === 0 && <p>A published storefront needs an approved listing before shoppers can visit. <Link to='/seller'>Manage products</Link></p>}
+            {listingCount > 0 && <p>{listingCount} {listingCount === 1 ? 'approved product' : 'approved products'} ready for your storefront.</p>}
           </section>
         </div>
         {advertisingSelection && profile.storeName && (

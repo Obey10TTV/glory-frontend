@@ -389,6 +389,22 @@ test('the opening hero uses a single artwork, wordmark and two links', async ({ 
   }
 })
 
+test('Shop Brands shows four honest previews before any campaigns run', async ({ page, baseURL }) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await installMocks(page)
+  await page.route('**/api/promotions/homepage?*', route => route.fulfill({ json: { items: [] } }))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/brands', { waitUntil: 'commit' })
+  const previews = page.getByRole('region', { name: 'Featured storefronts' })
+  await expect(previews.getByRole('link', { name: /storefront preview, coming soon/ })).toHaveCount(4)
+  await expect(previews.locator('.glory-sponsored-card')).toHaveCount(0)
+  await previews.getByRole('link', { name: 'Fragrance storefront preview, coming soon' }).click()
+  await expect(page).toHaveURL(/\/brands-coming-soon$/)
+  await expect(page.getByRole('heading', { name: 'Coming soon', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to Shop Brands' }).click()
+  await expect(page).toHaveURL(/\/brands$/)
+})
+
 test('anonymous visitor can follow primary CTAs and reaches OTP-gated seller signup', async ({ page }) => {
   await installMocks(page)
   await page.setViewportSize({ width: 320, height: 568 })

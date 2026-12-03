@@ -12,8 +12,8 @@ import { formatMinorCurrency } from '../utils/currency'
 import './AdvertisePage.css'
 
 const groups = [
-  { placement: 'homepage_hero', label: 'Featured storefront', copy: 'Run a reviewed image or video below the homepage hero and above the brand directory on Shop Brands.' },
-  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Feature a storefront card on the homepage and in the wide sponsored row below the brand directory.' },
+  { placement: 'homepage_hero', label: 'Featured storefront', copy: 'Feature a reviewed image or video below the homepage hero and get a featured storefront card on Shop Brands.' },
+  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Feature a storefront card on the homepage and on Shop Brands.' },
   { placement: 'homepage_video', label: 'Video in the sponsored row', copy: 'Show a storefront card on both pages and let shoppers watch your reviewed video on your storefront.' }
 ]
 
