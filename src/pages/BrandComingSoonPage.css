@@ -1,0 +1,28 @@
+.glory-brand-coming-soon {
+  display: grid;
+  min-height: max(320px, calc(100svh - 150px));
+  place-content: center;
+  justify-items: center;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.glory-brand-coming-soon h1 {
+  margin: 0;
+  font: 750 clamp(1.625rem, 4vw, 2rem)/1.2 'Inter', sans-serif;
+}
+
+.glory-brand-coming-soon p { margin: 10px 0 5px; color: #645760; }
+
+.glory-brand-coming-soon a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #793552;
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.glory-brand-coming-soon a:is(:hover, :focus-visible) { color: #ad3e6c; }

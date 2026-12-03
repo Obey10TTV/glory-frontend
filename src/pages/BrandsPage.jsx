@@ -11,15 +11,25 @@ import { getProductCardImageUrls } from '../utils/productImage'
 import { sellerStorefrontPath } from '../utils/sellerStorefront'
 import './BrandsPage.css'
 
-const previewThemes = ['Skincare', 'Fragrance', 'Haircare', 'Makeup', 'Body Care', 'Beauty Tools', 'Nails', 'Candles']
+const previewBrands = [
+  { name: 'Ann', product: 'Rose Glow Serum' },
+  { name: 'Michelle', product: 'Amber Veil Eau de Parfum' },
+  { name: 'Enore', product: 'Botanical Curl Oil' },
+  { name: 'Sofia', product: 'Mulberry Lip Colour' },
+  { name: 'Maya', product: 'Golden Hour Body Wash' },
+  { name: 'Jules', product: 'Studio Brush Set' },
+  { name: 'Nia', product: 'Black Cherry Nail Polish' },
+  { name: 'Rowan', product: 'Cedar Wick Candle' },
+]
 
-function PreviewBrandCard({ theme, index }) {
+function PreviewBrandCard({ brand, index }) {
   return (
     <article className='glory-brand-preview-card'>
-      <Link to='/brands-coming-soon' aria-label={theme + ' storefront preview, coming soon'}>
+      <Link to='/brands-coming-soon' aria-label={brand.name + ', ' + brand.product + ', storefront preview, coming soon'}>
         <div className={'glory-brand-preview-photo is-preview-' + index} aria-hidden='true' />
         <div className='glory-brand-preview-copy'>
-          <h3>{theme}</h3>
+          <h2>{brand.name}</h2>
+          <p>{brand.product}</p>
           <span>Coming soon <FiArrowRight size={15} aria-hidden='true' /></span>
         </div>
       </Link>
@@ -85,7 +95,7 @@ function BrandGrid({ entries, market }) {
   )
 }
 
-function BrandCarousel({ title, titleId, trackLabel, hero = false, children }) {
+function SponsoredBrandCarousel({ children }) {
   const trackRef = useRef(null)
   const [edges, setEdges] = useState({ previous: false, next: false })
 
@@ -115,32 +125,29 @@ function BrandCarousel({ title, titleId, trackLabel, hero = false, children }) {
     })
   }
 
-  const heading = hero ? <h1 id={titleId}>{title}</h1> : <h2 id={titleId}>{title}</h2>
-  const label = hero ? 'featured storefront' : 'sponsored storefront'
-
   return (
     <section
-      className={hero ? 'glory-brands-feature-section' : 'glory-brands-sponsor-band'}
-      aria-labelledby={titleId}
+      className='glory-brands-sponsor-band'
+      aria-labelledby='brands-sponsored-row-title'
     >
-      <div className={'glory-brands-section glory-brands-sponsor-heading' + (hero ? ' glory-brands-feature-heading' : '')}>
-        {heading}
+      <div className='glory-brands-section glory-brands-sponsor-heading'>
+        <h2 id='brands-sponsored-row-title'>Sponsored storefronts</h2>
         {(edges.previous || edges.next) && (
           <div className='glory-brands-ad-actions'>
-            <button type='button' onClick={() => scroll(-1)} disabled={!edges.previous} aria-label={'Previous ' + label}>
+            <button type='button' onClick={() => scroll(-1)} disabled={!edges.previous} aria-label='Previous sponsored storefront'>
               <FiArrowLeft size={18} aria-hidden='true' />
             </button>
-            <button type='button' onClick={() => scroll(1)} disabled={!edges.next} aria-label={'Next ' + label}>
+            <button type='button' onClick={() => scroll(1)} disabled={!edges.next} aria-label='Next sponsored storefront'>
               <FiArrowRight size={18} aria-hidden='true' />
             </button>
           </div>
         )}
       </div>
       <div
-        className={hero ? 'glory-brands-feature-track' : 'glory-brands-ad-track'}
+        className='glory-brands-ad-track'
         ref={trackRef}
         role='group'
-        aria-label={trackLabel || title}
+        aria-labelledby='brands-sponsored-row-title'
         tabIndex={0}
       >
         {children}
@@ -158,8 +165,8 @@ export default function BrandsPage() {
   const campaigns = useHomepageCampaigns(market.code)
   const feature = campaigns.find(campaign => campaign.placement === 'homepage_hero' && campaign.creative?.mediaUrl)
   const paidCards = [...(feature ? [feature] : []), ...campaigns.filter(campaign => campaign.placement !== 'homepage_hero')]
-  const featured = paidCards.slice(0, previewThemes.length)
-  const promoted = paidCards.slice(previewThemes.length)
+  const featured = paidCards.slice(0, previewBrands.length)
+  const promoted = paidCards.slice(previewBrands.length)
   const current = result?.marketCode === market.code ? result : null
   const { stores, catalogue } = useMemo(() => collectBrands(current?.items || [], market), [current, market])
   const categories = [...new Set([...stores, ...catalogue].flatMap(store => [...store.categories]))].sort()
@@ -188,14 +195,17 @@ export default function BrandsPage() {
     <div className='glory-page glory-brands-page'>
       <Navbar />
       <main>
-        <BrandCarousel key={'featured-' + market.code} title='Shop Brands' titleId='brands-hero-title' trackLabel='Featured storefronts' hero>
-          {previewThemes.map((theme, index) => {
-            const campaign = featured[index]
-            return campaign
-              ? <SponsoredCampaignCard key={campaign.id} campaign={campaign} featured />
-              : <PreviewBrandCard key={theme} theme={theme} index={index} />
-          })}
-        </BrandCarousel>
+        <section className='glory-brands-feature-section' aria-labelledby='brands-hero-title'>
+          <h1 id='brands-hero-title' className='sr-only'>Shop Brands</h1>
+          <div className='glory-brands-feature-track' role='group' aria-label='Featured storefronts' tabIndex={0}>
+            {previewBrands.map((brand, index) => {
+              const campaign = featured[index]
+              return campaign
+                ? <SponsoredCampaignCard key={campaign.id} campaign={campaign} featured />
+                : <PreviewBrandCard key={brand.name} brand={brand} index={index} />
+            })}
+          </div>
+        </section>
 
         <section className='glory-brands-section' id='brand-directory' aria-labelledby='brand-directory-title'>
           <div className='glory-brands-directory-heading'>
@@ -238,9 +248,9 @@ export default function BrandsPage() {
         </section>
 
         {promoted.length > 0 && (
-          <BrandCarousel key={market.code} title='Sponsored storefronts' titleId='brands-sponsored-row-title'>
+          <SponsoredBrandCarousel key={market.code}>
             {promoted.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} />)}
-          </BrandCarousel>
+          </SponsoredBrandCarousel>
         )}
 
         <section className='glory-brands-sell'>
