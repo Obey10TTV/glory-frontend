@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
   FiShoppingBag,
@@ -16,11 +16,11 @@ import Message from '../components/Message'
 import ProductPhotoPlaceholder from '../components/ProductPhotoPlaceholder'
 import { getProduct, getReviews, reportListing, reportReview } from '../api'
 import { useCart } from '../context/CartContext'
-import { checkoutPath, productCartItem } from '../utils/purchase'
+import { productCartItem } from '../utils/purchase'
 import { useUser } from '../context/UserContext'
 import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
-import { getProductImageBackground, getProductImageUrl, getProductOriginalImageUrl, getProductReferenceImage } from '../utils/productImage'
+import { getProductDetailPhotos, getProductImageBackground } from '../utils/productImage'
 import { ProductSeo } from '../components/Seo'
 
 const ProductDetailPage = () => {
@@ -34,7 +34,9 @@ const ProductDetailPage = () => {
   const [loading, setLoading] = useState(true)
   const [wished, setWished] = useState(() => isWishlisted(id))
   const [activeTab, setActiveTab] = useState('description')
-  const [activeImage, setActiveImage] = useState('')
+  const [selectedImage, setSelectedImage] = useState('')
+  const [failedImages, setFailedImages] = useState([])
+  const touchStart = useRef(null)
   const [selectedVariant, setSelectedVariant] = useState(null)
   const [reportOpen, setReportOpen] = useState(false)
   const [reportReason, setReportReason] = useState('')
@@ -56,7 +58,8 @@ const ProductDetailPage = () => {
         const { data } = await getProduct(id)
         if (!active) return
         setProduct(data)
-        setActiveImage(getProductImageUrl(data, 'detail'))
+        setSelectedImage('')
+        setFailedImages([])
         setSelectedVariant(data.variants?.find(variant => variant.countInStock > 0) || data.variants?.[0] || null)
       } catch {
         if (active) setProduct(null)
@@ -145,13 +148,34 @@ const ProductDetailPage = () => {
     )
   }
 
-  const galleryImages = [...new Set([
-    product.image,
-    ...(product.images || []),
-    ...(product.variants || []).map(variant => variant.image),
-  ].filter(Boolean))]
-  const referencePhoto = getProductReferenceImage(product)
-  const showsReference = Boolean(referencePhoto && activeImage === referencePhoto.image)
+  const { uploaded, references } = getProductDetailPhotos(product)
+  const availablePhotos = photos => photos.map(photo => ({
+    ...photo,
+    src: photo.sources.find(src => !failedImages.includes(src)),
+  })).filter(photo => photo.src)
+  const uploadedPhotos = availablePhotos(uploaded)
+  const gallery = uploadedPhotos.length ? uploadedPhotos : availablePhotos(references)
+  const activePhoto = gallery.find(photo => photo.sources.includes(selectedImage)) || gallery[0]
+  const activeImage = activePhoto?.src
+  const referencePhoto = activePhoto?.reference
+  const markImageFailed = event => {
+    const src = event.currentTarget.getAttribute('src')
+    setFailedImages(images => images.includes(src) ? images : [...images, src])
+  }
+  const startPhotoSwipe = event => {
+    touchStart.current = gallery.length > 1 && event.touches.length === 1 ? event.touches[0] : null
+  }
+  const finishPhotoSwipe = event => {
+    const start = touchStart.current
+    touchStart.current = null
+    if (!start || !event.changedTouches.length) return
+    const end = event.changedTouches[0]
+    const horizontal = end.clientX - start.clientX
+    const vertical = end.clientY - start.clientY
+    if (Math.abs(horizontal) < 45 || Math.abs(horizontal) < Math.abs(vertical) * 1.3) return
+    const nextPhoto = gallery[gallery.indexOf(activePhoto) + (horizontal < 0 ? 1 : -1)]
+    if (nextPhoto) setSelectedImage(nextPhoto.sources[0])
+  }
   const displayPrice = selectedVariant?.price ?? product.price
   const hasReviews = Number(product.numReviews || reviews.length) > 0
   const sellerProfile = product.seller?.sellerProfile || {}
@@ -191,11 +215,18 @@ const ProductDetailPage = () => {
 
         <section className='glory-product-stage'>
           <div className='glory-product-gallery'>
-            <div className={`glory-product-primary-image${activeImage ? '' : ' is-without-photo'}`}>
+            <div
+              id='glory-product-main-photo'
+              className={`glory-product-primary-image${activeImage ? '' : ' is-without-photo'}${gallery.length > 1 ? ' is-swipeable' : ''}`}
+              onTouchStart={startPhotoSwipe}
+              onTouchEnd={finishPhotoSwipe}
+              onTouchCancel={() => { touchStart.current = null }}
+            >
               {activeImage ? <img
+                key={activeImage}
                 src={activeImage}
-                alt={showsReference
-                  ? (referencePhoto.illustration ? `${product.name}, AI illustration` : `${product.name}, ${referencePhoto.description} reference photo`)
+                alt={referencePhoto
+                  ? (referencePhoto.illustration ? `${product.name}, AI illustration` : `${product.name}, ${referencePhoto.label || referencePhoto.description} reference photo`)
                   : product.name}
                 width='900'
                 height='900'
@@ -205,11 +236,7 @@ const ProductDetailPage = () => {
                   background: getProductImageBackground(product),
                   filter: 'drop-shadow(0 14px 20px rgba(23, 21, 20, 0.12))'
                 }}
-                onError={(event) => {
-                  const current = event.currentTarget.getAttribute('src')
-                  const original = getProductOriginalImageUrl(product)
-                  setActiveImage(current === referencePhoto?.image ? '' : (original !== current && original) || referencePhoto?.image || '')
-                }}
+                onError={markImageFailed}
               /> : <ProductPhotoPlaceholder />}
               <button
                 type='button'
@@ -221,7 +248,7 @@ const ProductDetailPage = () => {
               </button>
             </div>
 
-            {showsReference && (
+            {referencePhoto && (
               <p className='glory-product-reference-credit'>
                 {referencePhoto.illustration ? (
                   <>AI illustration. Actual packaging may vary.</>
@@ -229,27 +256,27 @@ const ProductDetailPage = () => {
                   <>
                     Reference photo shown for the {referencePhoto.description} version. Actual packaging may vary.
                     {' Photo by '}<a href={referencePhoto.source}>{referencePhoto.credit}</a>
-                    {' · '}<a href={referencePhoto.license}>CC BY-SA 3.0</a>{' · Background removed.'}
+                    {' · '}<a href={referencePhoto.license}>CC BY-SA 3.0</a>{' · ' + (referencePhoto.modification || 'Background removed.')}
                   </>
                 )}
               </p>
             )}
 
-            {galleryImages.length > 1 && (
-              <div className='glory-product-thumbnail-rail' aria-label='Product gallery'>
-                {galleryImages.map((image, index) => {
-                  const displayImage = image === product.image ? getProductImageUrl(product, 'thumbnail') : image
-                  const targetImage = image === product.image ? getProductImageUrl(product, 'detail') : image
+            {gallery.length > 0 && (
+              <div className='glory-product-thumbnail-rail' role='group' aria-label='Product photos'>
+                {gallery.map((photo, index) => {
+                  const isActive = photo === activePhoto
+                  const thumbnail = photo.thumbnail && !failedImages.includes(photo.thumbnail) ? photo.thumbnail : photo.src
                   return (
                     <button
-                      key={image}
+                      key={photo.sources[0]}
                       type='button'
-                      className={activeImage === targetImage ? 'active' : ''}
-                      onClick={() => setActiveImage(targetImage)}
-                      aria-label={`View product image ${index + 1}`}
-                      aria-pressed={activeImage === targetImage}
+                      onClick={() => setSelectedImage(photo.sources[0])}
+                      aria-label={photo.reference?.label ? `View ${photo.reference.label.toLowerCase()}` : `View product image ${index + 1}`}
+                      aria-controls='glory-product-main-photo'
+                      aria-pressed={isActive}
                     >
-                      <img src={displayImage} alt='' loading='lazy' width='96' height='96' />
+                      <img src={thumbnail} alt='' loading='lazy' width='96' height='96' onError={markImageFailed} />
                     </button>
                   )
                 })}
@@ -314,7 +341,7 @@ const ProductDetailPage = () => {
                         disabled={variant.countInStock === 0}
                         onClick={() => {
                           setSelectedVariant(variant)
-                          if (variant.image) setActiveImage(variant.image)
+                          if (variant.image) setSelectedImage(variant.image)
                         }}
                       >
                         {variant.name}
@@ -328,14 +355,6 @@ const ProductDetailPage = () => {
                 <button
                   type='button'
                   className='is-primary'
-                  onClick={() => navigate(checkoutPath(id, selectedVariant?._id))}
-                  disabled={!(availableStock > 0)}
-                >
-                  Buy now
-                </button>
-                <button
-                  type='button'
-                  className='is-secondary'
                   onClick={() => addToCart(productCartItem(product, selectedVariant))}
                   disabled={!(availableStock > 0)}
                 >

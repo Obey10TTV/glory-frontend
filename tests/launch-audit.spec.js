@@ -290,7 +290,7 @@ test('both UK product rows scroll independently on desktop and phones without ca
     await expect.poll(() => wantedTrack.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
     const favourite = wanted.locator('.glory-product-card').filter({ hasText: 'New conditioner 1' }).first()
     const picture = await favourite.locator('.glory-product-media').boundingBox()
-    const listingButton = await favourite.getByRole('button', { name: 'Buy now: New conditioner 1', exact: true }).boundingBox({ timeout: 5000 })
+    const listingButton = await favourite.getByRole('button', { name: 'Add to cart: New conditioner 1', exact: true }).boundingBox({ timeout: 5000 })
     expect(picture.width).toBeGreaterThanOrEqual(146)
     expect(picture.height).toBeLessThanOrEqual(width <= 640 ? 195 : 280)
     expect(listingButton.height).toBeGreaterThanOrEqual(44)
@@ -319,10 +319,54 @@ test('a product reference photo renders on desktop and mobile when the listing h
     await photo.scrollIntoViewIfNeeded()
     await expect.poll(() => photo.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
     const photoBounds = await photo.boundingBox()
-    const listingButton = await arrivals.getByRole('button', { name: 'Buy now: African Black Soap Body Wash', exact: true }).boundingBox()
+    const listingButton = await arrivals.getByRole('button', { name: 'Add to cart: African Black Soap Body Wash', exact: true }).boundingBox()
     expect(photoBounds.width).toBeLessThan(width)
     expect(listingButton.y - (photoBounds.y + photoBounds.height)).toBeGreaterThanOrEqual(10)
   }
+  await page.route('**/api/products/' + referenceListing._id, route => route.fulfill({ json: referenceListing }))
+  await page.goto('/products/' + referenceListing._id)
+  const photos = page.getByRole('group', { name: 'Product photos' })
+  const front = photos.getByRole('button', { name: 'View front of package' })
+  const back = photos.getByRole('button', { name: 'View back label and ingredients' })
+  const mainPhoto = page.locator('#glory-product-main-photo img')
+  await expect(front).toHaveAttribute('aria-pressed', 'true')
+  await back.click()
+  await expect(back).toHaveAttribute('aria-pressed', 'true')
+  await expect(mainPhoto).toHaveAttribute('src', /shea-moisture-african-black-soap-back\.webp$/)
+  await expect.poll(() => mainPhoto.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+  await front.click()
+  await expect(mainPhoto).toHaveAttribute('src', /shea-moisture-african-black-soap\.webp$/)
+  await mainPhoto.evaluate(image => {
+    const start = new Event('touchstart', { bubbles: true })
+    const end = new Event('touchend', { bubbles: true })
+    Object.defineProperty(start, 'touches', { value: [{ clientX: 130, clientY: 110 }] })
+    Object.defineProperty(end, 'changedTouches', { value: [{ clientX: 40, clientY: 111 }] })
+    image.dispatchEvent(start)
+    image.dispatchEvent(end)
+  })
+  await expect(back).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('product thumbnails switch between unique seller photos and handle missing images', async ({ page, baseURL }) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  const front = '/images/flags/gb.svg'
+  const back = '/images/flags/ca.svg'
+  const broken = '/images/products/test-photo-missing.webp'
+  await installMocks(page)
+  await page.route('**/api/products/' + listing._id, route => route.fulfill({ json: {
+    ...listing, image: front, images: [front, back, broken],
+  } }))
+  await page.route('**/test-photo-missing.webp', route => route.fulfill({ status: 404 }))
+  await page.goto('/products/' + listing._id)
+  const gallery = page.getByRole('group', { name: 'Product photos' })
+  const mainPhoto = page.locator('#glory-product-main-photo img')
+  await expect(gallery.getByRole('button')).toHaveCount(2)
+  await expect(mainPhoto).toHaveAttribute('src', front)
+  const backThumb = gallery.getByRole('button', { name: 'View product image 2' })
+  await backThumb.focus()
+  await page.keyboard.press('Enter')
+  await expect(backThumb).toHaveAttribute('aria-pressed', 'true')
+  await expect(mainPhoto).toHaveAttribute('src', back)
 })
 
 test('a seeded listing has a labelled AI cutout and a seller photo takes precedence', async ({ page }) => {
@@ -516,7 +560,7 @@ test('unsaving a product keeps the remaining Saved Beauty cards the same size', 
   }
 })
 
-test('catalogue and saved products show purchase actions below the price', async ({ page }) => {
+test('catalogue and saved products have one purchase action below the price', async ({ page }) => {
   const soldOut = { ...listing, _id: 'out-of-stock', name: 'Sold out conditioner', countInStock: 0 }
   await installMocks(page, { listings: [listing, soldOut] })
   await page.addInitScript(id => localStorage.setItem('gloryWishlist', JSON.stringify([id])), listing._id)
@@ -524,28 +568,26 @@ test('catalogue and saved products show purchase actions below the price', async
     await page.setViewportSize({ width, height: 900 })
     await page.goto(path)
     const card = page.locator('.glory-product-card').filter({ hasText: listing.name })
-    const buy = card.getByRole('button', { name: `Buy now: ${listing.name}`, exact: true })
     const add = card.getByRole('button', { name: `Add to cart: ${listing.name}`, exact: true })
-    await expect(buy).toBeVisible({ timeout: 15000 })
-    const price = await card.locator('.glory-product-card-prices').boundingBox()
-    const buyBounds = await buy.boundingBox()
+    await expect(add).toBeVisible({ timeout: 15000 })
+    await expect(card.locator('.glory-card-purchase-actions').getByRole('button')).toHaveCount(1)
+    const price = await card.locator('.glory-product-card-price').boundingBox()
     const addBounds = await add.boundingBox()
-    expect(buyBounds.y).toBeGreaterThan(price.y + price.height)
-    expect(addBounds.y).toBeGreaterThan(buyBounds.y + buyBounds.height)
+    expect(addBounds.y).toBeGreaterThan(price.y + price.height)
     if (path === '/products') await expect(page.getByRole('button', { name: 'Sold out conditioner is out of stock', exact: true })).toBeDisabled()
     await add.click()
     const notice = page.getByRole('status').filter({ hasText: 'Added to cart' })
     await expect(notice).toBeVisible()
-    await page.getByRole('button', { name: 'Dismiss cart notification' }).click()
-    await buy.click()
-    await expect(page).toHaveURL(/\/checkout\?product=launch-listing$/)
+    await page.getByRole('link', { name: 'View cart', exact: true }).click()
+    await page.getByRole('link', { name: 'Go to checkout' }).click()
+    await expect(page).toHaveURL(/\/checkout$/)
     await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
     await expect(page.getByText(listing.name, { exact: true })).toBeVisible()
     await expect(page.getByText('Online payments are currently unavailable.')).toBeVisible()
   }
 })
 
-test('buy now and add to cart work on mobile without a seller contact action', async ({ page }) => {
+test('product details lead through the cart on mobile without a seller contact action', async ({ page }) => {
   await installMocks(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`/products/${listing._id}`)
@@ -554,6 +596,7 @@ test('buy now and add to cart work on mobile without a seller contact action', a
   expect((await photo.boundingBox()).width).toBeLessThanOrEqual(360)
   await expect(page.getByRole('button', { name: 'Contact seller' })).toHaveCount(0)
   const actions = page.getByRole('group', { name: 'Purchase options' })
+  await expect(actions.getByRole('button')).toHaveCount(1)
   await actions.getByRole('button', { name: 'Add to cart' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Added to cart' })).toBeVisible()
   await page.getByRole('link', { name: 'View cart', exact: true }).click()
@@ -567,7 +610,7 @@ test('buy now and add to cart work on mobile without a seller contact action', a
   await expect(page.getByText('Online payments are currently unavailable.')).toBeVisible()
 })
 
-test('buy now selects a variant independently of the cart', async ({ page }) => {
+test('adding a product with options opens the listing to select the cart variant', async ({ page }) => {
   const variants = [
     { _id: 'small', name: '100 ml', price: 14, countInStock: 0 },
     { _id: 'large', name: '250 ml', price: 28, countInStock: 2 },
@@ -575,14 +618,18 @@ test('buy now selects a variant independently of the cart', async ({ page }) => 
   await installMocks(page, { listings: [{ ...listing, variants }] })
   await page.route('**/api/products/' + listing._id, route => route.fulfill({ json: { ...listing, variants } }))
   await page.goto('/products')
-  await page.getByRole('button', { name: `Buy now: ${listing.name}`, exact: true }).click()
-  const option = page.getByLabel('Product option')
-  await expect(option).toBeVisible()
-  await expect(option.locator('option[value="small"]')).toHaveJSProperty('disabled', true)
-  await option.selectOption('large')
+  await page.getByRole('button', { name: `Add to cart: ${listing.name}`, exact: true }).click()
+  await expect(page).toHaveURL(/\/products\/launch-listing$/)
+  const options = page.getByRole('group', { name: 'Choose an option' })
+  await expect(options.getByRole('button', { name: '100 ml' })).toBeDisabled()
+  await options.getByRole('button', { name: '250 ml' }).click()
+  await page.getByRole('button', { name: 'Add to cart', exact: true }).click()
+  await page.goto('/checkout?product=launch-listing&variant=small')
+  await expect(page).toHaveURL(/\/cart$/)
   await expect(page.getByText('250 ml', { exact: true }).last()).toBeVisible()
+  await page.getByRole('link', { name: 'Go to checkout' }).click()
   await expect(page.getByRole('region', { name: 'Order summary' }).getByText('£28.00')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open cart with 0 items' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open cart with 1 item' })).toBeVisible()
 })
 
 test('mobile category row keeps its position when a filter changes', async ({ page }) => {

@@ -5764,6 +5764,8 @@ select:focus-visible,
   object-fit: cover;
 }
 
+.glory-product-primary-image.is-swipeable { touch-action: pan-y pinch-zoom; }
+
 .glory-product-wishlist {
   position: absolute;
   top: 16px;
@@ -5789,11 +5791,14 @@ select:focus-visible,
 }
 
 .glory-product-thumbnail-rail {
+  --photo-thumb-size: clamp(56px, 9vw, 70px);
   margin-top: 12px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
 
@@ -5802,26 +5807,32 @@ select:focus-visible,
 }
 
 .glory-product-thumbnail-rail button {
-  width: 72px;
-  height: 72px;
-  flex: 0 0 72px;
+  width: var(--photo-thumb-size);
+  height: var(--photo-thumb-size);
+  flex: 0 0 var(--photo-thumb-size);
   overflow: hidden;
-  border: 1px solid #ded9d4;
-  border-radius: 5px;
-  background: #f7f5f2;
-  padding: 0;
+  border: 2px solid #e4ded9;
+  border-radius: 6px;
+  background: #fff;
+  padding: 5px;
   cursor: pointer;
+  scroll-snap-align: start;
 }
 
-.glory-product-thumbnail-rail button.active {
-  border: 2px solid #111;
+.glory-product-thumbnail-rail button:is(:hover, [aria-pressed='true']) {
+  border-color: #8f2648;
+}
+
+.glory-product-thumbnail-rail button:focus-visible {
+  outline: 2px solid #8f2648;
+  outline-offset: -4px;
 }
 
 .glory-product-thumbnail-rail img {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .glory-product-purchase {
@@ -6013,8 +6024,6 @@ select:focus-visible,
 .glory-product-actions-v2 {
   margin-top: 26px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
 }
 
 .glory-product-actions-v2 button {
@@ -6038,12 +6047,6 @@ select:focus-visible,
 .glory-product-actions-v2 .is-primary:hover {
   border-color: #8f2648;
   background: #8f2648;
-}
-
-.glory-product-actions-v2 .is-secondary {
-  border: 1px solid #111;
-  background: #fff;
-  color: #111;
 }
 
 .glory-product-actions-v2 button:disabled {
@@ -6889,10 +6892,6 @@ select:focus-visible,
 
   .glory-product-purchase h1 {
     font-size: 39px;
-  }
-
-  .glory-product-actions-v2 {
-    grid-template-columns: 1fr;
   }
 
   .glory-product-tabs-section {

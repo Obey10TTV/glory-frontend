@@ -2064,7 +2064,8 @@ const SellerDashboardPage = () => {
               </div>
 
               <div>
-                  <label style={labelStyle}>Gallery Images</label>
+                <label style={labelStyle}>Gallery photos</label>
+                <small className='glory-dashboard-note'>Add clear back, side, and label photos to go with your main image.</small>
                 <div className='glory-gallery-uploader'>
                   {images.map((galleryImage, index) => (
                     <div key={galleryImage}>
@@ -2086,7 +2087,7 @@ const SellerDashboardPage = () => {
 
               <fieldset className='glory-listing-evidence-form'>
                 <legend>Evidence for Glory review</legend>
-                <p>These private fields support the listing review. Use the gallery for clear front, back, ingredient, barcode and label photos. Never put invoice numbers or identity documents in public images.</p>
+                <p>These private fields support the listing review. Never put invoice numbers or identity documents in public images.</p>
                 <div className='glory-form-grid'>
                   <div>
                     <label style={labelStyle} htmlFor='listing-condition'>Product condition</label>

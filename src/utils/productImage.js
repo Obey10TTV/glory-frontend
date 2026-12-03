@@ -45,10 +45,18 @@ const referencePhotos = {
     name: 'African Black Soap Body Wash',
     brand: 'Shea Moisture',
     image: '/images/products/shea-moisture-african-black-soap.webp',
+    label: 'Front of package',
     description: 'Calm & Clearing, 18 fl oz',
     source: 'https://world.openbeautyfacts.org/product/0764302026051',
     credit: 'smoothie-app via Open Beauty Facts',
     license: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    additionalPhotos: [
+      {
+        image: '/images/products/shea-moisture-african-black-soap-back.webp',
+        label: 'Back label and ingredients',
+        modification: 'Resized.',
+      },
+    ],
   },
 }
 
@@ -130,6 +138,31 @@ export const getProductOriginalImageUrl = (product) => (
   product?.imageProcessing?.originalImageUrl || product?.image || product?.images?.[0]
   || product?.variants?.find(variant => variant.image)?.image || ''
 )
+
+export const getProductDetailPhotos = (product) => {
+  const reference = getProductReferenceImage(product)
+  const unique = urls => [...new Set(urls.filter(Boolean))]
+  const primarySources = unique([
+    getProductImageUrl(product, 'detail'),
+    getProductOriginalImageUrl(product),
+    product.image,
+  ]).filter(url => url !== reference?.image)
+  const additionalSources = unique([
+    ...(product.images || []),
+    ...(product.variants || []).map(variant => variant.image),
+  ]).filter(url => !primarySources.includes(url))
+  const uploaded = additionalSources.map(src => ({ sources: [src] }))
+  if (primarySources.length) {
+    uploaded.unshift({ sources: primarySources, thumbnail: getProductImageUrl(product, 'thumbnail') })
+  }
+
+  const references = reference
+    ? [reference, ...(reference.additionalPhotos || []).map(photo => ({ ...reference, ...photo }))]
+      .map(photo => ({ sources: [photo.image], reference: photo }))
+    : []
+
+  return { uploaded, references }
+}
 
 export const getProductImageBackground = (product) => (
   PRODUCT_IMAGE_BACKGROUNDS[product?.imageProcessing?.presentationBackground] || PRODUCT_IMAGE_BACKGROUNDS.white

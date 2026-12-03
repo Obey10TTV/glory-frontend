@@ -1,11 +1,5 @@
 import { getProductCardImageUrl, getProductReferenceImage } from './productImage'
 
-export const checkoutPath = (id, variantId) => {
-  const params = new URLSearchParams({ product: id })
-  if (variantId) params.set('variant', variantId)
-  return `/checkout?${params}`
-}
-
 export const productCartItem = (product, variant) => {
   const image = variant?.image || getProductCardImageUrl(product)
   const reference = getProductReferenceImage(product)

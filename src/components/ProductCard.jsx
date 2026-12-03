@@ -6,7 +6,7 @@ import { isWishlisted, toggleWishlist } from '../utils/wishlist'
 import { getProductCardImageUrls, getProductReferenceImage } from '../utils/productImage'
 import { getMarket } from '../data/markets'
 import { useCart } from '../context/CartContext'
-import { checkoutPath, productCartItem } from '../utils/purchase'
+import { productCartItem } from '../utils/purchase'
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
 
 const ProductCard = ({ product, showMarket = false, compact = false }) => {
@@ -95,25 +95,15 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
           <button
             type='button'
             className='glory-product-buy-button'
-            onClick={() => navigate(checkoutPath(product._id))}
-            aria-label={isPreview ? `Catalogue preview: ${product.name}` : soldOut ? `${product.name} is out of stock` : `Buy now: ${product.name}`}
+            onClick={() => {
+              if (hasOptions) navigate(`/products/${product._id}`)
+              else addToCart(productCartItem(product))
+            }}
+            aria-label={isPreview ? `Catalogue preview: ${product.name}` : soldOut ? `${product.name} is out of stock` : `Add to cart: ${product.name}`}
             disabled={soldOut}
           >
-            {isPreview ? 'Catalogue preview' : soldOut ? 'Out of stock' : 'Buy now'}
+            {isPreview ? 'Catalogue preview' : soldOut ? 'Out of stock' : 'Add to cart'}
           </button>
-          {!soldOut && (
-            <button
-              type='button'
-              className='glory-product-buy-button is-secondary'
-              aria-label={`${hasOptions ? 'Choose options for' : 'Add to cart:'} ${product.name}`}
-              onClick={() => {
-                if (hasOptions) navigate(`/products/${product._id}`)
-                else addToCart(productCartItem(product))
-              }}
-            >
-              {hasOptions ? 'Choose options' : 'Add to cart'}
-            </button>
-          )}
         </div>
       </div>
     </article>
