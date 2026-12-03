@@ -942,7 +942,7 @@ test('seller listing photo count requires a main photo and two distinct gallery 
   await expect(page.getByText('Upload a main photo and at least two other photos of the same product before submitting.')).toBeVisible()
   await gallery.locator('input').setInputFiles([choosePhoto('front again'), choosePhoto('side')])
   await expect(count).toHaveText('3 photos uploaded · Minimum met')
-  await expect(gallery.getByRole('img')).toHaveCount(2)
+  await expect(gallery.getByRole('img', { name: /^Gallery \d+$/ })).toHaveCount(2)
   await gallery.getByRole('button', { name: 'Remove gallery image 2' }).click()
   await expect(count).toHaveText('2 of 3 required photos uploaded')
 })
