@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { FiArrowRight, FiSearch } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiChevronDown, FiSearch } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import SponsoredBrandFeature from '../components/SponsoredBrandFeature'
@@ -70,6 +70,58 @@ function BrandGrid({ entries, market }) {
   )
 }
 
+function SponsoredBrandRail({ campaigns }) {
+  const trackRef = useRef(null)
+  const [edges, setEdges] = useState({ previous: false, next: false })
+
+  useEffect(() => {
+    const track = trackRef.current
+    const updateEdges = () => setEdges({
+      previous: track.scrollLeft > 2,
+      next: track.scrollLeft < track.scrollWidth - track.clientWidth - 2
+    })
+    const resize = new ResizeObserver(updateEdges)
+    resize.observe(track)
+    track.addEventListener('scroll', updateEdges, { passive: true })
+    updateEdges()
+    return () => {
+      resize.disconnect()
+      track.removeEventListener('scroll', updateEdges)
+    }
+  }, [campaigns.length])
+
+  const scroll = (direction) => {
+    const track = trackRef.current
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap)
+    const distance = track.firstElementChild.getBoundingClientRect().width + gap
+    track.scrollBy({
+      left: distance * direction,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    })
+  }
+
+  return (
+    <section className='glory-brands-sponsor-band' aria-labelledby='brands-sponsored-row-title'>
+      <div className='glory-brands-section glory-brands-sponsor-heading'>
+        <h2 id='brands-sponsored-row-title'>Sponsored storefronts</h2>
+        {(edges.previous || edges.next) && (
+          <div className='glory-brands-ad-actions'>
+            <button type='button' onClick={() => scroll(-1)} disabled={!edges.previous} aria-label='Previous sponsored storefront'>
+              <FiArrowLeft size={18} aria-hidden='true' />
+            </button>
+            <button type='button' onClick={() => scroll(1)} disabled={!edges.next} aria-label='Next sponsored storefront'>
+              <FiArrowRight size={18} aria-hidden='true' />
+            </button>
+          </div>
+        )}
+      </div>
+      <div className='glory-brands-ad-track' ref={trackRef} role='group' aria-labelledby='brands-sponsored-row-title' tabIndex={0}>
+        {campaigns.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} />)}
+      </div>
+    </section>
+  )
+}
+
 export default function BrandsPage() {
   const { market } = useMarket()
   const [result, setResult] = useState(null)
@@ -117,15 +169,10 @@ export default function BrandsPage() {
           <img src='/images/editorial/seller-studio.webp' alt='' width='960' height='720' fetchPriority='high' />
         </header>
 
-        {(feature || promoted.length > 0) && (
-          <section className='glory-brands-section' aria-labelledby='brands-sponsored-title'>
-            <h2 id='brands-sponsored-title'>Sponsored storefronts</h2>
-            {feature && <SponsoredBrandFeature campaign={feature} market={market} />}
-            {promoted.length > 0 && (
-              <div className='glory-brands-ad-track' role='group' aria-label='More sponsored storefronts' tabIndex={0}>
-                {promoted.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} />)}
-              </div>
-            )}
+        {feature && (
+          <section className='glory-brands-section glory-brands-feature-section' aria-labelledby='brands-feature-title'>
+            <h2 id='brands-feature-title'>Sponsored brand feature</h2>
+            <SponsoredBrandFeature campaign={feature} market={market} />
           </section>
         )}
 
@@ -141,10 +188,13 @@ export default function BrandsPage() {
             </label>
             <label>
               <span>Beauty category</span>
-              <select value={selectedCategory} onChange={event => setCategory(event.target.value)}>
-                <option value=''>All categories</option>
-                {categories.map(item => <option key={item} value={item}>{item}</option>)}
-              </select>
+              <span className='glory-brands-select'>
+                <select value={selectedCategory} onChange={event => setCategory(event.target.value)}>
+                  <option value=''>All categories</option>
+                  {categories.map(item => <option key={item} value={item}>{item}</option>)}
+                </select>
+                <FiChevronDown size={17} aria-hidden='true' />
+              </span>
             </label>
           </div>
           {!current ? <p role='status'>Loading storefronts…</p> : current.error ? (
@@ -165,6 +215,8 @@ export default function BrandsPage() {
             </>
           )}
         </section>
+
+        {promoted.length > 0 && <SponsoredBrandRail campaigns={promoted} key={market.code} />}
 
         <section className='glory-brands-sell'>
           <div className='glory-brands-section'>

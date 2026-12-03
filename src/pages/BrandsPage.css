@@ -83,7 +83,7 @@
 
 .glory-brands-filters label { display: grid; gap: 5px; font-size: 13px; font-weight: 650; }
 .glory-brands-search { position: relative; }
-.glory-brands-filters svg { position: absolute; inset: 50% auto auto 12px; transform: translateY(-50%); pointer-events: none; }
+.glory-brands-search > svg { position: absolute; inset: 50% auto auto 12px; transform: translateY(-50%); pointer-events: none; }
 
 .glory-brands-filters :is(input, select) {
   width: 100%;
@@ -97,6 +97,27 @@
 }
 
 .glory-brands-filters input { padding-inline-start: 36px; }
+
+.glory-brands-select { position: relative; display: grid; }
+
+.glory-brands-select select {
+  appearance: none;
+  padding-inline-end: 46px;
+}
+
+.glory-brands-select > svg {
+  position: absolute;
+  inset: 50% 16px auto auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #5a3d49;
+}
+
+@media (forced-colors: active) {
+  .glory-brands-select select { appearance: auto; padding-inline-end: 12px; }
+  .glory-brands-select > svg { display: none; }
+}
+
 
 .glory-brands-page :is(a, button, input, select):focus-visible {
   outline: 2px solid #942a59;
@@ -152,16 +173,71 @@
 .glory-brand-card-copy p { margin: 5px 0 0; color: #594b52; font-size: .8rem; line-height: 1.35; }
 .glory-brand-card-copy > span { margin-top: 9px; display: inline-flex; gap: 5px; align-items: center; color: #7f3653; font-size: .83rem; font-weight: 750; }
 
-.glory-brands-ad-track {
+.glory-brands-feature-section .glory-brand-feature { margin-bottom: 0; }
+
+.glory-brands-sponsor-band {
+  padding-block: clamp(24px, 4vw, 54px);
+  background: #f2e4eb;
+}
+
+.glory-brands-sponsor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 0 18px;
+}
+
+.glory-brands-sponsor-heading h2 { margin: 0; }
+.glory-brands-ad-actions { display: flex; flex: none; gap: 6px; }
+
+.glory-brands-ad-actions button {
   display: grid;
-  gap: 14px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #b996a8;
+  border-radius: 50%;
+  background: #fff;
+  color: #573042;
+}
+
+.glory-brands-ad-actions button:disabled { opacity: .45; }
+.glory-brands-ad-actions button:not(:disabled):is(:hover, :focus-visible) { background: #f8cede; }
+
+.glory-brands-ad-track {
+  --brand-ad-gutter: max(16px, 3vw, calc((100% - 1600px) / 2));
+  display: grid;
+  gap: clamp(12px, 2vw, 24px);
   grid-auto-flow: column;
-  grid-auto-columns: clamp(225px, 33vw, 320px);
+  grid-auto-columns: clamp(270px, 55vw, 720px);
+  padding-inline: var(--brand-ad-gutter);
+  padding-bottom: 8px;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--brand-ad-gutter);
   scroll-snap-type: x proximity;
 }
 
 .glory-brands-ad-track > * { scroll-snap-align: start; }
+
+.glory-brands-ad-track .glory-sponsored-card-media {
+  height: auto;
+  aspect-ratio: 2 / 1;
+}
+
+.glory-brands-ad-track .glory-sponsored-card-media img {
+  position: absolute;
+  inset: 0;
+  padding: clamp(10px, 2vw, 24px);
+}
+
+.glory-brands-ad-track .glory-sponsored-card-content { padding: clamp(13px, 2vw, 24px); }
+.glory-brands-ad-track .glory-sponsored-card-content strong { font-size: clamp(1.125rem, 2.5vw, 1.6rem); }
+
+@media (max-width: 700px) {
+  .glory-brands-ad-track { grid-auto-columns: 84%; }
+}
 
 .glory-brands-sell { background: #f1dfe7; }
 .glory-brands-sell h2 { margin-bottom: 4px; }
