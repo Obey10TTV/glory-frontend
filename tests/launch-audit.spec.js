@@ -878,6 +878,11 @@ test('seller cutout preview recovers when the first processed image request is p
   const profile = makeSeller()
   const original = '/images/flags/gb.svg'
   const processed = '/test-seller-cutout.svg'
+  const cardImage = '/test-seller-cutout-card.svg'
+  const svg = {
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect x="10" y="10" width="20" height="20"/></svg>',
+  }
   await page.addInitScript(user => localStorage.setItem('gloryUser', JSON.stringify(user)), profile)
   await installMocks(page, { profile })
   await page.route('**/api/upload', route => route.fulfill({ json: {
@@ -886,19 +891,17 @@ test('seller cutout preview recovers when the first processed image request is p
       originalImageUrl: original,
       sourcePublicId: 'glory-store/products/launch-seller/test-image',
       processedImageUrl: processed,
-      cardImageUrl: processed,
+      cardImageUrl: cardImage,
       processingStatus: 'processing',
     }
   } }))
   let checks = 0
   await page.route('**/test-seller-cutout.svg', route => {
     checks++
-    if (checks === 1) return route.fulfill({ status: 423 })
-    return route.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect x="10" y="10" width="20" height="20"/></svg>'
-    })
+    if (checks === 1) return route.fulfill({ status: 423, headers: { 'cache-control': 'no-store' } })
+    return route.fulfill(svg)
   })
+  await page.route('**/test-seller-cutout-card.svg', route => route.fulfill(svg))
   await page.goto('/seller')
   await page.getByRole('button', { name: 'Add Listing', exact: true }).click()
   await page.locator('.glory-upload-box input').setInputFiles({

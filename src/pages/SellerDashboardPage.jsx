@@ -1246,7 +1246,7 @@ const SellerDashboardPage = () => {
           </div>
         </div>
 
-        {error && <Message type='error' text={error} />}
+        {error && !showProductForm && <Message type='error' text={error} />}
         {success && <Message type='success' text={success} />}
 
         <div className='glory-dashboard-stats'>
