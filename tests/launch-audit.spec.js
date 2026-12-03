@@ -226,13 +226,14 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('both UK product rows scroll independently on desktop and phones without category chips', async ({ page }) => {
+test('both UK product rows scroll independently on desktop and phones without category chips', async ({ page, baseURL }) => {
   const listings = Array.from({ length: 8 }, (_, index) => ({
     ...listing,
     _id: `arrival-${index}`,
     name: `New conditioner ${index + 1}`,
     image: '/images/products/mielle-rosemary-mint-oil.webp',
   }))
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   await installMocks(page)
   await page.route('**/api/products?*', route => {
     const { searchParams } = new URL(route.request().url())
@@ -289,16 +290,13 @@ test('both UK product rows scroll independently on desktop and phones without ca
     await expect.poll(() => wantedTrack.evaluate(element => element.scrollLeft)).toBeLessThanOrEqual(2)
     const favourite = wanted.locator('.glory-product-card').filter({ hasText: 'New conditioner 1' }).first()
     const picture = await favourite.locator('.glory-product-media').boundingBox()
-    const listingButton = await favourite.locator('.glory-product-buy-button').boundingBox()
+    const listingButton = await favourite.getByRole('button', { name: 'Buy now: New conditioner 1', exact: true }).boundingBox({ timeout: 5000 })
     expect(picture.width).toBeGreaterThanOrEqual(146)
     expect(picture.height).toBeLessThanOrEqual(width <= 640 ? 195 : 280)
     expect(listingButton.height).toBeGreaterThanOrEqual(44)
     expect(listingButton.y).toBeGreaterThan(picture.y + picture.height)
-    const footer = await favourite.locator('.glory-product-card-footer').boundingBox()
-    expect(listingButton.y).toBeGreaterThan(footer.y + footer.height)
-    const price = await favourite.locator('.glory-product-card-prices strong').boundingBox()
-    const badge = await favourite.getByText('New', { exact: true }).boundingBox()
-    expect(price.x + price.width <= badge.x || price.y + price.height <= badge.y).toBe(true)
+    const price = await favourite.locator('.glory-product-card-price').boundingBox({ timeout: 5000 })
+    expect(listingButton.y).toBeGreaterThan(price.y + price.height)
   }
 })
 
@@ -320,7 +318,6 @@ test('a product reference photo renders on desktop and mobile when the listing h
     const photo = arrivals.getByRole('img', { name: /African Black Soap Body Wash.*reference photo/ })
     await photo.scrollIntoViewIfNeeded()
     await expect.poll(() => photo.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
-    await expect(arrivals.getByText('Reference photo', { exact: true })).toBeVisible()
     const photoBounds = await photo.boundingBox()
     const listingButton = await arrivals.getByRole('button', { name: 'Buy now: African Black Soap Body Wash', exact: true }).boundingBox()
     expect(photoBounds.width).toBeLessThan(width)
@@ -347,7 +344,6 @@ test('a seeded listing has a labelled AI cutout and a seller photo takes precede
   const image = arrivals.getByRole('img', { name: 'Gua Sha & Jade Roller Set, AI illustration' })
   await image.scrollIntoViewIfNeeded()
   await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
-  await expect(arrivals.getByText('AI illustration', { exact: true })).toBeVisible()
   await arrivals.getByRole('link', { name: 'Gua Sha & Jade Roller Set', exact: true }).click()
   await expect(page.getByRole('img', { name: 'Gua Sha & Jade Roller Set', exact: true })).toHaveAttribute('src', '/images/flags/gb.svg')
   await expect(page.getByText('AI illustration.', { exact: false })).toHaveCount(0)

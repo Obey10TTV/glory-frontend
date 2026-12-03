@@ -124,6 +124,7 @@
 
 .glory-home-product-controls {
   position: absolute;
+  z-index: 2;
   inset: 38% calc(var(--glory-product-gutter) / 2) auto;
   display: flex;
   justify-content: space-between;
