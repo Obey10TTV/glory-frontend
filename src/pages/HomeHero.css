@@ -78,25 +78,97 @@
 
 .glory-opening-actions a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 
-.glory-home-brand-feature {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  align-items: center;
-  gap: clamp(18px, 4vw, 54px);
-  margin-bottom: clamp(24px, 4vw, 56px);
-  background: #fff;
+.glory-home-v3 .glory-opening-hero.has-sponsor {
+  padding-block: 16px 62px;
 }
 
-.glory-home-brand-feature-media { background: #30252d; }
-.glory-home-brand-feature-media :is(img, video) {
+.glory-hero-sponsor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+  align-items: center;
+  gap: clamp(16px, 4vw, 56px);
+  width: min(100%, 1320px);
+}
+
+.glory-hero-sponsor-media :is(img, video) {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
+  max-height: min(52vh, 460px);
   object-fit: contain;
 }
 
-.glory-home-brand-feature-copy { padding: 16px 20px; }
-.glory-home-brand-feature-copy h2 { margin: 6px 0 12px; }
+.glory-hero-sponsor-copy span {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid #c6b7c0;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.glory-hero-sponsor-copy h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 8px 0;
+  font: 700 clamp(1.25rem, 4vw, 2.6rem)/1.12 'Inter', sans-serif;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.glory-hero-sponsor-copy p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #f1e9ee;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.glory-hero-sponsor-copy a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.glory-opening-controls {
+  position: absolute;
+  inset: auto 0 10px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.glory-opening-controls button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #b8a8b2;
+  border-radius: 4px;
+  background: #28242b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  pointer-events: auto;
+}
+
+.glory-opening-controls button:is(:hover, :focus-visible) {
+  border-color: #f7d4e1;
+  color: #332530;
+  background: #f7d4e1;
+}
 
 @media (max-width: 760px) {
   .glory-home-v3 .glory-opening-hero {
@@ -104,5 +176,5 @@
     padding-inline: 16px;
   }
 
-  .glory-home-brand-feature { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .glory-hero-sponsor { grid-template-columns: minmax(0, 1fr); text-align: center; }
 }

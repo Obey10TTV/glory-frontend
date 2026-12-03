@@ -380,11 +380,12 @@ test('the opening hero uses a single artwork, wordmark and two links', async ({ 
     await expect(hero.getByRole('heading')).toHaveText('GLORY.')
     await expect(hero.getByRole('heading')).toHaveCSS('font-style', 'normal')
     await expect(hero.locator('img')).toHaveCount(1)
-    await expect.poll(() => hero.locator('img').evaluate(image => image.complete && image.naturalWidth > 0 ? image.currentSrc : '')).toContain('glory-opening-diptych-mobile.webp')
+    await expect.poll(() => hero.locator('img').evaluate(image => image.complete && image.naturalWidth > 0 ? image.currentSrc : '')).toContain((region === 'ca' ? 'glory-opening-diptych' : 'glory-opening-' + region) + '-mobile.webp')
     await expect(hero.getByRole('link')).toHaveCount(2)
     await expect(hero.getByRole('link', { name: 'Shop Beauty' })).toHaveAttribute('href', '/products')
     await expect(hero.getByRole('link', { name: 'Start Selling' })).toHaveAttribute('href', '/sell-on-glory')
     await expect(hero.locator('p, video, [role="tablist"]')).toHaveCount(0)
+    await expect(hero.getByRole('button', { name: 'Show sponsored feature' })).toHaveCount(0)
   }
 })
 

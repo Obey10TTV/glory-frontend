@@ -217,6 +217,9 @@ test('homepage feature and second-section ads open the seller storefront with Gl
     { id: 'basic', tier: 'basic', placement: 'homepage_featured', listing: { ...listing, name: 'Rose Face Mist' } },
     { id: 'premium', tier: 'premium', placement: 'homepage_hero', listing, creative: {
       type: 'image', headline: 'The Ava Beauty edit', mediaUrl: '/images/home/uk-ritual-hero.webp'
+    } },
+    { id: 'premium-2', tier: 'premium', placement: 'homepage_hero', listing, creative: {
+      type: 'image', headline: 'The evening beauty edit', mediaUrl: '/images/home/uk-makeup-hero.webp'
     } }
   ])
   await page.setViewportSize({ width: 390, height: 844 })
@@ -235,8 +238,19 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   await expect(page.getByText('Contact seller', { exact: true })).toHaveCount(0)
 
   await page.goto('/gb')
-  const feature = page.getByRole('article', { name: 'Sponsored homepage feature' })
+  const hero = page.locator('.glory-opening-hero')
+  const feature = hero.getByRole('article', { name: 'Sponsored homepage feature' })
+  await expect(hero.getByRole('link', { name: 'Shop Beauty' })).toBeVisible()
+  await expect(feature).toHaveCount(0)
+  await hero.getByRole('button', { name: 'Show sponsored feature' }).click()
   await expect(feature.getByRole('heading', { name: 'The Ava Beauty edit' })).toBeVisible()
+  await expect(feature).toHaveCount(1)
+  await hero.getByRole('button', { name: 'Show Glory' }).click()
+  await expect(hero.getByRole('link', { name: 'Shop Beauty' })).toBeVisible()
+  await expect(feature).toHaveCount(0)
+  await hero.getByRole('button', { name: 'Show sponsored feature' }).click()
+  await expect(feature.getByRole('heading', { name: 'The Ava Beauty edit' })).toBeVisible()
+  await expect(feature).toHaveCount(1)
   await feature.getByRole('link', { name: 'Visit Ava Beauty storefront' }).click()
   await expect(page.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
 })

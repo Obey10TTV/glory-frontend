@@ -1,5 +1,5 @@
 import './HomeSellerBand.css'
-import './HomeHero.css'
+import HomeHero from './HomeHero'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -15,8 +15,6 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import SponsoredCampaignCard from '../components/SponsoredCampaignCard'
-import { sellerStorefrontPath } from '../utils/sellerStorefront'
-import { getProductCardImageUrl } from '../utils/productImage'
 import Loader from '../components/Loader'
 import { getHomepagePromotions, getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
@@ -213,30 +211,6 @@ const SkincareFilm = ({ poster, reducedMotion }) => {
   )
 }
 
-const SponsoredHomepageFeature = ({ campaign, market }) => {
-  const { creative, listing } = campaign
-  const name = listing.seller?.sellerProfile?.storeName || listing.brand || 'Glory seller'
-  const storefront = sellerStorefrontPath(listing, market.code)
-
-  return (
-    <article className='glory-home-brand-feature' aria-label='Sponsored homepage feature'>
-      <div className='glory-home-brand-feature-media'>
-        {creative.type === 'image'
-          ? <Link to={storefront} aria-label={'Visit ' + name + ' storefront'}><img src={creative.mediaUrl} alt='' loading='lazy' /></Link>
-          : <video controls playsInline preload='none' poster={getProductCardImageUrl(listing) || market.hero.media} aria-label={name + ' promotional video'} src={creative.mediaUrl} />}
-      </div>
-      <div className='glory-home-brand-feature-copy'>
-        <span>Ad</span>
-        <h2>{creative.headline || name}</h2>
-        {creative.copy && <p>{creative.copy}</p>}
-        <Link className='glory-home-text-link' to={storefront}>
-          Shop {name} <FiArrowRight size={16} aria-hidden='true' />
-        </Link>
-      </div>
-    </article>
-  )
-}
-
 const HomePage = () => {
   const navigate = useNavigate()
   const { market } = useMarket()
@@ -252,7 +226,7 @@ const HomePage = () => {
   )), [regionalContent])
   const sponsoredCampaigns = sponsoredResult?.marketCode === market.code ? sponsoredResult.items : emptyRail
   const rowCampaigns = useMemo(() => sponsoredCampaigns.filter(item => item.placement !== 'homepage_hero'), [sponsoredCampaigns])
-  const sponsoredHero = sponsoredCampaigns.find(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl && item.listing)
+  const heroCampaign = sponsoredCampaigns.find(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl && item.listing)
   const advertisingPath = `/advertise?market=${market.code}`
 
   const loadProducts = useCallback(async () => {
@@ -373,33 +347,14 @@ const HomePage = () => {
       <Navbar />
 
       <main>
-        <section className='glory-home-stage glory-opening-hero' aria-labelledby='glory-opening-title'>
-          <picture>
-            <source media='(max-width: 760px)' srcSet='/images/home/glory-opening-diptych-mobile.webp' />
-            <img
-              src='/images/home/glory-opening-diptych.webp'
-              alt=''
-              width='1672'
-              height='941'
-              fetchPriority='high'
-            />
-          </picture>
-          <div className='glory-opening-copy'>
-            <h1 id='glory-opening-title'>GLORY.</h1>
-            <div className='glory-opening-actions'>
-              <Link to='/products'>Shop Beauty</Link>
-              <Link to='/sell-on-glory'>Start Selling</Link>
-            </div>
-          </div>
-        </section>
+        <HomeHero key={market.code} market={market} campaign={heroCampaign} reducedMotion={reducedMotion} />
 
         <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
           <div className='glory-home-shell-v3'>
-            {sponsoredHero && <SponsoredHomepageFeature campaign={sponsoredHero} market={market} />}
             <div className='glory-home-section-heading-v3'>
               <div>
-                <h2 id='glory-sponsored-title'>{sponsoredHero || rowCampaigns.length ? 'Sponsored storefronts' : 'Feature your storefront'}</h2>
-                {!sponsoredHero && !rowCampaigns.length && <p>Glory sellers can book a homepage brand feature or a spot in the sponsored row.</p>}
+                <h2 id='glory-sponsored-title'>{rowCampaigns.length ? 'Sponsored storefronts' : 'Feature your storefront'}</h2>
+                {!rowCampaigns.length && <p>Glory sellers can book a homepage brand feature or a spot in the sponsored row.</p>}
               </div>
               <Link className='glory-home-text-link' to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
             </div>
