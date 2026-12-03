@@ -21,6 +21,7 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const SellerDashboardPage = lazy(() => import('./pages/SellerDashboardPage'))
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
+const BrandsPage = lazy(() => import('./pages/BrandsPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const InfoPage = lazy(() => import('./pages/InfoPage'))
 const SellerPricingPage = lazy(() => import('./pages/SellerPricingPage'))
@@ -92,6 +93,7 @@ function AppContent() {
             <Route path='/ca' element={<HomePage />} />
             <Route path='/coming-soon/:marketSlug' element={<ComingSoonPage />} />
             <Route path='/products' element={<ProductsPage />} />
+            <Route path='/brands' element={<BrandsPage />} />
             <Route path='/brands/:brand' element={<ProductsPage />} />
             <Route path='/storefront/:sellerId' element={<SellerStorefrontPage />} />
             <Route path='/products/:id' element={<ProductDetailPage />} />

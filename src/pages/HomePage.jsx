@@ -16,7 +16,9 @@ import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import SponsoredCampaignCard from '../components/SponsoredCampaignCard'
 import Loader from '../components/Loader'
-import { getHomepagePromotions, getProducts } from '../api'
+import SponsoredBrandFeature from '../components/SponsoredBrandFeature'
+import useHomepageCampaigns from '../context/useHomepageCampaigns'
+import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { useMarket } from '../context/MarketContext'
 
 const emptyRail = []
@@ -215,7 +217,6 @@ const HomePage = () => {
   const navigate = useNavigate()
   const { market } = useMarket()
   const [products, setProducts] = useState([])
-  const [sponsoredResult, setSponsoredResult] = useState(null)
   const [loading, setLoading] = useState(true)
   const [catalogError, setCatalogError] = useState('')
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -224,7 +225,7 @@ const HomePage = () => {
   const regionalDepartments = useMemo(() => categoryTiles.filter((category) => (
     regionalContent.departmentNames.includes(category.name)
   )), [regionalContent])
-  const sponsoredCampaigns = sponsoredResult?.marketCode === market.code ? sponsoredResult.items : emptyRail
+  const sponsoredCampaigns = useHomepageCampaigns(market.code)
   const rowCampaigns = useMemo(() => sponsoredCampaigns.filter(item => item.placement !== 'homepage_hero'), [sponsoredCampaigns])
   const heroCampaign = sponsoredCampaigns.find(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl && item.listing)
   const advertisingPath = `/advertise?market=${market.code}`
@@ -235,16 +236,9 @@ const HomePage = () => {
     catalogueRequest.current = controller
     setLoading(true)
     try {
-      const params = { market: market.code, limit: 48 }
-      const options = { timeout: 12000, signal: controller.signal }
-      const { data } = await getProducts(params, options)
-      const listings = new Map((Array.isArray(data) ? data : (data.items || [])).map(product => [product._id, product]))
-      for (let page = 2; page <= data.pagination?.pages; page++) {
-        const result = await getProducts({ ...params, page }, options)
-        for (const product of result.data.items || []) listings.set(product._id, product)
-      }
+      const listings = await loadMarketCatalogue(market.code, controller.signal)
       if (controller.signal.aborted) return
-      setProducts([...listings.values()])
+      setProducts(listings)
       setCatalogError('')
     } catch {
       if (controller.signal.aborted) return
@@ -253,23 +247,6 @@ const HomePage = () => {
     } finally {
       if (!controller.signal.aborted) setLoading(false)
     }
-  }, [market.code])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    getHomepagePromotions({ market: market.code }, controller.signal)
-      .then(({ data }) => {
-        if (controller.signal.aborted) return
-        const items = Array.isArray(data?.items) ? data.items : emptyRail
-        setSponsoredResult({
-          marketCode: market.code,
-          items: items.filter(item => item?.listing).map(item => ({ ...item, marketCode: market.code }))
-        })
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setSponsoredResult(null)
-      })
-    return () => controller.abort()
   }, [market.code])
 
   useEffect(() => {
@@ -347,17 +324,18 @@ const HomePage = () => {
       <Navbar />
 
       <main>
-        <HomeHero key={market.code} market={market} campaign={heroCampaign} reducedMotion={reducedMotion} />
+        <HomeHero market={market} />
 
         <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
           <div className='glory-home-shell-v3'>
             <div className='glory-home-section-heading-v3'>
               <div>
-                <h2 id='glory-sponsored-title'>{rowCampaigns.length ? 'Sponsored storefronts' : 'Feature your storefront'}</h2>
-                {!rowCampaigns.length && <p>Glory sellers can book a homepage brand feature or a spot in the sponsored row.</p>}
+                <h2 id='glory-sponsored-title'>{heroCampaign || rowCampaigns.length ? 'Sponsored storefronts' : 'Feature your storefront'}</h2>
+                {!heroCampaign && !rowCampaigns.length && <p>Show your brand on the homepage and Shop Brands.</p>}
               </div>
               <Link className='glory-home-text-link' to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
             </div>
+            {heroCampaign && <SponsoredBrandFeature campaign={heroCampaign} market={market} />}
             {rowCampaigns.length > 0 && <HomeProductRail key={market.code} campaigns={rowCampaigns} />}
           </div>
         </section>

@@ -12,9 +12,9 @@ import { formatMinorCurrency } from '../utils/currency'
 import './AdvertisePage.css'
 
 const groups = [
-  { placement: 'homepage_hero', label: 'Homepage brand feature', copy: 'Feature a reviewed image or short video in the homepage hero’s shared sponsored slot and link to your storefront.' },
-  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Feature a product in the row below the hero. Shoppers can open your storefront from the card.' },
-  { placement: 'homepage_video', label: 'Video in the sponsored row', copy: 'Invite shoppers from the sponsored row to your storefront, where they can watch your reviewed video.' }
+  { placement: 'homepage_hero', label: 'Featured storefront', copy: 'Run a reviewed image or video below the homepage hero and in the sponsored area on Shop Brands.' },
+  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Feature a storefront card on the homepage and Shop Brands.' },
+  { placement: 'homepage_video', label: 'Video in the sponsored row', copy: 'Show a sponsored card on both pages and let shoppers watch your reviewed video on your storefront.' }
 ]
 
 export default function AdvertisePage() {
@@ -47,7 +47,7 @@ export default function AdvertisePage() {
         <header className='glory-editorial-split'>
           <div className='glory-editorial-copy'>
             <h1 className='glory-advertise-title'>Advertise on Glory</h1>
-            <p>Give shoppers a direct route from the Glory homepage to your own beauty storefront.</p>
+            <p>Give shoppers a direct route from the homepage and Shop Brands to your own Glory storefront.</p>
             <Link className='glory-editorial-action' to={start('choose')}>Build your storefront <FiArrowRight aria-hidden='true' /></Link>
           </div>
           <img className='glory-editorial-photo' src='/images/home/us-colour-panels-hero.webp' alt='' width='1920' height='819' />

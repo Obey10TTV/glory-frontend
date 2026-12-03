@@ -1672,7 +1672,7 @@ const SellerDashboardPage = () => {
                   <p>
                     {homepagePromotionPlan.requiresCreative
                       ? homepagePromotionPlan.placement === 'homepage_hero'
-                        ? `Upload one 16:9 image or silent video for a clearly labelled feature in Glory's shared sponsored hero slot for ${homepagePromotionPlan.durationDays} days.`
+                        ? `Upload one 16:9 image or silent video for a clearly labelled feature below the homepage hero and on Shop Brands for ${homepagePromotionPlan.durationDays} days.`
                         : `Submit a video for review, then run it as a clearly labelled Sponsored campaign for ${homepagePromotionPlan.durationDays} days.`
                       : `Feature one approved listing in Glory's Sponsored homepage edit for ${homepagePromotionPlan.durationDays} days.`}
                     {' '}Paid placement never changes your verification status or organic ranking.
@@ -1783,7 +1783,7 @@ const SellerDashboardPage = () => {
                           {videoCreative.mediaUrl && (videoCreative.mediaType === 'image'
                             ? <img className='glory-hero-creative-preview' src={videoCreative.mediaUrl} alt='Campaign creative preview' />
                             : <video src={videoCreative.mediaUrl} muted controls playsInline preload='metadata' />)}
-                          {homepagePromotionPlan.placement === 'homepage_hero' && <small>Hero creatives are presented in a 16:9 frame in the homepage hero. Keep important text and faces away from the outer edges.</small>}
+                          {homepagePromotionPlan.placement === 'homepage_hero' && <small>Hero creatives are presented in a 16:9 frame on the homepage and Shop Brands. Keep important text and faces away from the outer edges.</small>}
                           <label className='glory-creative-safety-declaration'>
                             <input
                               type='checkbox'
