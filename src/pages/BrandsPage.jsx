@@ -28,7 +28,7 @@ const collectBrands = (products, market) => {
   for (const product of products) {
     const seller = product.seller
     const id = seller?._id || seller
-    const name = seller?.sellerProfile?.storeName || seller?.sellerProfile?.brandName || product.brand
+    const name = seller?.sellerProfile?.storeName?.trim() || seller?.sellerProfile?.brandName?.trim()
     const hasStore = typeof id === 'string' && id.length > 0 && Boolean(name)
     if (hasStore) addProduct(stores, id, name, sellerStorefrontPath(product, market.code), 'Visit storefront', product)
     if (product.brand && (!hasStore || product.brand.toLocaleLowerCase(market.locale) !== name.toLocaleLowerCase(market.locale))) {
