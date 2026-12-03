@@ -53,6 +53,9 @@ import { categoryProductTypes, productTypesForCategory } from '../utils/catalogT
 import { ACTIVE_MARKETS } from '../data/markets'
 import { PRODUCT_IMAGE_BACKGROUNDS } from '../utils/productImage'
 
+const MIN_PRODUCT_PHOTOS = 3
+const MAX_GALLERY_PHOTOS = 6
+
 const emptySellerProfile = {
   marketCode: 'GB',
   brandName: '',
@@ -223,6 +226,8 @@ const SellerDashboardPage = () => {
   const [videoUploading, setVideoUploading] = useState(false)
 
   const categories = Object.keys(categoryProductTypes)
+  const galleryPhotos = [...new Set(images.filter(photo => photo && photo !== image))]
+  const productPhotoCount = galleryPhotos.length + Number(Boolean(image))
 
   useEffect(() => {
     if (requestedCampaign && !loading) {
@@ -677,19 +682,18 @@ const SellerDashboardPage = () => {
   }, [showProductForm, processingStatus, processedImageUrl, cardImageUrl])
 
   const handleGalleryUpload = async (event) => {
-    const files = Array.from(event.target.files || []).slice(0, Math.max(0, 6 - images.length))
+    const files = Array.from(event.target.files || []).slice(0, Math.max(0, MAX_GALLERY_PHOTOS - galleryPhotos.length))
     if (!files.length) return
+    event.target.value = ''
     setUploading(true)
     setError('')
     try {
-      const uploadedUrls = []
       for (const file of files) {
         const formData = new FormData()
         formData.append('image', file)
         const { data } = await uploadImage(formData)
-        uploadedUrls.push(data.url)
+        setImages(current => [...new Set([...current, data.url])])
       }
-      setImages(current => [...current, ...uploadedUrls].slice(0, 6))
     } catch (err) {
       setError(err.response?.data?.message || 'Gallery upload failed')
     } finally {
@@ -712,8 +716,12 @@ const SellerDashboardPage = () => {
     const listingBrand = sellerProfile.brandName.trim() || sellerProfile.storeName.trim()
 
     const benefitList = keyBenefits.split('\n').map(item => item.trim()).filter(Boolean).slice(0, 8)
-    if (!name || !price || description.trim().length < 40 || !category || !listingBrand || !productType || !countryOfOrigin || countInStock === '' || !image || images.length < 1 || benefitList.length < 2) {
-      return { error: 'Complete the required listing details, add two benefits, and upload a primary plus gallery image.' }
+    if (!image || productPhotoCount < MIN_PRODUCT_PHOTOS) {
+      return { error: 'Upload a main photo and at least two other photos of the same product before submitting.' }
+    }
+
+    if (!name || !price || description.trim().length < 40 || !category || !listingBrand || !productType || !countryOfOrigin || countInStock === '' || benefitList.length < 2) {
+      return { error: 'Complete the required listing details and add at least two benefits.' }
     }
 
     if (!listingEvidence.batchCode.trim() || !listingEvidence.responsiblePersonName.trim() || !listingEvidence.supplierInvoiceAvailable || !listingEvidence.packagingPhotosConfirmed || !listingEvidence.declarationAccepted) {
@@ -756,7 +764,7 @@ const SellerDashboardPage = () => {
         lowStockThreshold: numericLowStockThreshold,
         image,
         imageProcessing,
-        images,
+        images: galleryPhotos,
         acceptedPaymentMethods: listingPaymentMethods,
         listingEvidence: {
           condition: listingEvidence.condition,
@@ -2063,11 +2071,18 @@ const SellerDashboardPage = () => {
                 )}
               </div>
 
-              <div>
-                <label style={labelStyle}>Gallery photos</label>
-                <small className='glory-dashboard-note'>Add clear back, side, and label photos to go with your main image.</small>
+              <div role='group' aria-labelledby='listing-gallery-title' aria-describedby='listing-gallery-help listing-photo-count'>
+                <strong id='listing-gallery-title' style={labelStyle}>Gallery photos</strong>
+                <p id='listing-gallery-help' className='glory-form-help'>
+                  Upload at least three photos of the exact product: a main front photo, a back photo, and a side photo. A fourth close-up of the label is recommended.
+                </p>
+                <p id='listing-photo-count' className='glory-form-help' role='status'>
+                  {productPhotoCount < MIN_PRODUCT_PHOTOS
+                    ? `${productPhotoCount} of ${MIN_PRODUCT_PHOTOS} required photos uploaded`
+                    : `${productPhotoCount} photos uploaded · Minimum met`}
+                </p>
                 <div className='glory-gallery-uploader'>
-                  {images.map((galleryImage, index) => (
+                  {galleryPhotos.map((galleryImage, index) => (
                     <div key={galleryImage}>
                       <img src={galleryImage} alt={`Gallery ${index + 1}`} />
                       <button type='button' onClick={() => setImages(current => current.filter(item => item !== galleryImage))} aria-label={`Remove gallery image ${index + 1}`}>
@@ -2075,7 +2090,7 @@ const SellerDashboardPage = () => {
                       </button>
                     </div>
                   ))}
-                  {images.length < 6 && (
+                  {galleryPhotos.length < MAX_GALLERY_PHOTOS && (
                     <label>
                       <FiPlus size={19} />
                       <span>{uploading ? 'Uploading' : 'Add photos'}</span>
@@ -2174,7 +2189,7 @@ const SellerDashboardPage = () => {
                     checked={listingEvidence.packagingPhotosConfirmed}
                     onChange={event => setListingEvidence(current => ({ ...current, packagingPhotosConfirmed: event.target.checked }))}
                   />
-                  <span>I confirm these are photos of the exact product, shade and size I sell. The gallery shows its packaging, labels and batch or lot code clearly.</span>
+                  <span>I confirm these photos show the exact product, shade and size I sell from different angles. The packaging, labels and batch or lot code are clear.</span>
                 </label>
                 <label className='glory-listing-evidence-check'>
                   <input

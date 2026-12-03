@@ -351,22 +351,26 @@ test('product thumbnails switch between unique seller photos and handle missing 
   await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   const front = '/images/flags/gb.svg'
   const back = '/images/flags/ca.svg'
+  const side = '/images/flags/us.svg'
   const broken = '/images/products/test-photo-missing.webp'
   await installMocks(page)
   await page.route('**/api/products/' + listing._id, route => route.fulfill({ json: {
-    ...listing, image: front, images: [front, back, broken],
+    ...listing, image: front, images: [front, back, broken, side],
   } }))
   await page.route('**/test-photo-missing.webp', route => route.fulfill({ status: 404 }))
   await page.goto('/products/' + listing._id)
   const gallery = page.getByRole('group', { name: 'Product photos' })
   const mainPhoto = page.locator('#glory-product-main-photo img')
-  await expect(gallery.getByRole('button')).toHaveCount(2)
+  await expect(gallery.getByRole('button')).toHaveCount(3)
   await expect(mainPhoto).toHaveAttribute('src', front)
   const backThumb = gallery.getByRole('button', { name: 'View product image 2' })
   await backThumb.focus()
   await page.keyboard.press('Enter')
   await expect(backThumb).toHaveAttribute('aria-pressed', 'true')
   await expect(mainPhoto).toHaveAttribute('src', back)
+  const sideThumb = gallery.getByRole('button', { name: 'View product image 3' })
+  await sideThumb.click()
+  await expect(mainPhoto).toHaveAttribute('src', side)
 })
 
 test('a seeded listing has a labelled AI cutout and a seller photo takes precedence', async ({ page }) => {
@@ -906,6 +910,38 @@ test('seller cutout preview recovers when the first processed image request is p
   await expect(page.getByRole('img', { name: 'Glory optimised product preview' })).toBeVisible({ timeout: 12000 })
   await expect(page.getByRole('button', { name: 'Reprocess image' })).toBeEnabled()
   expect(checks).toBeGreaterThanOrEqual(2)
+})
+
+test('seller listing photo count requires a main photo and two distinct gallery photos', async ({ page }) => {
+  const profile = makeSeller()
+  await page.addInitScript(user => localStorage.setItem('gloryUser', JSON.stringify(user)), profile)
+  await installMocks(page, { profile })
+  const uploads = ['gb', 'us', 'gb', 'ca']
+  await page.route('**/api/upload', route => route.fulfill({
+    json: { url: `/images/flags/${uploads.shift()}.svg` },
+  }))
+  const choosePhoto = name => ({
+    name: name + '.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(name),
+  })
+
+  await page.goto('/seller')
+  await page.getByRole('button', { name: 'Add Listing', exact: true }).click()
+  const gallery = page.getByRole('group', { name: 'Gallery photos' })
+  const count = gallery.getByRole('status')
+  await expect(count).toHaveText('0 of 3 required photos uploaded')
+  await page.locator('.glory-upload-box input').setInputFiles(choosePhoto('front'))
+  await expect(count).toHaveText('1 of 3 required photos uploaded')
+  await gallery.locator('input').setInputFiles(choosePhoto('back'))
+  await expect(count).toHaveText('2 of 3 required photos uploaded')
+  await page.getByRole('button', { name: 'Submit Listing for Review' }).click()
+  await expect(page.getByText('Upload a main photo and at least two other photos of the same product before submitting.')).toBeVisible()
+  await gallery.locator('input').setInputFiles([choosePhoto('front again'), choosePhoto('side')])
+  await expect(count).toHaveText('3 photos uploaded · Minimum met')
+  await expect(gallery.getByRole('img')).toHaveCount(2)
+  await gallery.getByRole('button', { name: 'Remove gallery image 2' }).click()
+  await expect(count).toHaveText('2 of 3 required photos uploaded')
 })
 
 test('unverified seller is gated while verified seller sees plans and cancelled checkout state', async ({ page }) => {
