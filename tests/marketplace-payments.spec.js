@@ -224,7 +224,7 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   ])
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/gb')
+  await page.goto('/gb', { waitUntil: 'domcontentloaded' })
   const adRail = page.getByRole('group', { name: 'Scrollable sponsored promotions' })
   await expect(adRail.locator('.glory-sponsored-card')).toHaveCount(2, { timeout: 15000 })
   expect(await adRail.evaluate(rail => rail.scrollWidth > rail.clientWidth)).toBe(true)
@@ -237,7 +237,7 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   await expect(page.getByRole('link', { name: 'Contact Glory support' })).toHaveAttribute('href', '/contact')
   await expect(page.getByText('Contact seller', { exact: true })).toHaveCount(0)
 
-  await page.goto('/gb')
+  await page.goto('/gb', { waitUntil: 'domcontentloaded' })
   const hero = page.locator('.glory-opening-hero')
   const homepageFeature = page.getByRole('article', { name: 'Sponsored storefront feature' })
   await expect(hero.getByRole('link', { name: 'Shop Brands' })).toBeVisible()
