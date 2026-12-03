@@ -1128,12 +1128,12 @@ const SellerDashboardPage = () => {
     ? Math.max(100, homepagePromotionPlan.feeMinor - Math.floor(homepagePromotionPlan.feeMinor * promotionDiscountBps / 10000))
     : 0
   const activeHomepagePromotion = promotions.find((promotion) => (
-    promotion.placement === 'homepage_featured'
+    promotion.planCode === homepagePromotionPlan?.code
     && promotion.status === 'active'
     && new Date(promotion.endsAt).getTime() > Date.now()
   ))
   const scheduledHomepagePromotion = promotions.find((promotion) => (
-    promotion.placement === 'homepage_featured'
+    promotion.planCode === homepagePromotionPlan?.code
     && promotion.status === 'scheduled'
     && new Date(promotion.endsAt).getTime() > Date.now()
   ))
@@ -1660,7 +1660,7 @@ const SellerDashboardPage = () => {
                 <span><FiTrendingUp size={18} /></span>
                 <div>
                   <strong>Homepage advertising</strong>
-                  <small>Listing spotlights and reviewed video campaigns</small>
+                  <small>Hero slides, storefront cards and reviewed video campaigns</small>
                 </div>
               </div>
               {homepagePromotionPlan ? (
@@ -1672,14 +1672,15 @@ const SellerDashboardPage = () => {
                   <p>
                     {homepagePromotionPlan.requiresCreative
                       ? homepagePromotionPlan.placement === 'homepage_hero'
-                        ? `Upload one 16:9 image or silent video for a clearly labelled feature below the homepage hero and on Shop Brands for ${homepagePromotionPlan.durationDays} days.`
+                        ? `Upload one 16:9 image or silent video for a labelled slide in the homepage hero carousel and a card on Shop Brands for ${homepagePromotionPlan.durationDays} days.`
                         : `Submit a video for review, then run it as a clearly labelled Sponsored campaign for ${homepagePromotionPlan.durationDays} days.`
-                      : `Feature one approved listing in Glory's Sponsored homepage edit for ${homepagePromotionPlan.durationDays} days.`}
+                      : `Feature one approved listing in the sponsored row below the homepage hero and on Shop Brands for ${homepagePromotionPlan.durationDays} days.`}
                     {' '}Paid placement never changes your verification status or organic ranking.
                   </p>
                   {activeHomepagePromotion && (
                     <span className='glory-commerce-status is-paid'>
-                      Live until {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(activeHomepagePromotion.endsAt))}
+                      {Date.parse(activeHomepagePromotion.endsAt) - Date.now() <= 48 * 60 * 60 * 1000 ? 'Ending soon · ' : 'Live until '}
+                      {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(activeHomepagePromotion.endsAt))}
                     </span>
                   )}
                   {scheduledHomepagePromotion && (

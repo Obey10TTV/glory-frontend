@@ -6,6 +6,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import { StorefrontSeo } from '../components/Seo'
+import useCampaignClock from '../context/useCampaignClock'
 import { getMarket } from '../data/markets'
 import { storefrontThemeClass } from '../utils/sellerStorefront'
 import './SellerStorefrontPage.css'
@@ -19,7 +20,9 @@ const SellerStorefrontPage = () => {
   const [result, setResult] = useState(null)
   const current = result?.key === requestKey ? result : null
   const { store, items, pagination, error } = current || {}
-  const promotion = store?.promotion
+  const expiresAt = Date.parse(store?.promotion?.endsAt)
+  const now = useCampaignClock(expiresAt)
+  const promotion = !store?.promotion?.endsAt || expiresAt > now ? store?.promotion : null
 
   useEffect(() => {
     const controller = new AbortController()

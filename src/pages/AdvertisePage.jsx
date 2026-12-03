@@ -12,8 +12,8 @@ import { formatMinorCurrency } from '../utils/currency'
 import './AdvertisePage.css'
 
 const groups = [
-  { placement: 'homepage_hero', label: 'Featured storefront', copy: 'Feature a reviewed image or video below the homepage hero and get a featured storefront card on Shop Brands.' },
-  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Feature a storefront card on the homepage and on Shop Brands.' },
+  { placement: 'homepage_hero', label: 'Homepage hero carousel', copy: 'Run a reviewed image or video as a sponsored slide after the Glory opening image, with a card on Shop Brands.' },
+  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Run a large storefront card in the homepage’s second section and on Shop Brands.' },
   { placement: 'homepage_video', label: 'Video in the sponsored row', copy: 'Show a storefront card on both pages and let shoppers watch your reviewed video on your storefront.' }
 ]
 
@@ -57,7 +57,7 @@ export default function AdvertisePage() {
           <div className='glory-advertise-placement-heading'>
             <div>
               <h2 id='advertising-placements-title'>Choose a placement</h2>
-              <p>Prices are for one campaign in your seller marketplace.</p>
+              <p>Prices are for one fixed-length campaign in your seller marketplace. Campaigns end automatically.</p>
             </div>
             {user?.isSeller
               ? <span>{market.name} · {market.currency}</span>
@@ -100,7 +100,7 @@ export default function AdvertisePage() {
           <ol>
             <li>Create a free seller account and save your storefront.</li>
             <li>Complete seller verification and any applicable activation fee. Get an in-stock product approved.</li>
-            <li>Book a one-time campaign. Glory reviews hero and video creative before payment.</li>
+            <li>Pick an available start date. Glory reviews hero and video creative before requesting a one-time payment.</li>
           </ol>
           <Link to='/paid-promotion-terms'>Read the advertising policy</Link>
         </section>

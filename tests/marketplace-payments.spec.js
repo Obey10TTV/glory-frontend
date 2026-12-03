@@ -206,7 +206,7 @@ test('homepage clearly labels active paid placement as sponsored', async ({ page
   await expect(sponsoredSection).toBeVisible({ timeout: 15000 })
   await expect(sponsoredSection.getByRole('heading', { name: 'Sponsored storefronts' })).toBeVisible()
   await expect(sponsoredSection.getByText('Ad', { exact: true })).toHaveText('Ad')
-  await expect(sponsoredSection.getByText('Barrier Repair Serum', { exact: true })).toBeVisible()
+  await expect(sponsoredSection.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
   expect((await sponsoredSection.locator('.glory-home-product-track').boundingBox()).width).toBe(390)
 })
 
@@ -228,7 +228,12 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   const adRail = page.getByRole('group', { name: 'Scrollable sponsored promotions' })
   await expect(adRail.locator('.glory-sponsored-card')).toHaveCount(9, { timeout: 15000 })
   expect(await adRail.evaluate(rail => rail.scrollWidth > rail.clientWidth)).toBe(true)
-  expect(await adRail.evaluate(rail => rail.closest('section').previousElementSibling.classList.contains('glory-home-stage'))).toBe(true)
+  expect(await adRail.evaluate(rail => rail.closest('section').previousElementSibling.classList.contains('glory-opening-slider'))).toBe(true)
+  const categories = page.getByRole('region', { name: 'Shop by category' })
+  await expect(categories.getByRole('link', { name: 'Shop Wigs' })).toHaveAttribute('href', '/products?category=Haircare&q=wig')
+  await expect(categories.getByRole('link', { name: 'Shop Lashes' })).toHaveAttribute('href', '/products?category=Lashes')
+  await expect(categories.getByRole('link', { name: 'Shop Creams' })).toHaveAttribute('href', '/products?category=Body+Care&q=cream')
+  expect((await adRail.locator('.glory-sponsored-card').first().boundingBox()).width).toBeGreaterThan(250)
   await adRail.getByRole('link').first().click()
   await expect(page).toHaveURL(/\/storefront\/605bcca50301b661a8a5d930\?market=GB$/)
   await expect(page.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
@@ -245,6 +250,13 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   await expect(homepageFeature.getByRole('heading', { name: 'The Ava Beauty edit' })).toBeVisible()
   await expect(homepageFeature).toHaveCount(1)
   await expect(homepageFeature.getByRole('link', { name: 'Visit Ava Beauty storefront' })).toHaveAttribute('href', '/storefront/605bcca50301b661a8a5d930?market=GB')
+  const slides = page.getByRole('navigation', { name: 'Homepage hero slides' })
+  const heroTrack = page.locator('.glory-opening-track')
+  await expect.poll(() => heroTrack.evaluate(track => track.scrollLeft)).toBe(0)
+  await slides.getByRole('button', { name: 'Ava Beauty · Ad' }).click()
+  await expect.poll(() => heroTrack.evaluate(track => track.scrollLeft)).toBe(390)
+  await slides.getByRole('button', { name: 'Glory', exact: true }).click()
+  await expect.poll(() => heroTrack.evaluate(track => track.scrollLeft)).toBe(0)
 
   await page.route('**/api/products?*', route => route.fulfill({ json: {
     items: [listing, { ...listing, _id: 'same-seller', name: 'Second listing' }, { ...approvedListing, _id: 'legacy-listing', brand: 'Catalogue Beauty' }]
@@ -285,6 +297,34 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   await storeLink.click()
   await expect(page).toHaveURL(/\/storefront\/605bcca50301b661a8a5d930\?market=GB$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Ava Beauty', exact: true })).toBeVisible()
+})
+
+test('expired campaigns leave the opening slider and sponsored row without a reload', async ({ page }) => {
+  const now = new Date('2030-01-03T10:00:00Z')
+  await page.clock.install({ time: now })
+  const endsAt = new Date(now.getTime() + 60_000).toISOString()
+  const listing = approvedListing
+  const hero = (id, headline, expiry) => ({
+    id, listing, placement: 'homepage_hero', endsAt: expiry,
+    creative: { type: 'image', headline, mediaUrl: '/images/home/uk-ritual-hero.webp' },
+  })
+  await installApiMocks(page, customer, [
+    hero('first', 'Ending campaign', endsAt),
+    hero('second', 'Ongoing campaign', '2030-01-05T10:00:00Z'),
+    { id: 'row', placement: 'homepage_featured', listing, endsAt },
+  ])
+  await page.goto('/gb')
+  const track = page.locator('.glory-opening-track')
+  const ending = track.getByRole('heading', { name: 'Ending campaign' })
+  const ongoing = track.getByRole('heading', { name: 'Ongoing campaign' })
+  const row = page.locator('.glory-home-sponsored .glory-sponsored-card')
+  await expect(ending).toHaveCount(1)
+  await expect(ongoing).toHaveCount(1)
+  await expect(row).toHaveCount(1)
+  await page.clock.fastForward(61_000)
+  await expect(ending).toHaveCount(0)
+  await expect(ongoing).toHaveCount(1)
+  await expect(row).toHaveCount(0)
 })
 
 test('empty checkout links buyers back to the catalogue', async ({ page }) => {

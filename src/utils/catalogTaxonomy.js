@@ -6,7 +6,7 @@ export const categoryProductTypes = Object.freeze({
   Haircare: [
     'Shampoo', 'Conditioner', 'Leave-in Conditioner', 'Hair Oil',
     'Hair Mask', 'Scalp Treatment', 'Growth Serum', 'Styling Product',
-    'Heat Protectant', 'Hair Colour', 'Other Haircare'
+    'Heat Protectant', 'Hair Colour', 'Wig', 'Hair Extensions', 'Other Haircare'
   ],
   Makeup: [
     'Foundation', 'Concealer', 'Powder', 'Blush', 'Bronzer',
@@ -22,7 +22,7 @@ export const categoryProductTypes = Object.freeze({
     'Lash Adhesive', 'Lash Care', 'Other Lashes'
   ],
   'Body Care': [
-    'Body Wash', 'Body Lotion', 'Body Butter', 'Body Scrub',
+    'Body Wash', 'Body Lotion', 'Body Butter', 'Body Cream', 'Body Scrub',
     'Deodorant', 'Hand Care', 'Other Body Care'
   ],
   'Body Liquid': [

@@ -84,3 +84,68 @@
     padding-inline: 16px;
   }
 }
+.glory-opening-slider { --opening-height: clamp(410px, 45vw, 670px); }
+
+.glory-opening-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.glory-opening-track > * { min-width: 0; scroll-snap-align: start; }
+.glory-opening-track .glory-opening-hero,
+.glory-opening-track .glory-brand-feature { min-height: var(--opening-height); }
+
+.glory-opening-track .glory-brand-feature { margin: 0; border-radius: 0; }
+
+.glory-opening-track .glory-brand-feature:has(img) {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  isolation: isolate;
+}
+
+.glory-opening-track .glory-brand-feature:has(img) > * { grid-area: 1 / 1; }
+.glory-opening-track .glory-brand-feature:has(img) .glory-brand-feature-media { align-self: stretch; }
+.glory-opening-track .glory-brand-feature-media a { display: block; height: 100%; }
+.glory-opening-track .glory-brand-feature-media a:focus-visible { outline: 3px solid #f1a9c6; outline-offset: -5px; }
+.glory-opening-track .glory-brand-feature-media img {
+  height: var(--opening-height);
+  object-fit: cover;
+}
+
+.glory-opening-track .glory-brand-feature:has(img) .glory-brand-feature-copy {
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(transparent, #130b10e6 45%);
+}
+
+.glory-opening-track .glory-brand-feature-copy a { pointer-events: auto; }
+
+.glory-opening-slide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  padding: 4px 16px;
+}
+
+.glory-opening-slide-controls button {
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 0;
+  background: transparent;
+  color: #512b3d;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.glory-opening-slide-controls button:is(:hover, :focus-visible) { color: #92284f; }
+
+@media (max-width: 760px) {
+  .glory-opening-slider { --opening-height: clamp(380px, 112vw, 620px); }
+  .glory-opening-track .glory-brand-feature-media img { object-fit: contain; object-position: center top; }
+}

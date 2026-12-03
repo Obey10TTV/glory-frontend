@@ -1,27 +1,45 @@
 import { useEffect, useState } from 'react'
 import { getHomepagePromotions } from '../api'
+import useCampaignClock from './useCampaignClock'
 
 const noCampaigns = []
+const refreshDelay = 60_000
 
 export default function useHomepageCampaigns(marketCode) {
   const [result, setResult] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
-    getHomepagePromotions({ market: marketCode }, controller.signal)
-      .then(({ data }) => {
+    let timer
+
+    const refresh = async () => {
+      try {
+        const { data } = await getHomepagePromotions({ market: marketCode }, controller.signal)
         if (controller.signal.aborted) return
         const items = Array.isArray(data?.items) ? data.items : noCampaigns
         setResult({
           marketCode,
-          items: items.filter(item => item?.listing).map(item => ({ ...item, marketCode }))
+          items: items.filter(item => item?.listing).map(item => ({
+            ...item, marketCode, expiry: item.endsAt ? Date.parse(item.endsAt) : Infinity,
+          })),
         })
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setResult(null)
-      })
-    return () => controller.abort()
+      } catch {
+        // An interrupted refresh must not erase campaigns with time remaining.
+      } finally {
+        if (!controller.signal.aborted) timer = setTimeout(refresh, refreshDelay)
+      }
+    }
+
+    refresh()
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
   }, [marketCode])
 
-  return result?.marketCode === marketCode ? result.items : noCampaigns
+  const items = result?.marketCode === marketCode ? result.items : noCampaigns
+  const now = Date.now()
+  const nextExpiry = Math.min(...items.filter(item => item.expiry > now).map(item => item.expiry))
+  const currentTime = useCampaignClock(nextExpiry)
+  return items.filter(item => item.expiry > currentTime)
 }

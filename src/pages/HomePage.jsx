@@ -1,4 +1,5 @@
 import './HomeSellerBand.css'
+import './HomePlacements.css'
 import HomeHero from './HomeHero'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -16,7 +17,6 @@ import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import SponsoredCampaignCard from '../components/SponsoredCampaignCard'
 import Loader from '../components/Loader'
-import SponsoredBrandFeature from '../components/SponsoredBrandFeature'
 import useHomepageCampaigns from '../context/useHomepageCampaigns'
 import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { useMarket } from '../context/MarketContext'
@@ -57,7 +57,7 @@ const HomeProductRail = ({ products = emptyRail, campaigns = emptyRail }) => {
   return (
     <div className='glory-home-product-rail'>
       <div className={`glory-home-product-track${sponsored ? ' glory-sponsored-track' : ''}`} id={trackId} ref={trackRef} tabIndex={0} role='group' aria-label={sponsored ? 'Scrollable sponsored promotions' : 'Scrollable products'}>
-        {sponsored ? campaigns.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} />)
+        {sponsored ? campaigns.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} featured />)
           : products.map(product => <ProductCard key={product._id} product={product} compact />)}
       </div>
       {(edges.previous || edges.next) && (
@@ -75,87 +75,32 @@ const HomeProductRail = ({ products = emptyRail, campaigns = emptyRail }) => {
 }
 
 const categoryTiles = [
-  {
-    name: 'Skincare',
-    note: 'Barrier, glow, SPF',
-    image: 'https://images.pexels.com/photos/6724440/pexels-photo-6724440.jpeg?auto=compress&cs=tinysrgb&w=720',
-    imagePosition: 'center 38%',
-  },
-  {
-    name: 'Makeup',
-    note: 'Complexion to lip',
-    image: 'https://images.pexels.com/photos/2688991/pexels-photo-2688991.jpeg?auto=compress&cs=tinysrgb&w=720',
-    imagePosition: 'center 48%',
-  },
-  {
-    name: 'Haircare',
-    note: 'Wash day ready',
-    image: 'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=720',
-    imagePosition: 'center 42%',
-  },
-  {
-    name: 'Nails',
-    note: 'Salon finish',
-    image: 'https://images.pexels.com/photos/3997391/pexels-photo-3997391.jpeg?auto=compress&cs=tinysrgb&w=720',
-    imagePosition: 'center 48%',
-  },
-  {
-    name: 'Lashes',
-    note: 'Soft to dramatic',
-    image: 'https://images.pexels.com/photos/3373738/pexels-photo-3373738.jpeg?auto=compress&cs=tinysrgb&w=720',
-    imagePosition: 'center 34%',
-  },
-  {
-    name: 'Fragrance',
-    note: 'Signature scents',
-    image: 'https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=720',
-    imagePosition: 'center 50%',
-  },
+  { name: 'Wigs', category: 'Haircare', query: 'wig', art: 'wig' },
+  { name: 'Lashes', category: 'Lashes', image: '/images/products/illustrations/magnetic-lash-kit.webp' },
+  { name: 'Creams', category: 'Body Care', query: 'cream', image: '/images/products/illustrations/shea-butter-body-cream.webp' },
+  { name: 'Haircare', category: 'Haircare', image: '/images/home/uk-beauty-gallery/uk-haircare-texture.webp' },
+  { name: 'Press-on nails', category: 'Nails', type: 'Press-on Nails', art: 'nails' },
+  { name: 'Fragrance', category: 'Fragrance', art: 'fragrance' },
 ]
 
-const ukDepartments = [
-  {
-    name: 'Skincare',
-    image: '/images/home/uk-beauty-gallery/uk-skincare-ritual.webp',
-    imagePosition: 'center 59%',
-  },
-  {
-    name: 'Makeup',
-    image: '/images/home/uk-beauty-gallery/uk-makeup-colour.webp',
-    imagePosition: 'center 49%',
-  },
-  {
-    name: 'Haircare',
-    image: '/images/home/uk-beauty-gallery/uk-haircare-texture.webp',
-    imagePosition: 'center 36%',
-  },
-]
+const categoryPath = ({ category, type, query }) => '/products?' + new URLSearchParams({
+  category, ...(type && { productType: type }), ...(query && { q: query }),
+})
 
 const marketSectionContent = {
   GB: {
-    departmentLayout: 'category-strip',
-    departmentTitle: 'Shop by category',
-    departmentNames: ['Skincare', 'Makeup', 'Haircare'],
     newInEyebrow: 'New to the UK edit',
     newInTitle: 'The latest on the shelf.',
     newInCopy: 'New independent labels, everyday essentials and colour worth a second look.',
     newInLabel: 'Shop the UK edit'
   },
   US: {
-    departmentLayout: 'studio',
-    departmentEyebrow: 'The colour studio',
-    departmentTitle: 'Expression starts here.',
-    departmentNames: ['Makeup', 'Haircare', 'Nails', 'Lashes'],
     newInEyebrow: 'Trending in the US',
     newInTitle: 'The beauty conversation, now.',
     newInCopy: 'A quick read on the newest independent products, textures and colour stories.',
     newInLabel: 'View the US edit'
   },
   CA: {
-    departmentLayout: 'seasonal',
-    departmentEyebrow: 'The Canadian ritual',
-    departmentTitle: 'Care for every season.',
-    departmentNames: ['Skincare', 'Haircare', 'Fragrance'],
     newInEyebrow: 'New in Canada',
     newInTitle: 'A softer kind of new.',
     newInCopy: 'Considered skincare, haircare and small luxuries from independent Canadian sellers.',
@@ -167,12 +112,12 @@ const HOME_PRODUCT_LIMIT = 12
 
 const editorialStories = [
   {
-    title: 'The skin barrier edit',
-    copy: 'Cleansers, treatment and protective layers that support your skin without asking it to be anything else.',
-    label: 'Skincare',
-    category: 'Skincare',
-    image: 'https://images.pexels.com/photos/6724440/pexels-photo-6724440.jpeg?auto=compress&cs=tinysrgb&w=1200',
-    imagePosition: 'center 38%',
+    title: 'Find your signature scent',
+    copy: 'Explore fragrances for everyday wear and special occasions.',
+    label: 'Fragrance',
+    category: 'Fragrance',
+    image: 'https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    imagePosition: 'center',
     tone: 'paper',
   },
   {
@@ -222,12 +167,9 @@ const HomePage = () => {
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const catalogueRequest = useRef(null)
   const regionalContent = marketSectionContent[market.code] || marketSectionContent.GB
-  const regionalDepartments = useMemo(() => categoryTiles.filter((category) => (
-    regionalContent.departmentNames.includes(category.name)
-  )), [regionalContent])
   const sponsoredCampaigns = useHomepageCampaigns(market.code)
-  const rowCampaigns = useMemo(() => sponsoredCampaigns.filter(item => item.placement !== 'homepage_hero'), [sponsoredCampaigns])
-  const heroCampaign = sponsoredCampaigns.find(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl && item.listing)
+  const heroCampaigns = sponsoredCampaigns.filter(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl)
+  const rowCampaigns = sponsoredCampaigns.filter(item => item.placement === 'homepage_featured' || item.placement === 'homepage_video')
   const advertisingPath = `/advertise?market=${market.code}`
 
   const loadProducts = useCallback(async () => {
@@ -266,12 +208,6 @@ const HomePage = () => {
     () => products.slice().sort((a, b) => getProductTime(b) - getProductTime(a)),
     [products],
   )
-
-  const categoryCounts = useMemo(() => sortedProducts.reduce((counts, product) => {
-    if (!product.category) return counts
-    counts[product.category] = (counts[product.category] || 0) + 1
-    return counts
-  }, {}), [sortedProducts])
 
   const bestsellerProducts = useMemo(() => sortedProducts
     .slice()
@@ -324,85 +260,45 @@ const HomePage = () => {
       <Navbar />
 
       <main>
-        <HomeHero market={market} />
+        <HomeHero key={market.code} market={market} campaigns={heroCampaigns} />
 
         <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
-          <div className='glory-home-shell-v3'>
-            <div className='glory-home-section-heading-v3'>
-              <div>
-                <h2 id='glory-sponsored-title'>{heroCampaign || rowCampaigns.length ? 'Sponsored storefronts' : 'Feature your storefront'}</h2>
-                {!heroCampaign && !rowCampaigns.length && <p>Show your brand on the homepage and Shop Brands.</p>}
+          {rowCampaigns.length ? (
+            <div className='glory-home-shell-v3'>
+              <div className='glory-home-section-heading-v3'>
+                <h2 id='glory-sponsored-title'>Sponsored storefronts</h2>
+                <Link className='glory-home-text-link' to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
               </div>
-              <Link className='glory-home-text-link' to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
+              <HomeProductRail key={market.code} campaigns={rowCampaigns} />
             </div>
-            {heroCampaign && <SponsoredBrandFeature campaign={heroCampaign} market={market} />}
-            {rowCampaigns.length > 0 && <HomeProductRail key={market.code} campaigns={rowCampaigns} />}
-          </div>
+          ) : (
+            <div className='glory-home-ad-invitation'>
+              <img src='/images/home/fragrance-film-poster.webp' alt='' loading='lazy' />
+              <div>
+                <h2 id='glory-sponsored-title'>Feature your storefront</h2>
+                <p>Show your brand on the homepage and Shop Brands.</p>
+                <Link to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
+              </div>
+            </div>
+          )}
         </section>
 
-        <section className={`glory-home-section-v3 glory-home-departments is-${regionalContent.departmentLayout}`} aria-labelledby='glory-departments-title'>
+        <section className='glory-home-section-v3 glory-home-categories' aria-labelledby='glory-departments-title'>
           <div className='glory-home-shell-v3'>
             <div className='glory-home-section-heading-v3'>
-              <div>
-                {regionalContent.departmentEyebrow && <span className='glory-home-kicker'>{regionalContent.departmentEyebrow}</span>}
-                <h2 id='glory-departments-title'>{regionalContent.departmentTitle}</h2>
-              </div>
-              <button type='button' className='glory-home-text-link' onClick={() => navigate('/products')}>
-                {market.code === 'GB' ? 'Shop all' : 'Shop everything'}
-                <FiArrowRight size={16} aria-hidden='true' />
-              </button>
+              <h2 id='glory-departments-title'>Shop by category</h2>
+              <Link className='glory-home-text-link' to='/products'>Shop all <FiArrowRight size={16} aria-hidden='true' /></Link>
             </div>
-
-            {market.code === 'GB' ? (
-              <div className='glory-uk-category-strip'>
-                {ukDepartments.map((category) => (
-                  <Link
-                    key={category.name}
-                    className='glory-uk-category-tile'
-                    to={`/products?category=${encodeURIComponent(category.name)}`}
-                    aria-label={`Shop ${category.name}`}
-                  >
-                    <img
-                      src={category.image}
-                      alt=''
-                      loading='lazy'
-                      width='768'
-                      height='1152'
-                      style={{ objectPosition: category.imagePosition }}
-                    />
-                    <span className='glory-uk-category-label'>
-                      <strong>{category.name}</strong>
-                      <FiArrowRight size={17} aria-hidden='true' />
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className='glory-home-department-rail'>
-                {regionalDepartments.map((category) => (
-                  <button
-                    key={category.name}
-                    type='button'
-                    className='glory-home-department'
-                    onClick={() => shopCategory(category.name)}
-                    aria-label={`Shop ${category.name}`}
-                  >
-                    <span className='glory-home-department-image'>
-                      <img
-                        src={category.image}
-                        alt=''
-                        loading='lazy'
-                        width='480'
-                        height='480'
-                        style={{ objectPosition: category.imagePosition }}
-                      />
-                    </span>
-                    <strong>{category.name}</strong>
-                    <small>{categoryCounts[category.name] ? `${categoryCounts[category.name]} products` : category.note}</small>
-                  </button>
-                ))}
-              </div>
-            )}
+          </div>
+          <div className='glory-home-category-track' role='group' aria-label='Scrollable beauty categories' tabIndex={0}>
+            {categoryTiles.map(tile => (
+              <Link key={tile.name} to={categoryPath(tile)} aria-label={'Shop ' + tile.name}>
+                <span className={'glory-home-category-media' + (tile.art ? ' is-' + tile.art : '')}>
+                  {tile.image && <img src={tile.image} alt='' loading='lazy' />}
+                </span>
+                <span className='glory-featured-brand-name'>{tile.name}</span>
+              </Link>
+            ))}
           </div>
         </section>
 
@@ -472,8 +368,8 @@ const HomePage = () => {
               <span className='glory-home-kicker'>Glory in motion</span>
               <h2 id='glory-motion-title'>Take your time with it.</h2>
               <p>Beauty is personal. Discover products, people and routines with room to linger.</p>
-              <button type='button' onClick={() => navigate('/products?category=Skincare')}>
-                Explore skincare
+              <button type='button' onClick={() => navigate('/products')}>
+                Explore all beauty
                 <FiArrowRight size={17} aria-hidden='true' />
               </button>
             </div>

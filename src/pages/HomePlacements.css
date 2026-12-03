@@ -1,0 +1,131 @@
+.glory-home-ad-invitation {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  background: #f7e8eb;
+  color: #281b23;
+}
+
+.glory-home-ad-invitation img {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  max-height: 310px;
+  object-fit: cover;
+}
+
+.glory-home-ad-invitation > div { align-self: center; padding: clamp(20px, 5vw, 65px); }
+.glory-home-ad-invitation h2 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.1rem); }
+.glory-home-ad-invitation p { margin: 10px 0; }
+.glory-home-ad-invitation a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: #74334e;
+  font-weight: 750;
+  text-decoration: underline;
+}
+.glory-home-ad-invitation a:is(:hover, :focus-visible) { color: #a63a64; }
+
+.glory-home-v3 .glory-home-sponsored .glory-sponsored-track {
+  grid-auto-columns: minmax(360px, 36%);
+  gap: clamp(12px, 1.2vw, 20px);
+}
+
+.glory-sponsored-track .glory-sponsored-card {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.glory-sponsored-track .glory-sponsored-card-media,
+.glory-home-category-media {
+  position: relative;
+  display: block;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.glory-sponsored-track .glory-sponsored-card-media img,
+.glory-home-category-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glory-sponsored-track .glory-sponsored-card-media img.glory-featured-brand-creative {
+  padding: 0;
+  object-fit: cover;
+}
+
+.glory-sponsored-track .glory-featured-brand-ad {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: white;
+  background: #33202d;
+  font-weight: 700;
+}
+
+.glory-home-v3 .glory-featured-brand-name {
+  display: block;
+  margin: 10px 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 750;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.glory-home-category-track {
+  --category-gutter: clamp(16px, 3vw, 56px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(210px, 22%);
+  gap: clamp(12px, 1.6vw, 22px);
+  padding: 4px var(--category-gutter) 14px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--category-gutter);
+}
+
+.glory-home-category-track a {
+  min-width: 0;
+  scroll-snap-align: start;
+  color: #281b23;
+  text-decoration: none;
+}
+
+.glory-home-category-media { background-color: #eee4e4; }
+.glory-home-category-media img { object-fit: cover; }
+
+.glory-home-category-media:has(img[src*="/illustrations/"]) img {
+  object-fit: contain;
+  padding: 10px;
+}
+
+.glory-home-category-media:is(.is-nails, .is-wig, .is-fragrance) {
+  background-image: url('/images/editorial/brands-beauty-previews.webp');
+  background-size: 200% 200%;
+}
+
+.glory-home-category-media.is-wig { background-position: 0 100%; }
+.glory-home-category-media.is-fragrance { background-position: 100% 0; }
+
+.glory-home-category-track a:is(:hover, :focus-visible) .glory-home-category-media,
+.glory-sponsored-track a:is(:hover, :focus-visible) .glory-sponsored-card-media {
+  outline: 3px solid #a63a64;
+  outline-offset: -3px;
+}
+
+@media (max-width: 760px) {
+  .glory-home-ad-invitation { grid-template-columns: minmax(0, 1fr); }
+  .glory-home-ad-invitation img { height: 200px; }
+  .glory-home-v3 .glory-home-sponsored .glory-sponsored-track { grid-auto-columns: clamp(215px, 74%, 420px); }
+  .glory-home-category-track { grid-auto-columns: clamp(185px, 58%, 270px); }
+}
