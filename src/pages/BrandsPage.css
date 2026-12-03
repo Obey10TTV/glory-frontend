@@ -152,28 +152,53 @@
 
 .glory-brands-feature-track > * { scroll-snap-align: start; min-width: 0; }
 
-.glory-brand-preview-card a {
+.glory-brands-feature-track .glory-sponsored-card {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.glory-brands-feature-track > article > a {
   display: block;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid #e7d7da;
-  border-radius: 8px;
-  background: #fff;
   color: #281b23;
   text-decoration: none;
 }
 
-.glory-brand-preview-card a:is(:hover, :focus-visible) { background: #fae7ed; }
-.glory-brand-preview-photo,
-.glory-brands-feature-track .glory-sponsored-card-media {
+.glory-brands-feature-track > article > a:focus-visible { outline: none; }
+
+.glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media) {
+  position: relative;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media)::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #c45d83;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.glory-brands-feature-track a:focus-visible :is(.glory-brand-preview-photo, .glory-sponsored-card-media)::after {
+  box-shadow: inset 0 0 0 3px #8e2b56, inset 0 0 0 5px #fff;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .glory-brands-feature-track a:hover :is(.glory-brand-preview-photo, .glory-sponsored-card-media)::after { opacity: 1; }
 }
 
 .glory-brand-preview-photo {
   background-color: #eadfe3;
-  background-image: url('/images/editorial/brands-founder-previews.webp');
+  background-image: url('/images/editorial/brands-beauty-previews.webp');
   background-size: 200% 200%;
 }
 
@@ -183,7 +208,7 @@
 .glory-brand-preview-photo.is-preview-3 { background-position: 100% 100%; }
 
 .glory-brand-preview-photo:is(.is-preview-4, .is-preview-5, .is-preview-6, .is-preview-7) {
-  background-image: url('/images/editorial/brands-founder-previews-continued.webp');
+  background-image: url('/images/editorial/brands-beauty-previews-continued.webp');
 }
 
 .glory-brand-preview-photo.is-preview-4 { background-position: 0 0; }
@@ -192,19 +217,29 @@
 .glory-brand-preview-photo.is-preview-7 { background-position: 100% 100%; }
 
 .glory-brands-feature-track .glory-sponsored-card-media img { position: absolute; inset: 0; }
-.glory-brands-feature-track .glory-sponsored-card { position: relative; }
-.glory-brands-feature-track .glory-sponsored-card-content > span:first-child {
-  position: absolute;
+.glory-brands-feature-track .glory-sponsored-card-media img.glory-featured-brand-creative {
+  padding: 0;
+  object-fit: cover;
+}
+.glory-brands-feature-track .glory-featured-brand-ad {
   inset: 12px auto auto 12px;
   padding: 4px 8px;
   border-radius: 4px;
   background: #33202d;
   color: white;
+  font-weight: 700;
 }
-.glory-brand-preview-copy { padding: 14px; }
-.glory-brand-preview-copy h2 { margin: 0; font-size: clamp(1.05rem, 2.15vw, 1.35rem); }
-.glory-brand-preview-copy p { margin: 4px 0 7px; color: #594b52; font-size: .875rem; }
-.glory-brand-preview-copy span { display: inline-flex; gap: 6px; align-items: center; color: #77344f; font-size: .85rem; font-weight: 700; }
+.glory-featured-brand-name {
+  margin: 10px 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 750;
+  line-height: 1.25;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media)::after { transition: none; }
+}
 
 @media (max-width: 880px) {
   .glory-brands-feature-track { grid-auto-columns: clamp(215px, 72%, 420px); }

@@ -258,7 +258,11 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   const adTiles = sponsoredRow.getByRole('group', { name: 'Sponsored storefronts' })
   await expect(featureRegion.locator('.glory-sponsored-card')).toHaveCount(8)
   await expect(featureRegion.locator('.glory-brand-preview-card')).toHaveCount(0)
-  await expect(featureRegion.getByRole('link').first()).toHaveAttribute('href', '/storefront/605bcca50301b661a8a5d930?market=GB')
+  const featuredAd = featureRegion.getByRole('link').first()
+  await expect(featuredAd).toHaveAttribute('href', '/storefront/605bcca50301b661a8a5d930?market=GB')
+  await expect(featuredAd.getByText('Ad', { exact: true })).toBeVisible()
+  await expect(featuredAd.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
+  await expect(featuredAd.getByText('Shop storefront', { exact: true })).toHaveCount(0)
   expect((await featureRegion.boundingBox()).y).toBeLessThan((await directory.boundingBox()).y)
   expect((await sponsoredRow.boundingBox()).y).toBeGreaterThan((await directory.boundingBox()).y)
   await expect(adTiles.locator('.glory-sponsored-card')).toHaveCount(2)
@@ -280,7 +284,7 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   await expect(directory.getByRole('link', { name: /Catalogue Beauty.*Browse products/ })).toHaveCount(0)
   await storeLink.click()
   await expect(page).toHaveURL(/\/storefront\/605bcca50301b661a8a5d930\?market=GB$/)
-  await expect(page.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ava Beauty', exact: true })).toBeVisible()
 })
 
 test('empty checkout links buyers back to the catalogue', async ({ page }) => {

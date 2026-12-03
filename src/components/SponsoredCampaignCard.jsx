@@ -17,15 +17,20 @@ const SponsoredCampaignCard = ({ campaign, featured = false }) => {
     <article className={`glory-sponsored-card is-${tier}`}>
       <Link to={sellerStorefrontPath(listing, campaign.marketCode)} draggable={false}>
         <div className='glory-sponsored-card-media'>
-          {photo ? <img src={photo} alt='' loading='lazy' draggable={false} onError={() => setPhotoIndex(index => index + 1)} /> : <ProductPhotoPlaceholder />}
+          {photo ? <img className={featured && creative?.mediaUrl === photo ? 'glory-featured-brand-creative' : undefined} src={photo} alt='' loading='lazy' draggable={false} onError={() => setPhotoIndex(index => index + 1)} /> : <ProductPhotoPlaceholder />}
           {reference && reference.image === photo && <span>{reference.illustration ? 'AI illustration' : 'Reference photo'}</span>}
+          {featured && <span className='glory-featured-brand-ad'>Ad</span>}
         </div>
-        <div className='glory-sponsored-card-content'>
-          <span>Ad</span>
-          <strong>{name}</strong>
-          <p>{featured && creative?.headline ? creative.headline : listing.name}</p>
-          <span className='glory-sponsored-card-action'>Shop storefront <FiArrowRight size={16} aria-hidden='true' /></span>
-        </div>
+        {featured
+          ? <h2 className='glory-featured-brand-name'>{name}</h2>
+          : (
+            <div className='glory-sponsored-card-content'>
+              <span>Ad</span>
+              <strong>{name}</strong>
+              <p>{listing.name}</p>
+              <span className='glory-sponsored-card-action'>Shop storefront <FiArrowRight size={16} aria-hidden='true' /></span>
+            </div>
+          )}
       </Link>
     </article>
   )

@@ -12,14 +12,14 @@ import { sellerStorefrontPath } from '../utils/sellerStorefront'
 import './BrandsPage.css'
 
 const previewBrands = [
-  { name: 'Ann', product: 'Rose Glow Serum' },
+  { name: 'Ann', product: 'Rosé French Tip Press-On Nails' },
   { name: 'Michelle', product: 'Amber Veil Eau de Parfum' },
-  { name: 'Enore', product: 'Botanical Curl Oil' },
+  { name: 'Enore', product: 'Soft Wave Lace-Front Wig' },
   { name: 'Sofia', product: 'Mulberry Lip Colour' },
-  { name: 'Maya', product: 'Golden Hour Body Wash' },
+  { name: 'Maya', product: 'Golden Hour Oat Body Lotion' },
   { name: 'Jules', product: 'Studio Brush Set' },
-  { name: 'Nia', product: 'Black Cherry Nail Polish' },
-  { name: 'Rowan', product: 'Cedar Wick Candle' },
+  { name: 'Nia', product: 'Soft Wave Clip-In Extensions' },
+  { name: 'Rowan', product: 'Cedar Grove Eau de Parfum' },
 ]
 
 function PreviewBrandCard({ brand, index }) {
@@ -27,11 +27,7 @@ function PreviewBrandCard({ brand, index }) {
     <article className='glory-brand-preview-card'>
       <Link to='/brands-coming-soon' aria-label={brand.name + ', ' + brand.product + ', storefront preview, coming soon'}>
         <div className={'glory-brand-preview-photo is-preview-' + index} aria-hidden='true' />
-        <div className='glory-brand-preview-copy'>
-          <h2>{brand.name}</h2>
-          <p>{brand.product}</p>
-          <span>Coming soon <FiArrowRight size={15} aria-hidden='true' /></span>
-        </div>
+        <h2 className='glory-featured-brand-name'>{brand.name}</h2>
       </Link>
     </article>
   )
