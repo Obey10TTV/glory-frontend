@@ -1017,6 +1017,16 @@ test('unverified seller is gated while verified seller sees plans and cancelled 
   await expect(identityButton).toHaveCSS('border-radius', '0px')
   await expect(identityButton).toHaveCSS('padding-left', '18px')
   await expect(page.getByRole('button', { name: 'Business evidence' })).toBeDisabled()
+  await page.route('**/api/stripe/seller/identity/session', route => route.fulfill({
+    status: 503,
+    json: {
+      message: 'Photo ID verification is unavailable because Glory has not connected Stripe Identity yet.',
+      requestId: 'test-identity-reference',
+    },
+  }))
+  await identityButton.click()
+  await expect(page.getByText(/Glory has not connected Stripe Identity yet/)).toContainText('test-identity-reference')
+  await expect(identityButton).toBeEnabled()
 
   const verifiedSeller = makeSeller()
   await page.evaluate(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), verifiedSeller)
