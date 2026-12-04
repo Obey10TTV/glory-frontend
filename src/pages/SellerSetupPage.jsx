@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { FiChevronDown } from 'react-icons/fi'
 import { setupSellerAccount } from '../api'
 import Footer from '../components/Footer'
 import Message from '../components/Message'
@@ -43,7 +44,7 @@ export default function SellerSetupPage() {
   return (
     <div className='glory-page'>
       <Navbar />
-      <main className='glory-storefront-builder'>
+      <main className='glory-seller-setup'>
         <Link className='glory-storefront-builder-back' to='/account'>Back to your account</Link>
         <h1>Start selling on Glory</h1>
         <form className='glory-storefront-builder-form glory-seller-setup-form' onSubmit={submit}>
@@ -53,9 +54,12 @@ export default function SellerSetupPage() {
           <input id='seller-setup-brand' value={brandName} autoComplete='organization'
             minLength={2} maxLength={80} required onChange={event => setBrandName(event.target.value)} />
           <label htmlFor='seller-setup-market'>Marketplace</label>
-          <select id='seller-setup-market' value={marketCode} onChange={event => setMarketCode(event.target.value)}>
-            {Object.values(ACTIVE_MARKETS).map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
-          </select>
+          <div className='glory-seller-setup-market'>
+            <select id='seller-setup-market' value={marketCode} onChange={event => setMarketCode(event.target.value)}>
+              {Object.values(ACTIVE_MARKETS).map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </select>
+            <FiChevronDown size={16} aria-hidden='true' />
+          </div>
           <button type='submit' className='glory-btn' disabled={saving || brandName.trim().length < 2}>
             {saving ? 'Setting up seller profile…' : 'Continue to seller setup'}
           </button>
