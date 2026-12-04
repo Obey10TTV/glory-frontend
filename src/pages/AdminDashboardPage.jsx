@@ -191,11 +191,16 @@ const AdminDashboardPage = () => {
     }
   }
 
-  const handleDocumentStatus = async (userId, documentId, status) => {
+  const handleDocumentStatus = async (account, document, status) => {
+    const marketCode = account.sellerProfile?.marketCode
+    const addressApproval = document.type === 'address' && status === 'approved'
+    if (addressApproval && !window.confirm(`Does the document show an operating address for this seller in marketplace ${marketCode}?`)) return
     const note = window.prompt(status === 'rejected' ? 'Reason for rejection:' : 'Optional review note:', '')
     if (note === null) return
     try {
-      await updateSellerDocumentStatus(userId, documentId, { status, note })
+      await updateSellerDocumentStatus(account._id, document._id, {
+        status, note, ...(addressApproval ? { confirmedMarketCode: marketCode } : {})
+      })
       await refreshAfter(`Document ${status}`)
     } catch (err) {
       setError(err.response?.data?.message || 'Could not review this document')
@@ -709,7 +714,7 @@ const UsersTable = ({ users, orders, products, currentUserId, onDelete, onMakeSe
           <td>{account.isAdmin ? 'Admin' : account.isSeller ? 'Seller' : 'Buyer'}</td>
           <td>{orderCount} orders<br />{listingCount} listings</td>
           <td><span className='glory-status-chip'>{account.isSeller ? account.sellerProfile?.verificationStatus || 'incomplete' : account.isEmailVerified === false ? 'email pending' : 'verified email'}</span></td>
-          <td>{account.sellerProfile?.documents?.length ? <div className='glory-admin-documents'>{account.sellerProfile.documents.map(document => <div key={document._id} className={`is-${document.status}`}><button type='button' onClick={() => onOpenDocument(account._id, document._id)} title={`Open ${document.type}`}><FiFileText /> {document.type}{document.kind ? ` · ${document.kind.replaceAll('_', ' ')}` : ''}</button>{document.status !== 'approved' && <button type='button' onClick={() => onDocumentStatus(account._id, document._id, 'approved')} aria-label={`Approve ${document.type}`}><FiCheckCircle /></button>}{document.status !== 'rejected' && <button type='button' onClick={() => onDocumentStatus(account._id, document._id, 'rejected')} aria-label={`Reject ${document.type}`}><FiXCircle /></button>}</div>)}</div> : 'None'}</td>
+          <td>{account.sellerProfile?.documents?.length ? <div className='glory-admin-documents'>{account.sellerProfile.documents.map(document => <div key={document._id} className={`is-${document.status}`}><button type='button' onClick={() => onOpenDocument(account._id, document._id)} title={`Open ${document.type}`}><FiFileText /> {document.type}{document.kind ? ` · ${document.kind.replaceAll('_', ' ')}` : ''}</button>{document.status !== 'approved' && <button type='button' onClick={() => onDocumentStatus(account, document, 'approved')} aria-label={`Approve ${document.type}`}><FiCheckCircle /></button>}{document.status !== 'rejected' && <button type='button' onClick={() => onDocumentStatus(account, document, 'rejected')} aria-label={`Reject ${document.type}`}><FiXCircle /></button>}</div>)}</div> : 'None'}</td>
           <td>{account.privacy?.deletionStatus === 'pending' ? <span className='glory-privacy-request'>Deletion requested</span> : 'None'}</td>
           <td>{account._id !== currentUserId && <div className='glory-table-actions'>{!account.isSeller && <button onClick={() => onMakeSeller(account._id)} className='success' aria-label={`Make ${account.name} a seller`}><FiUserPlus /></button>}{account.isSeller && account.sellerProfile?.verificationStatus !== 'verified' && <button onClick={() => onSellerStatus(account._id, 'verified')} className='success' aria-label={`Verify ${account.name}`}><FiCheckCircle /></button>}{account.isSeller && account.sellerProfile?.verificationStatus !== 'rejected' && <button onClick={() => onSellerStatus(account._id, 'rejected')} className='warning' aria-label={`Reject ${account.name}`}><FiXCircle /></button>}<button onClick={() => onDelete(account._id)} className='danger' aria-label={`Delete ${account.name}`}><FiTrash2 /></button></div>}</td>
         </tr>

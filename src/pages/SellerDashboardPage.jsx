@@ -151,6 +151,7 @@ const emptyImageProcessing = {
 const defaultDocumentKinds = {
   business: 'company_registration',
   tax: 'tax_registration',
+  address: 'utility_bill',
   insurance: 'product_liability'
 }
 
@@ -1227,15 +1228,25 @@ const SellerDashboardPage = ({ onboarding }) => {
         ['other_business_document', 'Other business evidence']
       ]
     },
+    {
+      type: 'address',
+      label: 'Proof of operating address',
+      help: `Show a recent document with the name and address you operate from in ${ACTIVE_MARKETS[sellerProfile.marketCode]?.name || 'your selected marketplace'}. Cover account and personal tax numbers.`,
+      required: true,
+      options: [
+        ['utility_bill', 'Utility bill'],
+        ['government_letter', 'Government letter'],
+        ['other_address_document', 'Lease or other official address document'],
+      ]
+    },
     ...(sellerProfile.taxStatus === 'registered' ? [{
       type: 'tax',
       label: 'Tax registration',
-      help: 'Required because this seller profile is registered for tax or VAT.',
+      help: 'Upload proof of the business tax registration you declared. Cover personal tax identifiers such as National Insurance, SSN or SIN.',
       required: true,
       options: [
         ['tax_registration', 'Tax registration'],
-        ['vat_registration', 'VAT registration'],
-        ['tax_status_declaration', 'Tax status declaration']
+        ['vat_registration', 'VAT registration']
       ]
     }] : []),
     {
