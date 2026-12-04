@@ -8,7 +8,7 @@ import { useUser } from '../context/UserContext'
 import {
   addOrderSupportNote,
   cancelOrder,
-  cancelAccountDeletion,
+  confirmAccountDeletion,
   confirmRecoveryCodeRegeneration,
   confirmTwoFactorDisable,
   confirmTwoFactorEnable,
@@ -16,9 +16,9 @@ import {
   getMyOrders,
   getSessions,
   openOrderDispute,
-  requestAccountDeletion,
   revokeAllSessions,
   revokeSession,
+  startAccountDeletion,
   startRecoveryCodeRegeneration,
   startTwoFactorDisable,
   startTwoFactorEnable
@@ -59,7 +59,8 @@ const AccountPage = () => {
   const [issueType, setIssueType] = useState('damaged')
   const [issueMessage, setIssueMessage] = useState('')
   const [supportMessage, setSupportMessage] = useState('')
-  const [privacyPassword, setPrivacyPassword] = useState('')
+  const [deletionCodeSent, setDeletionCodeSent] = useState(false)
+  const [deletionCode, setDeletionCode] = useState('')
   const [privacyLoading, setPrivacyLoading] = useState(false)
 
   useEffect(() => {
@@ -255,31 +256,34 @@ const AccountPage = () => {
     }
   }
 
-  const handleDeletionRequest = async () => {
-    if (!privacyPassword || !window.confirm('Submit an account deletion request? Active orders must be resolved first.')) return
+  const handleSendDeletionCode = async () => {
     setPrivacyLoading(true)
     setSecurityError('')
+    setSecurityMessage('')
     try {
-      const { data } = await requestAccountDeletion({ password: privacyPassword })
-      login({ ...user, privacy: data.privacy })
-      setPrivacyPassword('')
+      const { data } = await startAccountDeletion()
+      setDeletionCodeSent(true)
+      setDeletionCode('')
       setSecurityMessage(data.message)
     } catch (error) {
-      setSecurityError(error.response?.data?.message || 'Could not submit the deletion request')
+      setSecurityError(error.response?.data?.message || 'Could not send the deletion code')
     } finally {
       setPrivacyLoading(false)
     }
   }
 
-  const handleCancelDeletion = async () => {
+  const handleConfirmDeletion = async event => {
+    event.preventDefault()
+    if (!/^\d{6}$/.test(deletionCode) || privacyLoading) return
     setPrivacyLoading(true)
     setSecurityError('')
+    setSecurityMessage('')
     try {
-      const { data } = await cancelAccountDeletion()
-      login({ ...user, privacy: data.privacy })
-      setSecurityMessage(data.message)
+      await confirmAccountDeletion(deletionCode)
+      navigate('/login', { replace: true, state: { accountDeleted: true } })
     } catch (error) {
-      setSecurityError(error.response?.data?.message || 'Could not cancel the deletion request')
+      setDeletionCode('')
+      setSecurityError(error.response?.data?.message || 'Could not delete this account')
     } finally {
       setPrivacyLoading(false)
     }
@@ -346,6 +350,9 @@ const AccountPage = () => {
                 color='#c97a9a'
                 onClick={() => navigate('/seller')}
               />
+            )}
+            {user && !user.isSeller && !user.isAdmin && (
+              <SidebarLink label='Start selling' color='#9e2857' onClick={() => navigate('/sell-on-glory')} />
             )}
 
             {user?.isAdmin && (
@@ -744,26 +751,30 @@ const AccountPage = () => {
                     <FiTrash2 size={20} />
                     <span>
                       <strong>Delete your account</strong>
-                      <small>Requests are reviewed so orders, refunds, and required transaction records remain protected.</small>
+                      <small>Confirm by email to permanently delete your account and remove your listings from shoppers. Glory may retain records needed for transactions, safety investigations or legal obligations.</small>
                     </span>
-                    {user?.privacy?.deletionStatus === 'pending' ? (
-                      <button type='button' className='glory-outline-action' onClick={handleCancelDeletion} disabled={privacyLoading}>
-                        Cancel request
-                      </button>
-                    ) : (
-                      <div className='glory-privacy-confirm'>
-                        <label htmlFor='privacy-password'>Current password</label>
+                    {deletionCodeSent ? (
+                      <form className='glory-privacy-confirm' onSubmit={handleConfirmDeletion}>
+                        <label htmlFor='privacy-deletion-code'>Six-digit code</label>
                         <input
-                          id='privacy-password'
-                          type='password'
-                          autoComplete='current-password'
-                          value={privacyPassword}
-                          onChange={event => setPrivacyPassword(event.target.value)}
+                          id='privacy-deletion-code'
+                          inputMode='numeric'
+                          autoComplete='one-time-code'
+                          maxLength={6}
+                          value={deletionCode}
+                          onChange={event => setDeletionCode(event.target.value.replace(/\D/g, ''))}
                         />
-                        <button type='button' onClick={handleDeletionRequest} disabled={privacyLoading || !privacyPassword}>
-                          Request deletion
+                        <button type='submit' disabled={privacyLoading || deletionCode.length !== 6}>
+                          Delete account
                         </button>
-                      </div>
+                        <button type='button' className='glory-outline-action' onClick={handleSendDeletionCode} disabled={privacyLoading}>
+                          Resend code
+                        </button>
+                      </form>
+                    ) : (
+                      <button type='button' className='glory-outline-action' onClick={handleSendDeletionCode} disabled={privacyLoading}>
+                        Send deletion code
+                      </button>
                     )}
                   </div>
                 </div>

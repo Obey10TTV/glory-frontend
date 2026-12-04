@@ -236,6 +236,13 @@
   gap: 20px;
 }
 
+.glory-navbar-action {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #111;
+}
+
 .glory-navbar-cart {
   position: relative;
   flex: none;
@@ -284,7 +291,11 @@
   --glory-button-pink-pressed: #812046;
 }
 
-.glory-page :is(button, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):focus-visible {
+:where(.glory-page) :where(button, .glory-order-primary, .glory-mega-shop) {
+  border-radius: 8px;
+}
+
+.glory-page :is(button, .glory-navbar-action, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):focus-visible {
   outline: 2px solid var(--glory-button-pink);
   outline-offset: 3px;
 }
@@ -297,7 +308,11 @@
     color: #fff;
   }
 
-  .glory-page :is(button, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):not(:where(.glory-home-story, .glory-home-department, .glory-market-live-grid button)):not(:disabled):not([aria-disabled='true']):hover {
+  .glory-page :is(button, .glory-navbar-action, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):not(:where(
+    .glory-home-story, .glory-home-department, .glory-market-live-grid button,
+    .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
+    .glory-opening-slide-controls button, .glory-password-reset-links button
+  )):not(:disabled):not([aria-disabled='true']):hover {
     background-color: var(--glory-button-pink) !important;
     border-color: var(--glory-button-pink);
     color: #fff !important;
@@ -314,7 +329,11 @@
   color: #fff;
 }
 
-.glory-page :is(button, .glory-navbar-cart, .glory-order-primary):not(:where(.glory-home-story, .glory-home-department, .glory-market-live-grid button)):not(:disabled):not([aria-disabled='true']):active {
+.glory-page :is(button, .glory-navbar-action, .glory-navbar-cart, .glory-order-primary):not(:where(
+  .glory-home-story, .glory-home-department, .glory-market-live-grid button,
+  .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
+  .glory-opening-slide-controls button, .glory-password-reset-links button
+)):not(:disabled):not([aria-disabled='true']):active {
   background-color: var(--glory-button-pink-pressed) !important;
   color: #fff !important;
 }

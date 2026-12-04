@@ -133,9 +133,10 @@ export const getSessions = () => API.get('/users/sessions')
 export const revokeSession = (sessionId) => API.delete(`/users/sessions/${sessionId}`)
 export const revokeAllSessions = () => API.delete('/users/sessions')
 export const updateSellerProfile = (data) => API.put('/users/seller-profile', data)
+export const setupSellerAccount = (data) => API.post('/users/seller/setup', data)
 export const exportMyData = () => API.get('/users/privacy/export')
-export const requestAccountDeletion = (data) => API.post('/users/privacy/deletion-request', data)
-export const cancelAccountDeletion = () => API.delete('/users/privacy/deletion-request')
+export const startAccountDeletion = () => API.post('/users/privacy/deletion/start')
+export const confirmAccountDeletion = (otp) => API.post('/users/privacy/deletion/confirm', { otp })
 
 // PRODUCTS
 export const getProducts = (params, config = {}) => API.get('/products', { params, ...config })
@@ -146,15 +147,8 @@ export const createProduct = (data) => API.post('/products', data)
 export const updateProduct = (id, data) => API.put(`/products/${id}`, data)
 export const deleteProduct = (id) => API.delete(`/products/${id}`)
 
-// MARKETPLACE CONVERSATIONS
-export const getConversations = () => API.get('/conversations')
-export const getConversation = (id) => API.get(`/conversations/${id}`)
-export const closeConversation = (id) => API.patch(`/conversations/${id}/close`)
-export const confirmConversationTransaction = (id, data) => API.post(`/conversations/${id}/transaction-confirmation`, data)
-
 // TRUST & SAFETY
 export const reportListing = (id, data) => API.post(`/reports/listings/${id}`, data)
-export const reportPaymentFraud = (id, detail) => API.post(`/reports/conversations/${id}/payment-fraud`, { detail })
 export const getMyListingReports = () => API.get('/reports/mine')
 
 // ORDERS
@@ -172,7 +166,6 @@ export const updateSellerOrderStatus = (id, data) => API.put(`/orders/${id}/fulf
 export const payOrder = (id, data) => API.put(`/orders/${id}/pay`, data)
 
 // REVIEWS
-export const addReview = (productId, data) => API.post(`/reviews/${productId}`, data)
 export const getReviews = (productId) => API.get(`/reviews/${productId}`)
 export const reportReview = (reviewId, data) => API.post(`/reviews/${reviewId}/report`, data)
 

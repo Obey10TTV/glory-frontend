@@ -62,8 +62,8 @@ export const UserProvider = ({ children }) => {
   }, [clearUser, login])
 
   const value = useMemo(
-    () => ({ user, authLoading, login, logout }),
-    [user, authLoading, login, logout]
+    () => ({ user, authLoading, login, logout, clearUser }),
+    [user, authLoading, login, logout, clearUser]
   )
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>

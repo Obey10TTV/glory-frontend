@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useUser } from '../context/UserContext'
 import {
@@ -12,19 +12,19 @@ import {
 import Message from '../components/Message'
 import { FiEye, FiEyeOff, FiRefreshCw, FiShield } from 'react-icons/fi'
 import GoogleSignInButton from '../components/GoogleSignInButton'
-import { advertisingBuilderPath, readAdvertisingSelection } from '../utils/advertising'
+import { advertisingBuilderPath, readAdvertisingSelection, sellerSetupPath } from '../utils/advertising'
 
 const LoginPage = () => {
   const navigate = useNavigate()
   const { state } = useLocation()
   const [searchParams] = useSearchParams()
-  const { login } = useUser()
+  const { login, clearUser } = useUser()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
+  const [success, setSuccess] = useState(state?.accountDeleted ? 'Your Glory account has been deleted.' : '')
   const [useEmail, setUseEmail] = useState(false)
   const [pendingAuth, setPendingAuth] = useState(null)
   const [pendingGoogleLink, setPendingGoogleLink] = useState(null)
@@ -33,13 +33,21 @@ const LoginPage = () => {
   const [showLinkPassword, setShowLinkPassword] = useState(false)
   const [otp, setOtp] = useState('')
 
+  useEffect(() => {
+    if (state?.accountDeleted) {
+      clearUser()
+      sessionStorage.removeItem('gloryCsrfToken')
+    }
+  }, [state?.accountDeleted, clearUser])
+
   const finishLogin = (data) => {
     login(data)
     const selection = readAdvertisingSelection(searchParams)
-    const paymentReturn = typeof state?.from === 'string' && state.from.startsWith('/payment/verify?')
-      ? state.from
-      : null
-    navigate(paymentReturn || (selection && data.isSeller ? advertisingBuilderPath(selection) : '/'), { replace: Boolean(paymentReturn) })
+    const returnPath = typeof state?.from === 'string' && (
+      state.from.startsWith('/payment/verify?') || /^\/seller\/setup(?:\?|$)/.test(state.from)
+    ) ? state.from : null
+    const destination = selection ? (data.isSeller ? advertisingBuilderPath(selection) : sellerSetupPath(selection, true)) : '/'
+    navigate(returnPath || destination, { replace: Boolean(returnPath) })
   }
 
   const handleAuthResponse = (data, source = 'email') => {

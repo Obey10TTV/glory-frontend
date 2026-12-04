@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { useCart } from '../context/CartContext'
 import { useUser } from '../context/UserContext'
 import { useState, useEffect, useRef } from 'react'
-import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiMessageCircle, FiSearch, FiShoppingBag } from 'react-icons/fi'
+import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiSearch, FiShoppingBag } from 'react-icons/fi'
 import { getProductSuggestions } from '../api'
 import useIsMobile from '../hooks/useIsMobile'
 import MarketFlag from './MarketFlag'
@@ -105,7 +105,7 @@ const Navbar = () => {
     FRAGRANCE: '/products?category=Fragrance',
     CANDLES: '/products?category=Scented%20Candles',
     ABOUT: '/about',
-    'SELL ON GLORY': '/register?type=seller',
+    'SELL ON GLORY': '/sell-on-glory',
   }
 
   const getNavPath = (item) => navRoutes[item] || '/products'
@@ -367,29 +367,29 @@ const Navbar = () => {
                 style={{ position: 'relative' }}
                 onMouseEnter={() => !isMobile && setMenuOpen(true)}
                 onMouseLeave={() => !isMobile && setMenuOpen(false)}
-                onClick={() => isMobile && setMenuOpen(!menuOpen)}
               >
-                <div
+                <button
+                  type='button'
                   className='glory-navbar-action'
-                  role='button'
-                  tabIndex={0}
                   aria-label='Open account menu'
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen(current => isMobile ? !current : true)}
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     minWidth: '44px', minHeight: '44px', gap: '6px', cursor: 'pointer'
                   }}
                 >
-                  <FiUser size={20} style={{ color: '#111' }} />
+                  <FiUser size={20} aria-hidden='true' />
                   {!isMobile && (
-                    <span style={{ fontSize: '12px', fontWeight: '600', color: '#111' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '600' }}>
                       {user.name.split(' ')[0]}
                     </span>
                   )}
-                </div>
+                </button>
                 {menuOpen && (
                   <div style={{
                     position: 'absolute', right: 0, top: '100%',
-                    background: '#fff', border: '1px solid #e5e5e5',
+                    background: '#fff', border: '1px solid #e5e5e5', borderRadius: '8px', overflow: 'hidden',
                     minWidth: '200px', zIndex: 999,
                     boxShadow: '0 8px 24px rgba(0,0,0,0.1)'
                   }}>
@@ -401,7 +401,6 @@ const Navbar = () => {
                     </div>
                     {[
                       { label: 'My Account', path: '/account' },
-                      { label: 'Archived conversations', path: '/messages' },
                       ...(user.isSeller ? [{ label: 'Seller Dashboard', path: '/seller' }] : []),
                       ...(user.isAdmin ? [{ label: 'Admin Dashboard', path: '/admin' }] : []),
                     ].map(item => (
@@ -430,20 +429,18 @@ const Navbar = () => {
                 )}
               </div>
             ) : (
-              <div
+              <Link
                 className='glory-navbar-action'
-                onClick={() => navigate('/login')}
-                role='button'
-                tabIndex={0}
+                to='/login'
                 aria-label='Sign in'
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   minWidth: '44px', minHeight: '44px', gap: '6px', cursor: 'pointer'
                 }}
               >
-                <FiUser size={20} style={{ color: '#111' }} />
-                {!isMobile && <span style={{ fontSize: '12px', fontWeight: '600', color: '#111' }}>Sign In</span>}
-              </div>
+                <FiUser size={20} aria-hidden='true' />
+                {!isMobile && <span style={{ fontSize: '12px', fontWeight: '600' }}>Sign In</span>}
+              </Link>
             )}
 
             <Link className='glory-navbar-cart' to='/cart' aria-label={`Open cart with ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`}>
@@ -452,37 +449,20 @@ const Navbar = () => {
             </Link>
 
             {!isMobile && (
-              <div
+              <Link
                 className='glory-navbar-action'
                 style={{
                   position: 'relative', cursor: 'pointer', minWidth: '44px', minHeight: '44px',
                   display: 'flex', alignItems: 'center', justifyContent: 'center'
                 }}
-                onClick={() => navigate('/wishlist')}
-                role='button'
-                tabIndex={0}
+                to='/wishlist'
                 aria-label={`Open saved products with ${wishlistCount} items`}
               >
-                <FiHeart size={20} style={{ color: '#111' }} />
+                <FiHeart size={20} aria-hidden='true' />
                 {wishlistCount > 0 && <span className='glory-nav-count'>{wishlistCount}</span>}
-              </div>
+              </Link>
             )}
 
-            {user && !isMobile && (
-              <button
-                type='button'
-                className='glory-navbar-action glory-navbar-icon-button'
-                onClick={() => navigate('/messages')}
-                aria-label='Open archived conversations'
-                style={{
-                  background: 'none', border: 'none', position: 'relative', cursor: 'pointer',
-                  minWidth: '44px', minHeight: '44px', padding: 0,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center'
-                }}
-              >
-                <FiMessageCircle size={20} style={{ color: '#111' }} />
-              </button>
-            )}
           </div>
         </div>
 
@@ -704,19 +684,6 @@ const Navbar = () => {
               <FiChevronDown size={16} aria-hidden='true' />
             </button>
             <div style={{ padding: '8px 0' }}>
-              {user && (
-                <Link
-                  to='/messages'
-                  onClick={() => setDrawerOpen(false)}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 20px',
-                    fontSize: '14px', fontWeight: '700', color: '#111', textDecoration: 'none',
-                    borderBottom: '1px solid #f5f5f5'
-                  }}
-                >
-                  <FiMessageCircle size={17} /> ARCHIVED CONVERSATIONS
-                </Link>
-              )}
               <Link
                 to='/wishlist'
                 onClick={() => setDrawerOpen(false)}

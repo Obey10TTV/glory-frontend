@@ -56,7 +56,7 @@
   text-decoration: underline;
 }
 
-.glory-brand-feature-copy a:is(:hover, :focus-visible) { color: #f6bcd5; }
+.glory-brand-feature-copy a:focus-visible { color: #f6bcd5; }
 
 @media (max-width: 720px) {
   .glory-brand-feature { grid-template-columns: minmax(0, 1fr); }

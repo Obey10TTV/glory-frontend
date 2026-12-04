@@ -11,7 +11,7 @@ import ProductsPage from './pages/ProductsPage'
 import { useUser } from './context/UserContext'
 import { MarketProvider } from './context/MarketContext'
 import { infoPageRoutes } from './data/infoPages'
-import { advertisingSelectionParams, readAdvertisingSelection } from './utils/advertising'
+import { advertisingBuilderPath, advertisingSelectionParams, readAdvertisingSelection, sellerSetupPath } from './utils/advertising'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
@@ -20,6 +20,7 @@ const PasswordResetPage = lazy(() => import('./pages/PasswordResetPage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const SellerDashboardPage = lazy(() => import('./pages/SellerDashboardPage'))
+const SellerSetupPage = lazy(() => import('./pages/SellerSetupPage'))
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
 const BrandComingSoonPage = lazy(() => import('./pages/BrandComingSoonPage'))
 const BrandsPage = lazy(() => import('./pages/BrandsPage'))
@@ -32,7 +33,6 @@ const StorefrontBuilderPage = lazy(() => import('./pages/StorefrontBuilderPage')
 const SellerStorefrontPage = lazy(() => import('./pages/SellerStorefrontPage'))
 const PurchasePage = lazy(() => import('./pages/PurchasePage'))
 const WishlistPage = lazy(() => import('./pages/WishlistPage'))
-const MessagesPage = lazy(() => import('./pages/MessagesPage'))
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'))
 const ChatBot = lazy(() => import('./components/ChatBot'))
 const NotFoundPage = lazy(() => import('./pages/StatusPages').then(module => ({ default: module.NotFoundPage })))
@@ -45,12 +45,12 @@ const RequireAccess = ({ children, role }) => {
   const location = useLocation()
   if (authLoading) return <div className='glory-route-loader'><Loader /></div>
   if (!user) {
-    const from = location.pathname === '/payment/verify'
+    const from = ['/payment/verify', '/seller/setup'].includes(location.pathname)
       ? location.pathname + location.search
       : location.pathname
     return <Navigate to='/login' replace state={{ from }} />
   }
-  if (role === 'seller' && !user.isSeller && !user.isAdmin) return <Navigate to='/account' replace />
+  if (role === 'seller' && !user.isSeller && !user.isAdmin) return <Navigate to='/seller/setup' replace />
   if (role === 'admin' && !user.isAdmin) return <Navigate to='/' replace />
   return children
 }
@@ -59,13 +59,28 @@ const SellerStorefrontEntry = () => {
   const { user, authLoading } = useUser()
   const { search } = useLocation()
   if (authLoading) return <div className='glory-route-loader'><Loader /></div>
+  const selection = readAdvertisingSelection(new URLSearchParams(search))
+  if (user && !user.isSeller) return <Navigate to={sellerSetupPath(selection, true)} replace />
   if (!user?.isSeller) {
-    const selection = readAdvertisingSelection(new URLSearchParams(search))
     const params = selection ? advertisingSelectionParams(selection) : new URLSearchParams()
     params.set('type', 'seller')
     return <Navigate to={`/register?${params}`} replace state={{ afterSignup: 'storefront-builder' }} />
   }
   return <StorefrontBuilderPage key={user._id} />
+}
+
+const RegisterEntry = () => {
+  const { user, authLoading } = useUser()
+  const { search, state } = useLocation()
+  const params = new URLSearchParams(search)
+  if (params.get('type') !== 'seller') return <RegisterPage />
+  if (authLoading) return <div className='glory-route-loader'><Loader /></div>
+  if (!user) return <RegisterPage />
+
+  const selection = readAdvertisingSelection(params)
+  const builder = Boolean(selection || state?.afterSignup === 'storefront-builder')
+  const destination = user.isSeller ? (builder ? advertisingBuilderPath(selection) : '/seller') : sellerSetupPath(selection, builder)
+  return <Navigate to={destination} replace />
 }
 
 function AppContent() {
@@ -103,15 +118,16 @@ function AppContent() {
             <Route path='/wishlist' element={<WishlistPage />} />
             <Route path='/checkout' element={<PurchasePage />} />
             <Route path='/payment/verify' element={<RequireAccess><PaymentReturnPage /></RequireAccess>} />
-            <Route path='/messages' element={<RequireAccess><MessagesPage /></RequireAccess>} />
+            <Route path='/messages' element={<Navigate to='/contact' replace />} />
             <Route path='/login' element={<LoginPage />} />
             <Route path='/forgot-password' element={<PasswordResetPage key='request' />} />
             <Route path='/reset-password' element={<PasswordResetPage key='confirm' confirming />} />
-            <Route path='/register' element={<RegisterPage />} />
+            <Route path='/register' element={<RegisterEntry />} />
             <Route path='/welcome' element={<RequireAccess><WelcomePage /></RequireAccess>} />
             <Route path='/order-confirmation' element={<RequireAccess><OrderConfirmationPage /></RequireAccess>} />
             <Route path='/account' element={<RequireAccess><AccountPage /></RequireAccess>} />
             <Route path='/seller' element={<RequireAccess role='seller'><SellerDashboardPage /></RequireAccess>} />
+            <Route path='/seller/setup' element={<RequireAccess><SellerSetupPage /></RequireAccess>} />
             <Route path='/seller/storefront-builder' element={<SellerStorefrontEntry />} />
             <Route path='/admin' element={<RequireAccess role='admin'><AdminDashboardPage /></RequireAccess>} />
             <Route path='/about' element={<AboutPage />} />
@@ -119,7 +135,7 @@ function AppContent() {
             <Route path='/advertise' element={<AdvertisePage />} />
             <Route path='/sell-on-glory' element={authLoading
               ? <div className='glory-route-loader'><Loader /></div>
-              : <Navigate to={user?.isSeller ? '/seller' : '/register?type=seller'} replace />} />
+              : <Navigate to={user ? (user.isSeller ? '/seller' : '/seller/setup') : '/register?type=seller'} replace />} />
             {infoPageRoutes
               .filter(slug => !['seller-pricing', 'sell-on-glory'].includes(slug))
               .map(slug => <Route key={slug} path={`/${slug}`} element={<InfoPage slug={slug} />} />)}

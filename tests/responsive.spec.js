@@ -105,7 +105,6 @@ const adminProfile = {
 
 const protectedRoutes = [
   { route: '/account', profile: customerProfile },
-  { route: '/messages', profile: customerProfile },
   { route: '/seller', profile: sellerProfile },
   { route: '/admin', profile: adminProfile },
 ]

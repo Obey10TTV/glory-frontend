@@ -139,7 +139,7 @@ test('registration discloses the activation fee and payment unlocks the first li
   await expect(page.getByRole('button', { name: 'Add Listing' })).toBeEnabled()
 })
 
-test('seller sees growth plans and archived conversations', async ({ page }) => {
+test('seller sees growth plans without a conversation archive', async ({ page }) => {
   await page.addInitScript((profile) => {
     localStorage.setItem('gloryUser', JSON.stringify(profile))
   }, seller)
@@ -157,7 +157,7 @@ test('seller sees growth plans and archived conversations', async ({ page }) => 
   await expect(page.getByText('Homepage advertising', { exact: true })).toBeVisible()
   await expect(page.getByText('£89.00', { exact: true })).toBeVisible()
   await expect(page.getByText('Seller activation', { exact: true })).toHaveCount(0)
-  await expect(page.getByText('Archived conversations', { exact: true })).toBeVisible()
+  await expect(page.getByText('Archived conversations', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Secure payouts', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Buyer payment methods', { exact: true })).toHaveCount(0)
   await page.screenshot({

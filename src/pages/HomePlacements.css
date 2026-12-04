@@ -25,7 +25,7 @@
   font-weight: 750;
   text-decoration: underline;
 }
-.glory-home-ad-invitation a:is(:hover, :focus-visible) { color: #a63a64; }
+.glory-home-ad-invitation a:focus-visible { color: #a63a64; }
 
 .glory-home-v3 .glory-home-sponsored .glory-sponsored-track {
   grid-auto-columns: clamp(360px, 36%, 720px);

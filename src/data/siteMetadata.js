@@ -30,10 +30,10 @@ export const sitePages = {
   '/account': privatePage('Your Account', 'Manage your Glory account.'),
   '/admin': privatePage('Admin Dashboard', 'Manage Glory marketplace operations.'),
   '/seller': privatePage('Seller Dashboard', 'Manage your products, storefront and promotions.'),
+  '/seller/setup': privatePage('Seller Setup', 'Start selling from your existing Glory account.'),
   '/seller/storefront-builder': privatePage('Storefront Builder', 'Create and preview your Glory storefront.'),
   '/cart': privatePage('Your Cart', 'Review your saved purchases.'),
   '/checkout': privatePage('Checkout', 'Review your purchase details.'),
-  '/messages': privatePage('Archived Messages', 'View your archived Glory conversations.'),
   '/payment/verify': privatePage('Payment Status', 'Review the status of a Glory payment.'),
   '/forgot-password': privatePage('Forgot Password', 'Request a password reset link.'),
   '/reset-password': privatePage('Reset Password', 'Choose a new password for your Glory account.')

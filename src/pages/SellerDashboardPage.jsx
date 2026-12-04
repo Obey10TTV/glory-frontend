@@ -38,7 +38,6 @@ import {
   FiEdit3,
   FiFileText,
   FiImage,
-  FiMessageCircle,
   FiPackage,
   FiPlus,
   FiSave,
@@ -1476,7 +1475,7 @@ const SellerDashboardPage = () => {
 
             <div className='glory-dashboard-callout'>
               <strong>Keep identity and financial data with specialist providers.</strong>
-              <span>Never add bank-account, passport, National Insurance or national-ID numbers to profile fields, listing descriptions or Glory messages.</span>
+              <span>Never add bank-account, passport, National Insurance or national-ID numbers to public profiles or listings.</span>
             </div>
 
             <div className={`glory-hosted-identity is-${identityVerification.status}`}>
@@ -1852,25 +1851,6 @@ const SellerDashboardPage = () => {
               )}
             </article>
 
-            <article className='glory-commerce-card'>
-              <div className='glory-commerce-card-heading'>
-                <span><FiMessageCircle size={18} /></span>
-                <div>
-                  <strong>Archived conversations</strong>
-                  <small>Review your past marketplace activity</small>
-                </div>
-              </div>
-              <p>
-                Read previous conversations or report a problem with an earlier transaction.
-              </p>
-              <button
-                type='button'
-                className='glory-secondary-button'
-                onClick={() => navigate('/messages')}
-              >
-                <FiMessageCircle size={15} /> View archive
-              </button>
-            </article>
           </div>
         </section>
 
@@ -1878,14 +1858,14 @@ const SellerDashboardPage = () => {
           <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
             <div>
               <span>Safe selling checklist</span>
-              <small>Protect your account and buyers before you arrange any transaction.</small>
+              <small>Protect your account and keep your listings accurate.</small>
             </div>
             <FiShield size={19} />
           </div>
           <div className='glory-empty-state glory-seller-orders-empty'>
             <FiShield size={36} />
-            <strong>List accurately. Keep the chat on Glory.</strong>
-            <span>Use clear packaging photos, answer buyer questions honestly, and report suspicious behaviour rather than moving a conversation off-platform.</span>
+            <strong>List accurately and report concerns to Glory.</strong>
+            <span>Use clear packaging photos and accurate product details. Contact Glory support for help with a listing or purchase.</span>
           </div>
         </section>
 

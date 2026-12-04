@@ -143,7 +143,7 @@
   cursor: pointer;
 }
 
-.glory-opening-slide-controls button:is(:hover, :focus-visible) { color: #92284f; }
+.glory-opening-slide-controls button:focus-visible { color: #92284f; }
 
 @media (max-width: 760px) {
   .glory-opening-slider { --opening-height: clamp(380px, 112vw, 620px); }

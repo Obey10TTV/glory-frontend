@@ -15,3 +15,9 @@ export const advertisingSelectionParams = ({ campaign, market }) => new URLSearc
 export const advertisingBuilderPath = (selection) => (
   selection ? `/seller/storefront-builder?${advertisingSelectionParams(selection)}` : '/seller/storefront-builder'
 )
+
+export const sellerSetupPath = (selection, builder = false) => {
+  const params = selection ? advertisingSelectionParams(selection) : new URLSearchParams()
+  if (builder) params.set('builder', '1')
+  return params.size ? '/seller/setup?' + params : '/seller/setup'
+}

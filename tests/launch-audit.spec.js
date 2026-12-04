@@ -835,48 +835,82 @@ test('public help, policy and seller pages load their editorial art without over
   }
 })
 
-test('buyer can review only from a mutually confirmed interaction', async ({ page }) => {
+test('legacy conversation links go to Glory support and messaging is absent from navigation', async ({ page }) => {
   await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), buyer)
   await installMocks(page, { profile: buyer })
-  await page.setViewportSize({ width: 375, height: 667 })
   await page.goto('/messages?thread=confirmed-thread')
-
-  await expect(page.getByText('Buyer and seller both confirmed that this transaction took place.')).toBeVisible()
-  await expect(page.getByText('Review this interaction')).toBeVisible()
-  await page.getByRole('button', { name: '2 stars' }).click()
-  await page.getByPlaceholder('Describe what genuinely happened, whether positive or negative.').fill('The product was genuine, but the packaging arrived damaged.')
-  await page.getByRole('button', { name: 'Submit for moderation' }).click()
-  await expect(page.getByText('Review pending')).toBeVisible()
+  await expect(page).toHaveURL(/\/contact$/)
+  await expect(page.getByRole('heading', { name: 'Contact Glory' })).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole('button', { name: 'Open account menu' }).click()
+  await expect(page.getByRole('link', { name: 'My Account', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open archived conversations' })).toHaveCount(0)
+  await expect(page.locator('a[href="/messages"]')).toHaveCount(0)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Open navigation menu' }).click()
+  await expect(page.locator('a[href="/messages"]')).toHaveCount(0)
 })
 
-test('seller can report a missing payment and decline transaction confirmation', async ({ page }) => {
-  const profile = makeSeller()
-  await page.addInitScript(user => localStorage.setItem('gloryUser', JSON.stringify(user)), profile)
-  await installMocks(page, { profile })
-  await page.route('**/api/conversations', route => route.fulfill({ json: [{
-    _id: 'payment-thread', listing, buyer, seller: profile, participantRole: 'seller',
-    status: 'open', transactionStatus: 'buyer_confirmed', messages: []
-  }] }))
-  const confirmationRequests = []
-  page.on('request', request => {
-    if (request.url().endsWith('/transaction-confirmation')) confirmationRequests.push(request)
+test('account deletion requires an emailed code before signing out', async ({ page }) => {
+  await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), buyer)
+  await installMocks(page, { profile: buyer })
+  let sent = 0
+  const attempts = []
+  await page.route('**/api/users/privacy/deletion/start', route => {
+    sent++
+    return route.fulfill({ json: { message: 'We sent a deletion code to your account email.' } })
   })
-  await page.route('**/api/reports/conversations/payment-thread/payment-fraud', route => {
-    expect(route.request().postDataJSON()).toEqual({ detail: 'I checked my account and the payment disappeared.' })
-    return route.fulfill({ status: 201, json: { reference: 'test-case' } })
+  await page.route('**/api/users/privacy/deletion/confirm', route => {
+    const { otp } = route.request().postDataJSON()
+    attempts.push(otp)
+    return otp === '123456'
+      ? route.fulfill({ json: { message: 'Your Glory account has been deleted.' } })
+      : route.fulfill({ status: 400, json: { message: 'Verification code is incorrect.' } })
   })
-  await page.goto('/messages?thread=payment-thread')
-  await expect(page.getByText('Check payment before handing over goods.')).toBeVisible()
-  page.once('dialog', async dialog => {
-    expect(dialog.message()).toContain('checked your own bank')
-    await dialog.dismiss()
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Privacy', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Delete account', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Send deletion code' }).click()
+  const code = page.getByLabel('Six-digit code')
+  const confirm = page.getByRole('button', { name: 'Delete account', exact: true })
+  await expect(code).toBeVisible()
+  expect(sent).toBe(1)
+  await expect(confirm).toBeDisabled()
+  await code.fill('654321')
+  await confirm.click()
+  await expect(page.getByText('Verification code is incorrect.')).toBeVisible()
+  await expect(page).toHaveURL(/\/account$/)
+  await code.fill('123456')
+  await confirm.click()
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByText('Your Glory account has been deleted.')).toBeVisible()
+  expect(attempts).toEqual(['654321', '123456'])
+})
+
+test('a signed-in buyer uses the existing account to open a seller storefront', async ({ page }) => {
+  await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), buyer)
+  await installMocks(page, { profile: buyer })
+  let setup
+  await page.route('**/api/users/seller/setup', route => {
+    setup = route.request().postDataJSON()
+    return route.fulfill({ json: {
+      ...buyer, isSeller: true, sellerProfile: { brandName: setup.brandName, marketCode: setup.marketCode },
+    } })
   })
-  await page.getByRole('button', { name: 'Confirm completed transaction' }).click()
-  await page.getByText('Report suspected payment fraud', { exact: true }).click()
-  await page.getByLabel('What happened?').fill('I checked my account and the payment disappeared.')
-  await page.getByRole('button', { name: 'Send confidential report' }).click()
-  await expect(page.getByText(/Reference test-case/)).toBeVisible()
-  expect(confirmationRequests).toHaveLength(0)
+  await page.goto('/sell-on-glory')
+  await expect(page).toHaveURL(/\/seller\/setup$/)
+  await page.goto('/register?type=seller')
+  await expect(page).toHaveURL(/\/seller\/setup$/)
+  await page.goto('/seller/storefront-builder?campaign=homepage_hero_7&market=CA')
+  await expect(page.getByRole('heading', { name: 'Start selling on Glory' })).toBeVisible()
+  await expect(page.getByLabel('Marketplace', { exact: true })).toHaveValue('CA')
+  await page.getByLabel('Brand name').fill('Buyer Beauty')
+  await page.getByRole('button', { name: 'Continue to seller setup' }).click()
+  await expect(page).toHaveURL(/\/seller\/storefront-builder\?campaign=homepage_hero_7&market=CA$/)
+  expect(setup).toEqual({ brandName: 'Buyer Beauty', marketCode: 'CA' })
+  const account = await page.evaluate(() => JSON.parse(localStorage.getItem('gloryUser')))
+  expect(account._id).toBe(buyer._id)
+  expect(account.isSeller).toBe(true)
 })
 
 test('seller cutout preview recovers when the first processed image request is pending', async ({ page }) => {
@@ -1003,7 +1037,7 @@ test('catalogue failure and expired session have clear recovery behaviour', asyn
   await page.unroute('**/api/**')
   await page.evaluate(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), buyer)
   await installMocks(page, { profile: buyer, expired: true })
-  await page.goto('/messages')
+  await page.goto('/account')
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByText('Welcome back', { exact: true })).toBeVisible()
 })

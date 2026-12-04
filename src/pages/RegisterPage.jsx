@@ -16,7 +16,7 @@ import { FiArrowLeft, FiArrowRight, FiCheck, FiEye, FiEyeOff, FiMail, FiPackage,
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useMarket } from '../context/MarketContext'
 import { getMarket } from '../data/markets'
-import { advertisingBuilderPath, advertisingSelectionParams, readAdvertisingSelection } from '../utils/advertising'
+import { advertisingBuilderPath, advertisingSelectionParams, readAdvertisingSelection, sellerSetupPath } from '../utils/advertising'
 import './RegisterPage.css'
 
 const passwordIsStrong = (value) => (
@@ -532,7 +532,8 @@ const RegisterPage = () => {
 
         <p className='glory-signup-footer'>
           Already have an account?{' '}
-          <Link to={advertisingSelection ? `/login?${advertisingSelectionParams(advertisingSelection)}` : '/login'}>
+          <Link to={advertisingSelection ? `/login?${advertisingSelectionParams(advertisingSelection)}` : '/login'}
+            state={isSeller ? { from: sellerSetupPath(advertisingSelection, state?.afterSignup === 'storefront-builder') } : undefined}>
             Sign in
           </Link>
         </p>

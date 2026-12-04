@@ -25,4 +25,4 @@
   text-underline-offset: 3px;
 }
 
-.glory-brand-coming-soon a:is(:hover, :focus-visible) { color: #ad3e6c; }
+.glory-brand-coming-soon a:focus-visible { color: #ad3e6c; }

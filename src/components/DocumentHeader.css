@@ -110,7 +110,7 @@
   text-decoration: underline;
 }
 
-.glory-document main a:is(:hover, :focus-visible) {
+.glory-document main a:focus-visible {
   color: #5b1730;
   background-color: #fce7ef;
 }

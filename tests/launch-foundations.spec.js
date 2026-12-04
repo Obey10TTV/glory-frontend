@@ -28,7 +28,7 @@ test('analytics starts with opt-in and stops when analytics is turned off', asyn
   await page.goto('/faq', { waitUntil: 'commit' })
   await page.getByRole('button', { name: 'Essential only' }).click()
   await page.goto('/contact', { waitUntil: 'commit' })
-  await expect(page.getByRole('heading', { name: 'Talk to Glory support.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Contact Glory' })).toBeVisible()
   expect(recorded).toEqual([])
 
   await page.getByRole('button', { name: 'Manage cookies' }).click()
@@ -49,6 +49,31 @@ test('unknown URLs lead to a useful page and exclude it from indexing', async ({
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex,nofollow')
   await expect(page.getByRole('link', { name: 'Browse beauty products' })).toHaveAttribute('href', '/products')
+})
+
+test('underlined actions stay plain on hover and shopping buttons keep rounded highlights', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'The WebKit project emulates mobile touch.')
+  await mocks(page)
+  await page.addInitScript(() => localStorage.setItem('gloryCookieConsent', JSON.stringify({ analytics: false })))
+  await page.goto('/products/' + id)
+  const style = target => target.evaluate(element => {
+    const css = getComputedStyle(element)
+    return { background: css.backgroundColor, color: css.color, radius: css.borderRadius }
+  })
+  for (const name of ['Report listing', 'Manage cookies']) {
+    const control = page.getByRole('button', { name, exact: true })
+    const resting = await style(control)
+    await control.hover()
+    expect(await style(control)).toEqual(resting)
+    expect(await control.evaluate(element => getComputedStyle(element).textDecorationLine)).toContain('underline')
+  }
+  const purchase = page.getByRole('button', { name: 'Add to cart', exact: true })
+  const resting = await style(purchase)
+  await purchase.hover()
+  const active = await style(purchase)
+  expect(active.background).not.toBe(resting.background)
+  expect(active.radius).toBe(resting.radius)
+  expect(parseFloat(active.radius)).toBeGreaterThan(0)
 })
 
 test('the mobile purchase buttons stay at the bottom while scrolling', async ({ page }) => {

@@ -21,7 +21,7 @@
 
 .glory-storefront-builder-form { display: grid; gap: 12px; }
 .glory-storefront-builder-form label, .glory-storefront-builder-form legend { font-weight: 650; }
-.glory-storefront-builder-form > input {
+.glory-storefront-builder-form > :is(input, select) {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
@@ -30,6 +30,8 @@
   font: inherit;
   font-size: 1rem;
 }
+.glory-seller-setup-form { max-width: 520px; }
+.glory-seller-setup-form > p { margin: 0 0 8px; }
 
 .glory-storefront-builder-form fieldset { margin: 8px 0; padding: 0; border: 0; }
 .glory-storefront-builder-themes { display: grid; margin-top: 8px; gap: 6px; }
