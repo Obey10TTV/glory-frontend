@@ -10,6 +10,7 @@ import './SellerWorkspace.css'
 import {
   createProduct,
   getPromotionAvailability,
+  getApiErrorMessage,
   deleteProduct,
   getMyPromotions,
   getMySellerProducts,
@@ -169,12 +170,6 @@ const sellerIdentityLabels = {
   cancelled: 'Cancelled',
   redacted: 'Check needed',
   redaction_pending: 'Updating'
-}
-
-const identityErrorMessage = (error, fallback) => {
-  const response = error.response?.data
-  const message = response?.message || fallback
-  return response?.requestId ? `${message} Reference: ${response.requestId}` : message
 }
 
 const getPriceGuidance = (category, currency) => {
@@ -411,7 +406,7 @@ const SellerDashboardPage = ({ onboarding }) => {
         setSearchParams(nextParams, { replace: true })
       })
       .catch((err) => {
-        if (active) setError(identityErrorMessage(err, 'Could not refresh identity verification.'))
+        if (active) setError(getApiErrorMessage(err, 'Could not refresh identity verification.'))
       })
       .finally(() => {
         if (active) setPaymentAction('')
@@ -920,7 +915,7 @@ const SellerDashboardPage = ({ onboarding }) => {
       }
       window.location.assign(data.url)
     } catch (err) {
-      setError(identityErrorMessage(err, 'Could not start identity verification.'))
+      setError(getApiErrorMessage(err, 'Could not start identity verification.'))
       setPaymentAction('')
     }
   }
@@ -941,7 +936,7 @@ const SellerDashboardPage = ({ onboarding }) => {
       login(data)
       setSuccess('Document uploaded privately for verification.')
     } catch (err) {
-      setError(err.response?.data?.message || 'Verification document upload failed')
+      setError(getApiErrorMessage(err, 'Verification document upload failed.'))
     } finally {
       setDocumentUploading('')
     }
@@ -1543,7 +1538,7 @@ const SellerDashboardPage = ({ onboarding }) => {
       login(data)
       setChosenStep(null)
     } catch (err) {
-      setError(identityErrorMessage(err, 'Could not refresh your verification status. Try again.'))
+      setError(getApiErrorMessage(err, 'Could not refresh your verification status. Try again.'))
     } finally {
       setPaymentAction('')
     }

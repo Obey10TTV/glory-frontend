@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useUser } from '../context/UserContext'
 import {
   authenticateWithGoogle,
+  getApiErrorMessage,
   linkGoogleAccount,
   loginUser,
   resendVerificationOtp,
@@ -85,7 +86,7 @@ const LoginPage = () => {
         setUseEmail(true)
         setSuccess(data.message)
       } else {
-        setError(data?.message || 'Google sign-in could not be completed.')
+        setError(getApiErrorMessage(err, 'Google sign-in could not be completed.'))
       }
     } finally {
       setLoading(false)
@@ -109,7 +110,7 @@ const LoginPage = () => {
       })
       handleAuthResponse(data, 'google')
     } catch (err) {
-      setError(err.response?.data?.message || 'Google account linking could not be completed.')
+      setError(getApiErrorMessage(err, 'Google account linking could not be completed.'))
     } finally {
       setLoading(false)
     }
@@ -135,7 +136,7 @@ const LoginPage = () => {
           setSuccess(data.message || 'Verify your email before signing in.')
         }
       } else {
-        setError(data?.message || 'Invalid email or password')
+        setError(getApiErrorMessage(err, 'Could not sign in. Try again shortly.'))
       }
     } finally {
       setLoading(false)
@@ -159,7 +160,7 @@ const LoginPage = () => {
 
       finishLogin(data)
     } catch (err) {
-      setError(err.response?.data?.message || 'Verification failed')
+      setError(getApiErrorMessage(err, 'Verification failed.'))
     } finally {
       setLoading(false)
     }

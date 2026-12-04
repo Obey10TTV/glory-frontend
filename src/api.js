@@ -92,6 +92,12 @@ API.interceptors.response.use(
   }
 )
 
+export const getApiErrorMessage = (error, fallback) => {
+  const response = error.response?.data
+  const message = response?.message || fallback
+  return response?.requestId ? `${message} Reference: ${response.requestId}` : message
+}
+
 // USERS
 export const registerUser = (data) => API.post('/users/register', data)
 export const recordPageView = (page) => fetch(`${baseURL}/analytics/page-view`, {
