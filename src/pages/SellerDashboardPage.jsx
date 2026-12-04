@@ -1231,12 +1231,13 @@ const SellerDashboardPage = ({ onboarding }) => {
     {
       type: 'address',
       label: 'Proof of operating address',
-      help: `Show a recent document with the name and address you operate from in ${ACTIVE_MARKETS[sellerProfile.marketCode]?.name || 'your selected marketplace'}. Cover account and personal tax numbers.`,
+      help: `Keep your name, operating address in ${ACTIVE_MARKETS[sellerProfile.marketCode]?.name || 'your selected marketplace'}, issuer and date visible. Cover account numbers, balances, transactions and personal tax numbers before uploading.`,
       required: true,
       options: [
         ['utility_bill', 'Utility bill'],
-        ['government_letter', 'Government letter'],
-        ['other_address_document', 'Lease or other official address document'],
+        ['bank_statement', 'Bank statement'],
+        ['government_letter', 'Government or local authority letter'],
+        ['other_address_document', 'Lease, tenancy agreement or other proof of address'],
       ]
     },
     ...(sellerProfile.taxStatus === 'registered' ? [{
