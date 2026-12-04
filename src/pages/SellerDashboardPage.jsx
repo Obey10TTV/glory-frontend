@@ -151,7 +151,6 @@ const emptyImageProcessing = {
 const defaultDocumentKinds = {
   business: 'company_registration',
   tax: 'tax_registration',
-  address: 'utility_bill',
   insurance: 'product_liability'
 }
 
@@ -1228,18 +1227,6 @@ const SellerDashboardPage = ({ onboarding }) => {
         ['other_business_document', 'Other business evidence']
       ]
     },
-    {
-      type: 'address',
-      label: 'Proof of address',
-      help: 'Recent utility bill, bank statement, government letter, or another official address document.',
-      required: true,
-      options: [
-        ['utility_bill', 'Utility bill'],
-        ['bank_statement', 'Bank statement'],
-        ['government_letter', 'Government letter'],
-        ['other_address_document', 'Other address evidence']
-      ]
-    },
     ...(sellerProfile.taxStatus === 'registered' ? [{
       type: 'tax',
       label: 'Tax registration',
@@ -1262,7 +1249,7 @@ const SellerDashboardPage = ({ onboarding }) => {
         ['other_insurance_document', 'Other insurance document']
       ]
     }
-  ]
+  ].filter(requirement => !onboarding || requirement.required)
   const sellerDocuments = sellerProfile.documents || []
   const identityVerification = sellerProfile.identityVerification || emptySellerProfile.identityVerification
   const storeFields = (<>
