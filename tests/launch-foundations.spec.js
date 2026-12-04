@@ -51,15 +51,26 @@ test('unknown URLs lead to a useful page and exclude it from indexing', async ({
   await expect(page.getByRole('link', { name: 'Browse beauty products' })).toHaveAttribute('href', '/products')
 })
 
-test('underlined actions stay plain on hover and shopping buttons keep rounded highlights', async ({ page, browserName }) => {
+test('header icons and underlined actions stay plain on hover while shopping buttons highlight', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'The WebKit project emulates mobile touch.')
-  await mocks(page)
+  await mocks(page, buyer)
   await page.addInitScript(() => localStorage.setItem('gloryCookieConsent', JSON.stringify({ analytics: false })))
   await page.goto('/products/' + id)
   const style = target => target.evaluate(element => {
     const css = getComputedStyle(element)
     return { background: css.backgroundColor, color: css.color, radius: css.borderRadius }
   })
+  for (const control of [
+    page.getByRole('button', { name: 'Open account menu' }),
+    page.getByRole('link', { name: /^Open cart/ }),
+    page.getByRole('link', { name: /^Open saved products/ }),
+  ]) {
+    await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    const resting = await style(control)
+    await control.hover()
+    expect(await style(control)).toEqual(resting)
+    await expect(control).toHaveCSS('cursor', 'pointer')
+  }
   for (const name of ['Report listing', 'Manage cookies']) {
     const control = page.getByRole('button', { name, exact: true })
     const resting = await style(control)

@@ -236,6 +236,10 @@
   gap: 20px;
 }
 
+:is(.glory-navbar-action, .glory-navbar-cart) {
+  cursor: pointer;
+}
+
 .glory-navbar-action {
   border: 0;
   border-radius: 8px;
@@ -308,8 +312,8 @@
     color: #fff;
   }
 
-  .glory-page :is(button, .glory-navbar-action, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):not(:where(
-    .glory-home-story, .glory-home-department, .glory-market-live-grid button,
+  .glory-page :is(button, .glory-order-primary, .glory-mega-shop):not(:where(
+    .glory-navbar-action, .glory-home-story, .glory-home-department, .glory-market-live-grid button,
     .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
     .glory-opening-slide-controls button, .glory-password-reset-links button
   )):not(:disabled):not([aria-disabled='true']):hover {
@@ -318,7 +322,7 @@
     color: #fff !important;
   }
 
-  .glory-page :is(button, .glory-navbar-cart):not(:disabled):not([aria-disabled='true']):hover > svg {
+  .glory-page button:not(:where(.glory-navbar-action)):not(:disabled):not([aria-disabled='true']):hover > svg {
     color: inherit !important;
   }
 }
@@ -329,8 +333,8 @@
   color: #fff;
 }
 
-.glory-page :is(button, .glory-navbar-action, .glory-navbar-cart, .glory-order-primary):not(:where(
-  .glory-home-story, .glory-home-department, .glory-market-live-grid button,
+.glory-page :is(button, .glory-order-primary):not(:where(
+  .glory-navbar-action, .glory-home-story, .glory-home-department, .glory-market-live-grid button,
   .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
   .glory-opening-slide-controls button, .glory-password-reset-links button
 )):not(:disabled):not([aria-disabled='true']):active {
