@@ -12,6 +12,7 @@ import { useUser } from './context/UserContext'
 import { MarketProvider } from './context/MarketContext'
 import { infoPageRoutes } from './data/infoPages'
 import { advertisingBuilderPath, advertisingSelectionParams, readAdvertisingSelection, sellerSetupPath } from './utils/advertising'
+import { sellerDashboardReady } from './utils/sellerOnboarding'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
@@ -45,12 +46,12 @@ const RequireAccess = ({ children, role }) => {
   const location = useLocation()
   if (authLoading) return <div className='glory-route-loader'><Loader /></div>
   if (!user) {
-    const from = ['/payment/verify', '/seller/setup'].includes(location.pathname)
+    const from = ['/payment/verify', '/seller/setup', '/seller/onboarding'].includes(location.pathname)
       ? location.pathname + location.search
       : location.pathname
     return <Navigate to='/login' replace state={{ from }} />
   }
-  if (role === 'seller' && !user.isSeller && !user.isAdmin) return <Navigate to='/seller/setup' replace />
+  if (role === 'seller' && !user.isSeller) return <Navigate to='/seller/setup' replace />
   if (role === 'admin' && !user.isAdmin) return <Navigate to='/' replace />
   return children
 }
@@ -83,8 +84,19 @@ const RegisterEntry = () => {
   return <Navigate to={destination} replace />
 }
 
+const SellerWorkspace = () => {
+  const { user } = useUser()
+  const { pathname, search, hash } = useLocation()
+  const ready = sellerDashboardReady(user)
+  const destination = ready ? '/seller' : '/seller/onboarding'
+  if (pathname !== destination) return <Navigate to={destination + search + hash} replace />
+  return <SellerDashboardPage onboarding={!ready} />
+}
+
 function AppContent() {
   const { user, authLoading } = useUser()
+  const { pathname } = useLocation()
+  const isSellerWorkspace = pathname === '/seller' || pathname === '/seller/onboarding'
   const focusMainContent = (event) => {
     event.preventDefault()
     const target = document.querySelector('main, [role="main"], .glory-container')
@@ -126,7 +138,8 @@ function AppContent() {
             <Route path='/welcome' element={<RequireAccess><WelcomePage /></RequireAccess>} />
             <Route path='/order-confirmation' element={<RequireAccess><OrderConfirmationPage /></RequireAccess>} />
             <Route path='/account' element={<RequireAccess><AccountPage /></RequireAccess>} />
-            <Route path='/seller' element={<RequireAccess role='seller'><SellerDashboardPage /></RequireAccess>} />
+            <Route path='/seller' element={<RequireAccess role='seller'><SellerWorkspace /></RequireAccess>} />
+            <Route path='/seller/onboarding' element={<RequireAccess role='seller'><SellerWorkspace /></RequireAccess>} />
             <Route path='/seller/setup' element={<RequireAccess><SellerSetupPage /></RequireAccess>} />
             <Route path='/seller/storefront-builder' element={<SellerStorefrontEntry />} />
             <Route path='/admin' element={<RequireAccess role='admin'><AdminDashboardPage /></RequireAccess>} />
@@ -143,7 +156,7 @@ function AppContent() {
           </Routes>
         </Suspense>
       </div>
-      {user && <Suspense fallback={null}><ChatBot /></Suspense>}
+      {user && !isSellerWorkspace && <Suspense fallback={null}><ChatBot /></Suspense>}
       <CartNotice />
       <CookieConsent />
     </>

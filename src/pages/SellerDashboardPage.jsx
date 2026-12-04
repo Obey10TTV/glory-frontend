@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
 import { useUser } from '../context/UserContext'
+import { hasSellerIdentity } from '../utils/sellerOnboarding'
+import './SellerWorkspace.css'
 import {
   createProduct,
   getPromotionAvailability,
@@ -33,6 +35,7 @@ import {
 } from '../api'
 import {
   FiCheckCircle,
+  FiChevronDown,
   FiClock,
   FiDollarSign,
   FiEdit3,
@@ -158,6 +161,16 @@ const priceGuidance = {
   Fragrance: [18, 180], 'Scented Candles': [16, 85], 'Tools & Accessories': [8, 120]
 }
 
+const sellerIdentityLabels = {
+  not_started: 'Not started',
+  requires_input: 'Action needed',
+  processing: 'In progress',
+  verified: 'Verified',
+  cancelled: 'Cancelled',
+  redacted: 'Check needed',
+  redaction_pending: 'Updating'
+}
+
 const getPriceGuidance = (category, currency) => {
   if (!category) return null
   const base = priceGuidance[category]
@@ -166,12 +179,15 @@ const getPriceGuidance = (category, currency) => {
   return base.map(value => Math.round(value * multiplier))
 }
 
-const SellerDashboardPage = () => {
+const SellerDashboardPage = ({ onboarding }) => {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { user, login } = useUser()
   const userId = user?._id
   const userIsSeller = user?.isSeller
+  const [chosenStep, setChosenStep] = useState(null)
+  const stepHeading = useRef(null)
+  const lastStep = useRef(null)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [showProductForm, setShowProductForm] = useState(false)
@@ -230,10 +246,10 @@ const SellerDashboardPage = () => {
   const productPhotoCount = galleryPhotos.length + Number(Boolean(image))
 
   useEffect(() => {
-    if (requestedCampaign && !loading) {
+    if (!onboarding && requestedCampaign && !loading) {
       document.getElementById('homepage-advertising')?.scrollIntoView({ block: 'start' })
     }
-  }, [requestedCampaign, loading])
+  }, [onboarding, requestedCampaign, loading])
 
   const normalizeSellerProfile = (profile = {}) => ({
     ...emptySellerProfile,
@@ -286,9 +302,11 @@ const SellerDashboardPage = () => {
       navigate('/')
       return
     }
-    fetchProducts()
-    refreshPromotions().catch(() => undefined)
-  }, [userId, userIsSeller, navigate, fetchProducts, refreshPromotions])
+    if (!onboarding) {
+      fetchProducts()
+      refreshPromotions().catch(() => undefined)
+    }
+  }, [userId, userIsSeller, onboarding, navigate, fetchProducts, refreshPromotions])
 
   useEffect(() => {
     const eligibleListings = products.filter((product) => (
@@ -302,7 +320,7 @@ const SellerDashboardPage = () => {
   }, [products, selectedPromotionListingId, sellerPayments.marketCode])
 
   useEffect(() => {
-    if (!userIsSeller || !selectedPromotionPlanCode) {
+    if (onboarding || !userIsSeller || !selectedPromotionPlanCode || !selectedPromotionListingId) {
       setPromotionStartDates([])
       setSelectedPromotionStartDate('')
       return undefined
@@ -329,7 +347,7 @@ const SellerDashboardPage = () => {
     return () => {
       active = false
     }
-  }, [userIsSeller, selectedPromotionPlanCode, sellerPayments.marketCode])
+  }, [onboarding, userIsSeller, selectedPromotionPlanCode, selectedPromotionListingId, sellerPayments.marketCode])
 
   useEffect(() => {
     if (!userIsSeller) return
@@ -378,11 +396,13 @@ const SellerDashboardPage = () => {
         if (identity.status === 'verified') {
           setSuccess('Identity check completed. Add the remaining business evidence and submit your store for review.')
         } else if (identity.status === 'processing') {
-          setSuccess('Stripe is processing your identity check. This page will update when the result is ready.')
+          setSuccess('Stripe is processing your identity check. Use “Check verification status” to refresh the result.')
         } else {
           setError(identity.lastErrorReason || 'The identity check needs another attempt.')
         }
-        setSearchParams({}, { replace: true })
+        const nextParams = new URLSearchParams(searchParams)
+        nextParams.delete('identity')
+        setSearchParams(nextParams, { replace: true })
       })
       .catch((err) => {
         if (active) setError(err.response?.data?.message || 'Could not refresh identity verification')
@@ -876,7 +896,8 @@ const SellerDashboardPage = () => {
     setSuccess('')
     try {
       const { data } = await startSellerIdentityVerification({
-        acceptDisclosure: identityDisclosureAccepted
+        acceptDisclosure: identityDisclosureAccepted,
+        campaign: requestedCampaign
       })
       if (data.alreadyVerified) {
         const profileResponse = await getUserProfile()
@@ -887,7 +908,7 @@ const SellerDashboardPage = () => {
         return
       }
       if (data.status === 'processing' && !data.url) {
-        setSuccess('Stripe is processing your identity check. Return shortly to refresh the result.')
+        setSuccess('Stripe is processing your identity check. Use “Check verification status” to refresh the result.')
         setPaymentAction('')
         return
       }
@@ -931,8 +952,9 @@ const SellerDashboardPage = () => {
       })
       setSellerProfile(normalizeSellerProfile(data.sellerProfile))
       login(data)
-      await refreshSellerPaymentStatus()
-      await refreshPromotions()
+      setChosenStep(null)
+      await refreshSellerPaymentStatus().catch(() => undefined)
+      if (!onboarding) await refreshPromotions().catch(() => undefined)
       setSuccess(submitForReview ? 'Store profile submitted for verification.' : 'Store profile saved.')
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save seller profile')
@@ -1237,8 +1259,380 @@ const SellerDashboardPage = () => {
   ]
   const sellerDocuments = sellerProfile.documents || []
   const identityVerification = sellerProfile.identityVerification || emptySellerProfile.identityVerification
+  const storeFields = (<>
+    <div className='glory-form-grid'>
+      <div>
+        <label htmlFor="seller-brandName" style={labelStyle}>Brand Name</label>
+        <input id="seller-brandName" required={onboarding} value={sellerProfile.brandName} onChange={event => handleProfileChange('brandName', event.target.value)} placeholder='e.g. Glow Lab' style={inputStyle} />
+        <div className='glory-form-help'>Used on your listings and as the buyer-facing brand filter.</div>
+      </div>
+      <div>
+        <label htmlFor="seller-storeName" style={labelStyle}>Store Name</label>
+        <input id="seller-storeName" required={onboarding} value={sellerProfile.storeName} onChange={event => handleProfileChange('storeName', event.target.value)} placeholder='e.g. Glow Lab Beauty' style={inputStyle} />
+      </div>
+    </div>
+
+    <div className='glory-form-grid'>
+      <div>
+        <label htmlFor="seller-businessEmail" style={labelStyle}>Business Email</label>
+        <input id="seller-businessEmail" required={onboarding} value={sellerProfile.businessEmail} onChange={event => handleProfileChange('businessEmail', event.target.value)} placeholder='store@example.com' type='email' style={inputStyle} />
+      </div>
+      <div>
+        <label style={labelStyle}>Business Structure</label>
+        <select value={sellerProfile.businessType} onChange={event => handleProfileChange('businessType', event.target.value)} style={inputStyle}>
+          <option value='independent_seller'>Independent seller</option>
+          <option value='sole_trader'>Sole trader</option>
+          <option value='registered_business'>Registered business</option>
+        </select>
+      </div>
+    </div>
+
+    <div className='glory-form-grid'>
+      <div>
+        <label htmlFor="seller-phone" style={labelStyle}>Phone</label>
+        <input id="seller-phone" required={onboarding} value={sellerProfile.phone} onChange={event => handleProfileChange('phone', event.target.value)} placeholder='+44 7700 900000' type='tel' style={inputStyle} />
+      </div>
+      <div>
+        <label htmlFor="seller-city" style={labelStyle}>City</label>
+        <input id="seller-city" required={onboarding} value={sellerProfile.city} onChange={event => handleProfileChange('city', event.target.value)} placeholder='London' style={inputStyle} />
+      </div>
+    </div>
+
+    <div className='glory-form-grid'>
+      <div>
+        <label htmlFor="seller-province" style={labelStyle}>State / Province / Region</label>
+        <input id="seller-province" required={onboarding} value={sellerProfile.province} onChange={event => handleProfileChange('province', event.target.value)} placeholder='Your business region' style={inputStyle} />
+      </div>
+      <div>
+        <label style={labelStyle}>Operating Marketplace</label>
+        <select
+          value={sellerProfile.marketCode || 'GB'}
+          onChange={event => {
+            const nextMarket = ACTIVE_MARKETS[event.target.value]
+            setSellerProfile(current => ({
+              ...current,
+              marketCode: nextMarket.code,
+              country: nextMarket.name,
+              acceptedPaymentMethods: ['card']
+            }))
+          }}
+          style={inputStyle}
+        >
+          {Object.values(ACTIVE_MARKETS).map(item => (
+            <option key={item.code} value={item.code}>{item.name} - {item.currency}</option>
+          ))}
+        </select>
+        <div className='glory-form-help'>Your listings and paid services use this market&apos;s currency. Active paid plans must finish before moving markets.</div>
+      </div>
+    </div>
+
+    <div className='glory-form-grid'>
+      <div>
+        <label style={labelStyle}>Tax Status</label>
+        <select value={sellerProfile.taxStatus} onChange={event => handleProfileChange('taxStatus', event.target.value)} style={inputStyle}>
+          <option value='not_registered'>Not registered yet</option>
+          <option value='registered'>Registered for tax or VAT</option>
+          <option value='not_applicable'>Not applicable to my business</option>
+        </select>
+        <div className='glory-form-help'>Tax evidence is only requested when you select a registered status.</div>
+      </div>
+    </div>
+    {!onboarding && (
+      <>
+        <div>
+          <label style={labelStyle}>Store Bio</label>
+          <textarea
+            value={sellerProfile.bio}
+            onChange={event => handleProfileChange('bio', event.target.value)}
+            placeholder='Tell buyers what your store sells, where products come from, and what makes your brand trustworthy.'
+            rows={3}
+            style={{ ...inputStyle, resize: 'vertical' }}
+          />
+          <div className='glory-form-help'>{sellerProfile.bio.length}/600 characters</div>
+        </div>
+
+        <div className='glory-form-grid'>
+          <div>
+            <label style={labelStyle}>Website</label>
+            <input value={sellerProfile.website} onChange={event => handleProfileChange('website', event.target.value)} placeholder='https://yourstore.com' type='url' style={inputStyle} />
+          </div>
+          <div>
+            <label style={labelStyle}>Instagram</label>
+            <input value={sellerProfile.instagram} onChange={event => handleProfileChange('instagram', event.target.value)} placeholder='@yourstore' style={inputStyle} />
+          </div>
+        </div>
+
+        <fieldset className='glory-payment-method-picker'>
+          <legend>Default listing payment methods</legend>
+          <p>These preferences are saved in your seller profile. Online buyer payments are currently unavailable.</p>
+          <div>
+            {(sellerPayments.sellerAcceptedPaymentMethods || []).map(method => (
+              <label key={method.code}>
+                <input
+                  type='checkbox'
+                  checked={sellerProfile.acceptedPaymentMethods.includes(method.code)}
+                  onChange={() => toggleSellerPaymentMethod(method.code)}
+                />
+                <span><strong>{method.label}</strong><small>{method.description}</small></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className='glory-form-grid'>
+          <div>
+            <label style={labelStyle}>Buyer Response Commitment</label>
+            <select value={sellerProfile.responseTimeCommitment} onChange={event => handleProfileChange('responseTimeCommitment', event.target.value)} style={inputStyle}>
+              <option value='not_specified'>Not specified</option>
+              <option value='within_24_hours'>Within 24 hours</option>
+              <option value='within_48_hours'>Within 48 hours</option>
+              <option value='within_3_days'>Within 3 days</option>
+            </select>
+          </div>
+        </div>
+
+        <div className='glory-form-grid'>
+          <div>
+            <label style={labelStyle}>Return Policy</label>
+            <select value={sellerProfile.returnPolicy} onChange={event => handleProfileChange('returnPolicy', event.target.value)} style={inputStyle}>
+              <option value='not_specified'>Not specified</option>
+              <option value='returns_accepted'>Returns accepted</option>
+              <option value='contact_seller'>Contact me about returns</option>
+              <option value='final_sale'>Final sale</option>
+            </select>
+          </div>
+          <div>
+            <label style={labelStyle}>Return Policy Details</label>
+            <input value={sellerProfile.returnPolicyDetail} onChange={event => handleProfileChange('returnPolicyDetail', event.target.value)} placeholder='e.g. Returns accepted within 14 days, unopened.' maxLength={500} style={inputStyle} />
+          </div>
+        </div>
+
+      </>
+    )}
+  </>)
+  const identityPanel = (
+    <div className={`glory-hosted-identity is-${identityVerification.status}`}>
+      <div className='glory-hosted-identity-heading'>
+        <FiShield size={20} aria-hidden='true' />
+        <div>
+          <h3>Government photo ID</h3>
+          <small>Stripe Identity checks your ID and a matching selfie.</small>
+        </div>
+        <span className='glory-seller-identity-status'>{sellerIdentityLabels[identityVerification.status] || 'Check needed'}</span>
+      </div>
+      <p>
+        Submit your passport, driving licence or national ID directly to Stripe. Glory records the verification reference and result.
+      </p>
+      {identityVerification.lastErrorReason && <div className='glory-identity-error'>{identityVerification.lastErrorReason}</div>}
+      {identityVerification.status !== 'verified' && (
+        <label className='glory-identity-consent'>
+          <input type='checkbox' checked={identityDisclosureAccepted} onChange={event => setIdentityDisclosureAccepted(event.target.checked)} />
+          <span>I have read the <a href='/privacy'>privacy notice</a> and agree to continue to Stripe for this identity check.</span>
+        </label>
+      )}
+      <button
+        type='button'
+        className={identityVerification.status === 'verified' ? 'glory-secondary-button' : 'glory-btn'}
+        onClick={handleIdentityVerification}
+        disabled={
+          identityVerification.status === 'verified'
+          || paymentAction !== ''
+          || !identityDisclosureAccepted
+          || !twoFactorEnabled
+        }
+      >
+        <FiShield size={15} />
+        {identityVerification.status === 'verified'
+          ? 'Identity verified'
+          : paymentAction === 'identity-start'
+            ? 'Opening secure check...'
+            : identityVerification.status === 'processing'
+              ? 'Check processing'
+              : 'Start secure identity check'}
+      </button>
+    </div>
+  )
+  const businessEvidence = (
+    <div className='glory-seller-documents'>
+      <div className='glory-seller-documents-heading'>
+        <div>
+          <strong>Private business evidence</strong>
+          <span>Upload a PDF, JPG, PNG or WebP up to 8 MB. PDFs must be unlocked and have 10 pages or fewer. Leave out passports, National Insurance numbers and bank-account details.</span>
+        </div>
+        <FiShield size={20} />
+      </div>
+      <div className='glory-seller-document-grid'>
+        {documentRequirements.map(requirement => {
+          const document = sellerDocuments.find(item => item.type === requirement.type)
+          return (
+            <div key={requirement.type} className='glory-seller-document-card'>
+              <FiFileText size={20} />
+              <strong>{requirement.label}{requirement.required ? '' : ' (optional)'}</strong>
+              <span>{document?.originalName || requirement.help}</span>
+              <select
+                className='glory-seller-document-kind'
+                value={documentKinds[requirement.type]}
+                onChange={event => setDocumentKinds(current => ({
+                  ...current,
+                  [requirement.type]: event.target.value
+                }))}
+                aria-label={`${requirement.label} document kind`}
+                disabled={Boolean(documentUploading)}
+              >
+                {requirement.options.map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+              <small className={`is-${document?.status || 'missing'}`}>
+                {documentUploading === requirement.type
+                  ? 'Uploading...'
+                  : document?.status || (requirement.required ? 'Required' : 'Optional')}
+              </small>
+              {document?.note && <em>{document.note}</em>}
+              <label className='glory-seller-document-upload'>
+                <span>{document ? 'Replace document' : 'Choose document'}</span>
+                <input
+                  type='file'
+                  accept='.pdf,image/jpeg,image/png,image/webp'
+                  disabled={Boolean(documentUploading)}
+                  onChange={event => handleDocumentUpload(requirement.type, event.target.files?.[0])}
+                />
+              </label>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+
+
+  const savedProfile = user?.sellerProfile
+  const storeDetailsReady = ['brandName', 'storeName', 'businessEmail', 'phone', 'city', 'province']
+    .every(field => String(savedProfile?.[field] || '').trim().length >= (field === 'brandName' ? 2 : 1))
+  const emailReady = user?.isEmailVerified !== false
+  const reviewPending = savedProfile?.verificationStatus === 'pending'
+  const nextStep = reviewPending && storeDetailsReady && twoFactorEnabled && emailReady && hasSellerIdentity(savedProfile)
+    ? 4
+    : !storeDetailsReady ? 0 : !twoFactorEnabled || !emailReady ? 1 : !hasSellerIdentity(savedProfile) ? 2 : 3
+  const activeStep = chosenStep === null ? nextStep : Math.min(chosenStep, nextStep)
+  const onboardingSteps = ['Store details', 'Account security', 'Photo ID', 'Business evidence', 'Glory review']
+  const evidenceReady = documentRequirements
+    .filter(requirement => requirement.required)
+    .every(requirement => sellerDocuments.some(document => document.type === requirement.type))
+
+  useEffect(() => {
+    if (onboarding && lastStep.current !== null && lastStep.current !== activeStep) {
+      stepHeading.current?.focus({ preventScroll: true })
+      stepHeading.current?.scrollIntoView({ block: 'nearest' })
+    }
+    lastStep.current = activeStep
+  }, [onboarding, activeStep])
+
+  const refreshOnboardingStatus = async () => {
+    setPaymentAction('identity-status')
+    setError('')
+    try {
+      if (activeStep === 2) await getSellerIdentityStatus()
+      const { data } = await getUserProfile()
+      setSellerProfile(normalizeSellerProfile(data.sellerProfile))
+      login(data)
+      setChosenStep(null)
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not refresh your verification status. Try again.')
+    } finally {
+      setPaymentAction('')
+    }
+  }
+
+  if (onboarding) {
+    const returnPath = '/seller/onboarding' + (searchParams.size ? '?' + searchParams : '')
+    return (
+      <div className='glory-page glory-seller-workspace'>
+        <Navbar />
+        <main className='glory-seller-onboarding'>
+          <Link className='glory-seller-back' to='/account'>Back to your account</Link>
+          <header>
+            <h1>Set up your seller account</h1>
+            <p>Complete these steps to open your seller dashboard.</p>
+            {requestedCampaign && <p>Complete verification before booking your selected campaign.</p>}
+          </header>
+          <ol className='glory-seller-steps' aria-label='Seller onboarding progress'>
+            {onboardingSteps.map((label, index) => (
+              <li key={label}>
+                <button type='button' aria-current={index === activeStep ? 'step' : undefined}
+                  disabled={index > nextStep || (reviewPending && nextStep === 4 && index !== 4)}
+                  onClick={() => { setChosenStep(index); setError(''); setSuccess('') }}>
+                  <span aria-hidden='true'>{index < nextStep ? <FiCheckCircle size={16} /> : index + 1}</span>
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <section className='glory-seller-onboarding-step' aria-labelledby='seller-step-title'>
+            <h2 id='seller-step-title' ref={stepHeading} tabIndex={-1}>{activeStep === 2 ? 'Verify your identity' : onboardingSteps[activeStep]}</h2>
+            {error && <Message type='error' text={error} />}
+            {success && <Message type='success' text={success} />}
+            {activeStep === 0 && (
+              <form className='glory-seller-profile-body' onSubmit={event => { event.preventDefault(); handleSaveSellerProfile() }}>
+                {storeFields}
+                <div className='glory-profile-actions'>
+                  <button type='submit' className='glory-btn' disabled={profileSubmitting}>Save and continue</button>
+                </div>
+              </form>
+            )}
+            {activeStep === 1 && (
+              <>
+                <p>{twoFactorEnabled && emailReady ? 'Your email is verified and two-factor authentication is enabled.'
+                  : emailReady ? 'Enable two-factor authentication from your account security settings.' : 'Verify your account email before continuing.'}</p>
+                <div className='glory-profile-actions'>
+                  {twoFactorEnabled && emailReady
+                    ? <button type='button' className='glory-btn' onClick={() => setChosenStep(null)}>Continue</button>
+                    : <Link className='glory-btn' to='/account?tab=security' state={{ sellerReturn: returnPath }}>Open account security</Link>}
+                </div>
+              </>
+            )}
+            {activeStep === 2 && (
+              <>
+                {hasSellerIdentity(savedProfile) ? <p>Your identity has been verified.</p> : identityPanel}
+                <div className='glory-profile-actions'>
+                  {hasSellerIdentity(savedProfile)
+                    ? <button type='button' className='glory-btn' onClick={() => setChosenStep(null)}>Continue</button>
+                    : <button type='button' className='glory-secondary-button' disabled={paymentAction !== ''}
+                      onClick={refreshOnboardingStatus}>Check verification status</button>}
+                </div>
+              </>
+            )}
+            {activeStep === 3 && (
+              <>
+                {savedProfile?.verificationStatus === 'rejected' && savedProfile.verificationNote && (
+                  <Message type='error' text={savedProfile.verificationNote} />
+                )}
+                {businessEvidence}
+                <div className='glory-profile-actions'>
+                  <button type='button' className='glory-btn' disabled={!evidenceReady || profileSubmitting || Boolean(documentUploading)}
+                    onClick={() => handleSaveSellerProfile(true)}>Submit for verification</button>
+                </div>
+              </>
+            )}
+            {activeStep === 4 && (
+              <>
+                <p>Glory is reviewing your store details and business evidence. Check back here for the result.</p>
+                <div className='glory-profile-actions'>
+                  <button type='button' className='glory-secondary-button' disabled={paymentAction !== ''}
+                    onClick={refreshOnboardingStatus}>Check review status</button>
+                </div>
+              </>
+            )}
+          </section>
+          <Link className='glory-seller-back glory-seller-support' to='/contact'>Get help with seller setup</Link>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
   return (
-    <div className='glory-page'>
+    <div className='glory-page glory-seller-workspace'>
       <Navbar />
 
       <div className='glory-container glory-dashboard-container'>
@@ -1311,16 +1705,19 @@ const SellerDashboardPage = () => {
           </div>
         )}
 
-        <section id='seller-store-setup' className='glory-dashboard-panel glory-seller-profile-panel'>
-          <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
+        <details id='seller-store-setup' className='glory-dashboard-panel glory-seller-profile-panel'>
+          <summary className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
             <div>
               <span>Store Setup</span>
-              <small>Complete this before product approvals become smoother.</small>
+              <small>Manage your store details and business evidence.</small>
             </div>
-            <span className='glory-status-chip' style={{ color: sellerMeta.color, background: `${sellerMeta.color}15` }}>
-              {sellerMeta.icon} {sellerMeta.label}
-            </span>
-          </div>
+            <div className='glory-seller-settings-status'>
+              <span className='glory-status-chip' style={{ color: sellerMeta.color, background: `${sellerMeta.color}15` }}>
+                {sellerMeta.icon} {sellerMeta.label}
+              </span>
+              <FiChevronDown className='glory-seller-settings-arrow' size={18} aria-hidden='true' />
+            </div>
+          </summary>
 
           <div className='glory-seller-profile-body'>
             {sellerProfile.verificationStatus === 'rejected' && sellerProfile.verificationNote && (
@@ -1330,245 +1727,8 @@ const SellerDashboardPage = () => {
               </div>
             )}
 
-            <div className='glory-form-grid'>
-              <div>
-                <label style={labelStyle}>Brand Name</label>
-                <input value={sellerProfile.brandName} onChange={event => handleProfileChange('brandName', event.target.value)} placeholder='e.g. Glow Lab' style={inputStyle} />
-                <div className='glory-form-help'>Used on your listings and as the buyer-facing brand filter.</div>
-              </div>
-              <div>
-                <label style={labelStyle}>Store Name</label>
-                <input value={sellerProfile.storeName} onChange={event => handleProfileChange('storeName', event.target.value)} placeholder='e.g. Glow Lab Beauty' style={inputStyle} />
-              </div>
-            </div>
-
-            <div className='glory-form-grid'>
-              <div>
-                <label style={labelStyle}>Business Email</label>
-                <input value={sellerProfile.businessEmail} onChange={event => handleProfileChange('businessEmail', event.target.value)} placeholder='store@example.com' type='email' style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>Business Structure</label>
-                <select value={sellerProfile.businessType} onChange={event => handleProfileChange('businessType', event.target.value)} style={inputStyle}>
-                  <option value='independent_seller'>Independent seller</option>
-                  <option value='sole_trader'>Sole trader</option>
-                  <option value='registered_business'>Registered business</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label style={labelStyle}>Store Bio</label>
-              <textarea
-                value={sellerProfile.bio}
-                onChange={event => handleProfileChange('bio', event.target.value)}
-                placeholder='Tell buyers what your store sells, where products come from, and what makes your brand trustworthy.'
-                rows={3}
-                style={{ ...inputStyle, resize: 'vertical' }}
-              />
-              <div className='glory-form-help'>{sellerProfile.bio.length}/600 characters</div>
-            </div>
-
-            <div className='glory-form-grid'>
-              <div>
-                <label style={labelStyle}>Phone</label>
-                <input value={sellerProfile.phone} onChange={event => handleProfileChange('phone', event.target.value)} placeholder='+44 7700 900000' type='tel' style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>City</label>
-                <input value={sellerProfile.city} onChange={event => handleProfileChange('city', event.target.value)} placeholder='London' style={inputStyle} />
-              </div>
-            </div>
-
-            <div className='glory-form-grid'>
-              <div>
-                <label style={labelStyle}>State / Province / Region</label>
-                <input value={sellerProfile.province} onChange={event => handleProfileChange('province', event.target.value)} placeholder='Your business region' style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>Operating Marketplace</label>
-                <select
-                  value={sellerProfile.marketCode || 'GB'}
-                  onChange={event => {
-                    const nextMarket = ACTIVE_MARKETS[event.target.value]
-                    setSellerProfile(current => ({
-                      ...current,
-                      marketCode: nextMarket.code,
-                      country: nextMarket.name,
-                      acceptedPaymentMethods: ['card']
-                    }))
-                  }}
-                  style={inputStyle}
-                >
-                  {Object.values(ACTIVE_MARKETS).map(item => (
-                    <option key={item.code} value={item.code}>{item.name} - {item.currency}</option>
-                  ))}
-                </select>
-                <div className='glory-form-help'>Your listings and paid services use this market&apos;s currency. Active paid plans must finish before moving markets.</div>
-              </div>
-            </div>
-
-            <div className='glory-form-grid'>
-              <div>
-                <label style={labelStyle}>Website</label>
-                <input value={sellerProfile.website} onChange={event => handleProfileChange('website', event.target.value)} placeholder='https://yourstore.com' type='url' style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>Instagram</label>
-                <input value={sellerProfile.instagram} onChange={event => handleProfileChange('instagram', event.target.value)} placeholder='@yourstore' style={inputStyle} />
-              </div>
-            </div>
-
-            <fieldset className='glory-payment-method-picker'>
-              <legend>Default listing payment methods</legend>
-              <p>These preferences are saved in your seller profile. Online buyer payments are currently unavailable.</p>
-              <div>
-                {(sellerPayments.sellerAcceptedPaymentMethods || []).map(method => (
-                  <label key={method.code}>
-                    <input
-                      type='checkbox'
-                      checked={sellerProfile.acceptedPaymentMethods.includes(method.code)}
-                      onChange={() => toggleSellerPaymentMethod(method.code)}
-                    />
-                    <span><strong>{method.label}</strong><small>{method.description}</small></span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className='glory-form-grid'>
-              <div>
-                <label style={labelStyle}>Tax Status</label>
-                <select value={sellerProfile.taxStatus} onChange={event => handleProfileChange('taxStatus', event.target.value)} style={inputStyle}>
-                  <option value='not_registered'>Not registered yet</option>
-                  <option value='registered'>Registered for tax or VAT</option>
-                  <option value='not_applicable'>Not applicable to my business</option>
-                </select>
-                <div className='glory-form-help'>Tax evidence is only requested when you select a registered status.</div>
-              </div>
-              <div>
-                <label style={labelStyle}>Buyer Response Commitment</label>
-                <select value={sellerProfile.responseTimeCommitment} onChange={event => handleProfileChange('responseTimeCommitment', event.target.value)} style={inputStyle}>
-                  <option value='not_specified'>Not specified</option>
-                  <option value='within_24_hours'>Within 24 hours</option>
-                  <option value='within_48_hours'>Within 48 hours</option>
-                  <option value='within_3_days'>Within 3 days</option>
-                </select>
-              </div>
-            </div>
-
-            <div className='glory-form-grid'>
-              <div>
-                <label style={labelStyle}>Return Policy</label>
-                <select value={sellerProfile.returnPolicy} onChange={event => handleProfileChange('returnPolicy', event.target.value)} style={inputStyle}>
-                  <option value='not_specified'>Not specified</option>
-                  <option value='returns_accepted'>Returns accepted</option>
-                  <option value='contact_seller'>Contact me about returns</option>
-                  <option value='final_sale'>Final sale</option>
-                </select>
-              </div>
-              <div>
-                <label style={labelStyle}>Return Policy Details</label>
-                <input value={sellerProfile.returnPolicyDetail} onChange={event => handleProfileChange('returnPolicyDetail', event.target.value)} placeholder='e.g. Returns accepted within 14 days, unopened.' maxLength={500} style={inputStyle} />
-              </div>
-            </div>
-
-            <div className='glory-dashboard-callout'>
-              <strong>Keep identity and financial data with specialist providers.</strong>
-              <span>Never add bank-account, passport, National Insurance or national-ID numbers to public profiles or listings.</span>
-            </div>
-
-            <div className={`glory-hosted-identity is-${identityVerification.status}`}>
-              <div className='glory-hosted-identity-heading'>
-                <span><FiShield size={20} /></span>
-                <div>
-                  <strong>Hosted government photo-ID check</strong>
-                  <small>Stripe Identity · document and matching selfie</small>
-                </div>
-                <em>{identityVerification.status.replaceAll('_', ' ')}</em>
-              </div>
-              <p>
-                Stripe captures and checks the identity evidence in its hosted flow. Glory stores the provider reference and verification result, not a second copy of your passport or ID images.
-              </p>
-              {identityVerification.lastErrorReason && <div className='glory-identity-error'>{identityVerification.lastErrorReason}</div>}
-              {identityVerification.status !== 'verified' && (
-                <label className='glory-identity-consent'>
-                  <input type='checkbox' checked={identityDisclosureAccepted} onChange={event => setIdentityDisclosureAccepted(event.target.checked)} />
-                  <span>I have read the <a href='/privacy'>privacy notice</a> and agree to continue to Stripe for this identity check.</span>
-                </label>
-              )}
-              <button
-                type='button'
-                className={identityVerification.status === 'verified' ? 'glory-secondary-button' : 'glory-btn'}
-                onClick={handleIdentityVerification}
-                disabled={
-                  identityVerification.status === 'verified'
-                  || paymentAction !== ''
-                  || !identityDisclosureAccepted
-                  || !twoFactorEnabled
-                }
-              >
-                <FiShield size={15} />
-                {identityVerification.status === 'verified'
-                  ? 'Identity verified'
-                  : paymentAction === 'identity-start'
-                    ? 'Opening secure check...'
-                    : identityVerification.status === 'processing'
-                      ? 'Check processing'
-                      : 'Start secure identity check'}
-              </button>
-            </div>
-
-            <div className='glory-seller-documents'>
-              <div className='glory-seller-documents-heading'>
-                <div>
-                  <strong>Private business evidence</strong>
-                  <span>Upload a PDF, JPG, PNG or WebP up to 8 MB. PDFs must be unlocked and have 10 pages or fewer. Leave out passports, National Insurance numbers and bank-account details.</span>
-                </div>
-                <FiShield size={20} />
-              </div>
-              <div className='glory-seller-document-grid'>
-                {documentRequirements.map(requirement => {
-                  const document = sellerDocuments.find(item => item.type === requirement.type)
-                  return (
-                    <div key={requirement.type} className='glory-seller-document-card'>
-                      <FiFileText size={20} />
-                      <strong>{requirement.label}{requirement.required ? '' : ' (optional)'}</strong>
-                      <span>{document?.originalName || requirement.help}</span>
-                      <select
-                        className='glory-seller-document-kind'
-                        value={documentKinds[requirement.type]}
-                        onChange={event => setDocumentKinds(current => ({
-                          ...current,
-                          [requirement.type]: event.target.value
-                        }))}
-                        aria-label={`${requirement.label} document kind`}
-                        disabled={Boolean(documentUploading)}
-                      >
-                        {requirement.options.map(([value, label]) => (
-                          <option key={value} value={value}>{label}</option>
-                        ))}
-                      </select>
-                      <small className={`is-${document?.status || 'missing'}`}>
-                        {documentUploading === requirement.type
-                          ? 'Uploading...'
-                          : document?.status || (requirement.required ? 'Required' : 'Optional')}
-                      </small>
-                      {document?.note && <em>{document.note}</em>}
-                      <label className='glory-seller-document-upload'>
-                        <span>{document ? 'Replace document' : 'Choose document'}</span>
-                        <input
-                          type='file'
-                          accept='.pdf,image/jpeg,image/png,image/webp'
-                          disabled={Boolean(documentUploading)}
-                          onChange={event => handleDocumentUpload(requirement.type, event.target.files?.[0])}
-                        />
-                      </label>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+            {storeFields}
+            {businessEvidence}
 
             <div className='glory-profile-actions'>
               <button
@@ -1587,7 +1747,7 @@ const SellerDashboardPage = () => {
               </button>
             </div>
           </div>
-        </section>
+        </details>
 
         <section className='glory-dashboard-panel glory-commerce-panel'>
           <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
@@ -1710,14 +1870,14 @@ const SellerDashboardPage = () => {
                       Booked for {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(scheduledHomepagePromotion.startsAt))}
                     </span>
                   )}
+                  <label className='glory-promotion-listing-select'>
+                    <span>Campaign</span>
+                    <select value={selectedPromotionPlanCode} onChange={(event) => setSelectedPromotionPlanCode(event.target.value)}>
+                      {promotionPlans.map(plan => <option key={plan.code} value={plan.code}>{plan.tier ? `${plan.tier.charAt(0).toUpperCase()}${plan.tier.slice(1)} · ` : ''}{plan.label} · {plan.durationDays} days</option>)}
+                    </select>
+                  </label>
                   {promotableProducts.length > 0 ? (
                     <div className='glory-promotion-options'>
-                      <label className='glory-promotion-listing-select'>
-                        <span>Campaign</span>
-                        <select value={selectedPromotionPlanCode} onChange={(event) => setSelectedPromotionPlanCode(event.target.value)}>
-                          {promotionPlans.map(plan => <option key={plan.code} value={plan.code}>{plan.tier ? `${plan.tier.charAt(0).toUpperCase()}${plan.tier.slice(1)} · ` : ''}{plan.label} · {plan.durationDays} days</option>)}
-                        </select>
-                      </label>
                       <label className='glory-promotion-listing-select'>
                         <span>Start date</span>
                         <select
@@ -1742,9 +1902,9 @@ const SellerDashboardPage = () => {
                       </label>
                     </div>
                   ) : (
-                    <small className='glory-dashboard-note'>Approve and stock a listing before buying a homepage placement.</small>
+                    <small className='glory-dashboard-note'>You can compare campaigns now. Add an approved, in-stock listing before booking.</small>
                   )}
-                  {homepagePromotionPlan.requiresCreative && (
+                  {homepagePromotionPlan.requiresCreative && promotableProducts.length > 0 && (
                     <fieldset className='glory-video-campaign-form'>
                       <legend>{homepagePromotionPlan.placement === 'homepage_hero' ? 'Brand Feature creative' : 'Video creative'}</legend>
                       {selectedVideoPromotion && (
@@ -1879,7 +2039,7 @@ const SellerDashboardPage = () => {
               <FiPackage size={42} />
               <strong>No listings yet</strong>
               <span>Upload your first listing and the Glory team will review the evidence before it goes live.</span>
-              <button onClick={openNewProductForm} className='glory-btn'>
+              <button onClick={openNewProductForm} className='glory-btn' disabled={!sellerCanSubmitProducts}>
                 <FiPlus size={16} /> Add Your First Listing
               </button>
             </div>

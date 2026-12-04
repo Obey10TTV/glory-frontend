@@ -144,6 +144,15 @@ test('seller sees growth plans without a conversation archive', async ({ page })
     localStorage.setItem('gloryUser', JSON.stringify(profile))
   }, seller)
   await installApiMocks(page, seller)
+  await page.route('**/api/products/mine', route => route.fulfill({ json: [] }))
+  await page.route('**/api/marketplace/seller/status', route => route.fulfill({ json: {
+    ...sellerAccessStatus,
+    promotionPlans: [
+      homepagePromotionPlan,
+      { ...homepagePromotionPlan, code: 'homepage_hero_7', placement: 'homepage_hero', label: 'Homepage Hero', requiresCreative: true },
+      { ...homepagePromotionPlan, code: 'homepage_video_7', placement: 'homepage_video', label: 'Homepage Video', requiresCreative: true },
+    ],
+  } }))
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/seller', { waitUntil: 'domcontentloaded' })
 
@@ -156,6 +165,13 @@ test('seller sees growth plans without a conversation archive', async ({ page })
   await expect(page.getByText('£399.00', { exact: true })).toBeVisible()
   await expect(page.getByText('Homepage advertising', { exact: true })).toBeVisible()
   await expect(page.getByText('£89.00', { exact: true })).toBeVisible()
+  const campaign = page.getByRole('combobox', { name: 'Campaign', exact: true })
+  await expect(campaign).toBeEnabled()
+  await campaign.selectOption('homepage_hero_7')
+  await expect(campaign).toHaveValue('homepage_hero_7')
+  await campaign.selectOption('homepage_video_7')
+  await expect(campaign).toHaveValue('homepage_video_7')
+  await expect(page.getByText(/Add an approved, in-stock listing before booking/)).toBeVisible()
   await expect(page.getByText('Seller activation', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Archived conversations', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Secure payouts', { exact: true })).toHaveCount(0)

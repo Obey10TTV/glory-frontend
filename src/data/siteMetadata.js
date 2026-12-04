@@ -31,6 +31,7 @@ export const sitePages = {
   '/admin': privatePage('Admin Dashboard', 'Manage Glory marketplace operations.'),
   '/seller': privatePage('Seller Dashboard', 'Manage your products, storefront and promotions.'),
   '/seller/setup': privatePage('Seller Setup', 'Start selling from your existing Glory account.'),
+  '/seller/onboarding': privatePage('Seller Onboarding', 'Complete seller verification for your Glory account.'),
   '/seller/storefront-builder': privatePage('Storefront Builder', 'Create and preview your Glory storefront.'),
   '/cart': privatePage('Your Cart', 'Review your saved purchases.'),
   '/checkout': privatePage('Checkout', 'Review your purchase details.'),

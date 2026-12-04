@@ -41,10 +41,10 @@ const buyer = {
 }
 
 const sellerPlans = [
-  { code: 'starter', label: 'Starter', description: 'Start a verified catalogue.', feePence: 0, currency: 'GBP', interval: null, activeListingLimit: 5, promotionDiscountBps: 0, features: ['Up to 5 active listings', 'Verified-interaction reviews'] },
-  { code: 'studio', label: 'Studio', description: 'For growing beauty businesses.', feePence: 5900, currency: 'GBP', interval: 'month', activeListingLimit: 50, promotionDiscountBps: 1000, features: ['Up to 50 active listings', '10% off paid visibility'] },
-  { code: 'scale', label: 'Scale', description: 'For established catalogues.', feePence: 14900, currency: 'GBP', interval: 'month', activeListingLimit: 200, promotionDiscountBps: 2000, features: ['Up to 200 active listings', '20% off paid visibility'] },
-  { code: 'partner', label: 'Brand Partner', description: 'For high-volume brands.', feePence: 39900, currency: 'GBP', interval: 'month', activeListingLimit: 750, promotionDiscountBps: 2500, features: ['Up to 750 active listings', '25% off paid visibility'] },
+  { code: 'starter', label: 'Starter', description: 'Start a verified catalogue.', feeMinor: 0, currency: 'GBP', interval: null, activeListingLimit: 5, promotionDiscountBps: 0, features: ['Up to 5 active listings', 'Verified-interaction reviews'] },
+  { code: 'studio', label: 'Studio', description: 'For growing beauty businesses.', feeMinor: 5900, currency: 'GBP', interval: 'month', activeListingLimit: 50, promotionDiscountBps: 1000, features: ['Up to 50 active listings', '10% off paid visibility'] },
+  { code: 'scale', label: 'Scale', description: 'For established catalogues.', feeMinor: 14900, currency: 'GBP', interval: 'month', activeListingLimit: 200, promotionDiscountBps: 2000, features: ['Up to 200 active listings', '20% off paid visibility'] },
+  { code: 'partner', label: 'Brand Partner', description: 'For high-volume brands.', feeMinor: 39900, currency: 'GBP', interval: 'month', activeListingLimit: 750, promotionDiscountBps: 2500, features: ['Up to 750 active listings', '25% off paid visibility'] },
 ]
 
 const makeSeller = ({ verified = true } = {}) => ({
@@ -81,7 +81,7 @@ const promotionPlan = {
   placement: 'homepage_featured',
   label: 'Homepage Spotlight',
   description: 'A clearly labelled sponsored placement.',
-  feePence: 8900,
+  feeMinor: 8900,
   currency: 'GBP',
   durationDays: 7,
   recommended: true,
@@ -996,11 +996,27 @@ test('unverified seller is gated while verified seller sees plans and cancelled 
   await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), unverifiedSeller)
   await installMocks(page, { profile: unverifiedSeller })
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/seller')
+  await page.goto('/seller?campaign=homepage_hero_7')
 
-  await expect(page.getByText('Finish seller security before listing products.')).toBeVisible()
-  await expect(page.getByRole('button', { name: /Add Listing/ })).toBeDisabled()
-  await expect(page.getByText('Hosted government photo-ID check')).toBeVisible()
+  await expect(page).toHaveURL(/\/seller\/onboarding\?campaign=homepage_hero_7$/)
+  await expect(page.getByRole('heading', { name: 'Set up your seller account' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Account security' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Photo ID' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /Add Listing/ })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Open account security' }).click()
+  await expect(page).toHaveURL(/\/account\?tab=security$/)
+
+  await page.unroute('**/api/**')
+  await installMocks(page, { profile: { ...unverifiedSeller, twoFactorEnabled: true } })
+  await page.goto('/seller/onboarding')
+  await expect(page.getByRole('heading', { name: 'Government photo ID' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start secure identity check' })).toBeDisabled()
+  await page.getByRole('checkbox', { name: /I have read the privacy notice/ }).check()
+  const identityButton = page.getByRole('button', { name: 'Start secure identity check' })
+  await expect(identityButton).toBeEnabled()
+  await expect(identityButton).toHaveCSS('border-radius', '0px')
+  await expect(identityButton).toHaveCSS('padding-left', '18px')
+  await expect(page.getByRole('button', { name: 'Business evidence' })).toBeDisabled()
 
   const verifiedSeller = makeSeller()
   await page.evaluate(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), verifiedSeller)

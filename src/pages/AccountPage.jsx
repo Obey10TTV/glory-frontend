@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
@@ -40,13 +40,18 @@ import {
   FiUser
 } from 'react-icons/fi'
 import { formatCurrency } from '../utils/currency'
+import { sellerDashboardReady } from '../utils/sellerOnboarding'
 
 const AccountPage = () => {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const { state } = useLocation()
+  const sellerReturn = typeof state?.sellerReturn === 'string' && /^\/seller\/onboarding(?:\?|$)/.test(state.sellerReturn)
+    ? state.sellerReturn : null
   const { user, login, logout } = useUser()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState('orders')
+  const [activeTab, setActiveTab] = useState(() => params.get('tab') === 'security' ? 'security' : 'orders')
   const [securityStep, setSecurityStep] = useState(null)
   const [securityCode, setSecurityCode] = useState('')
   const [securityLoading, setSecurityLoading] = useState(false)
@@ -346,7 +351,7 @@ const AccountPage = () => {
 
             {user?.isSeller && (
               <SidebarLink
-                label='Seller Dashboard'
+                label={sellerDashboardReady(user) ? 'Seller Dashboard' : 'Finish seller setup'}
                 color='#c97a9a'
                 onClick={() => navigate('/seller')}
               />
@@ -373,6 +378,9 @@ const AccountPage = () => {
             {activeTab === 'orders' && (
               <div>
                 <SectionTitle title='My Orders' />
+                {sellerReturn && user.twoFactorEnabled && (
+                  <Link to={sellerReturn} className='glory-secondary-button'>Continue seller setup</Link>
+                )}
                 {securityError && <Message type='error' text={securityError} />}
                 {securityMessage && <Message type='success' text={securityMessage} />}
 

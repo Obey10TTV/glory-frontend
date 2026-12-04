@@ -44,7 +44,7 @@ const LoginPage = () => {
     login(data)
     const selection = readAdvertisingSelection(searchParams)
     const returnPath = typeof state?.from === 'string' && (
-      state.from.startsWith('/payment/verify?') || /^\/seller\/setup(?:\?|$)/.test(state.from)
+      state.from.startsWith('/payment/verify?') || /^\/seller\/(?:setup|onboarding)(?:\?|$)/.test(state.from)
     ) ? state.from : null
     const destination = selection ? (data.isSeller ? advertisingBuilderPath(selection) : sellerSetupPath(selection, true)) : '/'
     navigate(returnPath || destination, { replace: Boolean(returnPath) })
