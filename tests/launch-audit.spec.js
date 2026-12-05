@@ -1037,6 +1037,32 @@ test('seller listing photo count requires a main photo and two distinct gallery 
   expect(purposes).toEqual(['primary', 'gallery', 'gallery', 'gallery'])
 })
 
+test('My Listings keeps a tall product photo inside its thumbnail frame', async ({ page, baseURL }) => {
+  const profile = makeSeller()
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.addInitScript(user => localStorage.setItem('gloryUser', JSON.stringify(user)), profile)
+  await installMocks(page, { profile })
+  await page.route('**/api/products/mine', route => route.fulfill({ json: [{
+    ...listing,
+    name: 'Rosemary Hair Oil',
+    image: '/images/products/mielle-rosemary-mint-oil.webp',
+  }] }))
+
+  await page.goto('/seller', { waitUntil: 'commit' })
+  const frame = page.getByRole('row', { name: /Rosemary Hair Oil/ }).locator('.glory-dashboard-thumbnail')
+  const photo = frame.locator('img')
+  await photo.scrollIntoViewIfNeeded()
+  await expect.poll(() => photo.evaluate(image => image.naturalHeight)).toBeGreaterThan(0)
+  await expect(photo).toHaveCSS('object-fit', 'contain')
+  const fits = await photo.evaluate(image => {
+    const photo = image.getBoundingClientRect()
+    const frame = image.parentElement.getBoundingClientRect()
+    return photo.top >= frame.top && photo.bottom <= frame.bottom
+      && photo.left >= frame.left && photo.right <= frame.right
+  })
+  expect(fits).toBe(true)
+})
+
 test('listing dialog keeps its controls visible and fits a small viewport', async ({ page }, testInfo) => {
   const profile = makeSeller()
   await page.addInitScript(user => localStorage.setItem('gloryUser', JSON.stringify(user)), profile)
