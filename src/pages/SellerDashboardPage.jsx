@@ -1116,25 +1116,25 @@ const SellerDashboardPage = ({ onboarding }) => {
 
   const statusMeta = (status = 'pending') => {
     if (status === 'approved') {
-      return { label: 'Approved', color: '#842f55', icon: <FiCheckCircle size={14} />, note: 'Live in the storefront.' }
+      return { label: 'Approved', confirmed: true, icon: <FiCheckCircle size={14} />, note: 'Live in the storefront.' }
     }
     if (status === 'rejected') {
-      return { label: 'Rejected', color: '#782e38', icon: <FiXCircle size={14} />, note: 'Edit and resubmit this product for review.' }
+      return { label: 'Rejected', icon: <FiXCircle size={14} />, note: 'Edit and resubmit this product for review.' }
     }
-    return { label: 'Pending', color: '#5e4a54', icon: <FiClock size={14} />, note: 'Waiting for admin review.' }
+    return { label: 'Pending', icon: <FiClock size={14} />, note: 'Waiting for admin review.' }
   }
 
   const sellerStatusMeta = (status = 'incomplete') => {
     if (status === 'verified') {
-      return { label: 'Verified seller', color: '#842f55', icon: <FiCheckCircle size={14} /> }
+      return { label: 'Verified seller', confirmed: true, icon: <FiCheckCircle size={14} /> }
     }
     if (status === 'pending') {
-      return { label: 'Verification pending', color: '#5e4a54', icon: <FiClock size={14} /> }
+      return { label: 'Verification pending', icon: <FiClock size={14} /> }
     }
     if (status === 'rejected') {
-      return { label: 'Needs changes', color: '#782e38', icon: <FiXCircle size={14} /> }
+      return { label: 'Needs changes', icon: <FiXCircle size={14} /> }
     }
-    return { label: 'Setup incomplete', color: '#5e4a54', icon: <FiShield size={14} /> }
+    return { label: 'Setup incomplete', icon: <FiShield size={14} /> }
   }
 
   const approvedProducts = products.filter(product => product.approvalStatus === 'approved' && product.planVisibilityStatus !== 'paused')
@@ -1740,7 +1740,7 @@ const SellerDashboardPage = ({ onboarding }) => {
               <small>Manage your store details and business evidence.</small>
             </div>
             <div className='glory-seller-settings-status'>
-              <span className='glory-status-chip' style={{ color: sellerMeta.color, background: `${sellerMeta.color}15` }}>
+              <span className={`glory-status-chip${sellerMeta.confirmed ? ' is-confirmed' : ''}`}>
                 {sellerMeta.icon} {sellerMeta.label}
               </span>
               <FiChevronDown className='glory-seller-settings-arrow' size={18} aria-hidden='true' />
@@ -2086,7 +2086,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                 <tbody>
                   {products.map(product => {
                     const meta = product.planVisibilityStatus === 'paused'
-                      ? { label: 'Plan paused', color: '#8b5a16', icon: <FiClock size={14} />, note: 'Upgrade your plan or remove another listing to make this public.' }
+                      ? { label: 'Plan paused', icon: <FiClock size={14} />, note: 'Upgrade your plan or remove another listing to make this public.' }
                       : statusMeta(product.approvalStatus)
                     return (
                       <tr key={product._id}>
@@ -2106,7 +2106,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                           </span>
                         </td>
                         <td>
-                          <span className='glory-status-chip' style={{ color: meta.color, background: `${meta.color}15` }}>
+                          <span className={`glory-status-chip${meta.confirmed ? ' is-confirmed' : ''}`}>
                             {meta.icon} {meta.label}
                           </span>
                         </td>
