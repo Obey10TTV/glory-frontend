@@ -2572,27 +2572,6 @@ select:focus-visible,
 .glory-delivered-action:disabled { cursor: not-allowed; opacity: .5; }
 .glory-seller-orders-empty { min-height: 220px; }
 
-.glory-admin-documents { display: grid; gap: 5px; min-width: 190px; }
-.glory-admin-documents > div { display: grid; grid-template-columns: minmax(0, 1fr) 34px 34px; gap: 3px; }
-.glory-admin-documents button {
-  display: inline-flex;
-  min-height: 34px;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: #fff;
-  color: #555;
-  font: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  text-transform: capitalize;
-}
-.glory-admin-documents > div.is-approved > button:first-child { border-color: #a7d8c3; color: #047857; }
-.glory-admin-documents > div.is-rejected > button:first-child { border-color: #efb4ae; color: #b42318; }
-
 .glory-catalog-page { min-height: 100vh; background: #f7f7f5; }
 .glory-catalog-header {
   display: flex;

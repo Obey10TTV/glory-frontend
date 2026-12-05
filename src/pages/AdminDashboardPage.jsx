@@ -34,12 +34,14 @@ import {
   FiActivity,
   FiAlertTriangle,
   FiCheckCircle,
+  FiChevronDown,
   FiClock,
   FiDollarSign,
   FiDownload,
   FiFileText,
   FiFlag,
   FiMessageSquare,
+  FiGrid,
   FiPackage,
   FiSearch,
   FiShield,
@@ -51,6 +53,7 @@ import {
   FiXCircle
 } from 'react-icons/fi'
 import { formatCurrency } from '../utils/currency'
+import './AdminOperations.css'
 
 const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`
 
@@ -83,6 +86,17 @@ const productQuality = (product) => {
   ]
   return Math.round((checks.filter(Boolean).length / checks.length) * 100)
 }
+
+const adminTabs = [
+  ['overview', 'Overview', FiGrid],
+  ['reports', 'Reports', FiFlag],
+  ['reviews', 'Reviews', FiMessageSquare],
+  ['promotions', 'Promotions', FiVideo],
+  ['products', 'Products', FiPackage],
+  ['users', 'Users', FiUsers],
+  ['orders', 'Orders', FiShoppingBag],
+  ['audit', 'Audit trail', FiActivity]
+]
 
 const AdminDashboardPage = () => {
   const navigate = useNavigate()
@@ -379,76 +393,92 @@ const AdminDashboardPage = () => {
     }
   }
 
-  const tabs = ['overview', 'reports', 'reviews', 'promotions', 'products', 'users', 'orders', 'audit']
+  const handleTabKey = event => {
+    const current = adminTabs.findIndex(([id]) => id === activeTab)
+    const direction = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key]
+    if (!direction && event.key !== 'Home' && event.key !== 'End') return
+    event.preventDefault()
+    const last = adminTabs.length - 1
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? last : (current + direction + adminTabs.length) % adminTabs.length
+    setActiveTab(adminTabs[next][0])
+    event.currentTarget.querySelectorAll('[role="tab"]')[next]?.focus()
+  }
+
   const pendingProducts = products.filter(product => product.approvalStatus === 'pending')
   const openReports = reports.filter(report => ['received', 'in_review'].includes(report.status))
 
   return (
-    <div className='glory-page'>
+    <div className='glory-page glory-admin-operations'>
       <Navbar />
-      <main className='glory-container glory-dashboard-container'>
-        <header className='glory-dashboard-header'>
+      <main className='glory-container glory-dashboard-container glory-admin-shell'>
+        <header className='glory-admin-heading'>
           <div>
             <h1>Admin operations</h1>
-            <p>Review trust, inventory, support, and marketplace activity from one workspace.</p>
           </div>
-          <div className='glory-dashboard-pill'>{pendingProducts.length} listings and {openReports.length} reports awaiting review</div>
+          <p className='glory-admin-pending'>
+            <strong>{pendingProducts.length}</strong> listings pending <span aria-hidden='true'>·</span> <strong>{openReports.length}</strong> open reports
+          </p>
         </header>
 
-        {error && <Message type='error' text={error} />}
-        {success && <Message type='success' text={success} />}
-
-        <div className='glory-dashboard-tabs' role='tablist' aria-label='Admin sections'>
-          {tabs.map(tab => (
-            <button key={tab} type='button' role='tab' aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={activeTab === tab ? 'active' : ''}>
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {activeTab !== 'overview' && (
-          <div className='glory-admin-toolbar'>
-            <label>
-              <FiSearch size={17} />
-              <span className='sr-only'>Search this section</span>
-              <input value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${activeTab}`} />
-            </label>
-            {activeTab === 'orders' && (
-              <select value={orderFilter} onChange={event => setOrderFilter(event.target.value)} aria-label='Filter orders'>
-                <option value='all'>All orders</option>
-                <option value='cancellations'>Cancellation queue</option>
-                <option value='disputes'>Active disputes</option>
-                <option value='refunds'>Refund activity</option>
-                <option value='Processing'>Processing</option>
-                <option value='Shipped'>Shipped</option>
-                <option value='Delivered'>Delivered</option>
-                <option value='Cancelled'>Cancelled</option>
-              </select>
-            )}
-            <button type='button' className='glory-outline-action' onClick={exportCurrent}>
-              <FiDownload size={16} /> Export CSV
-            </button>
+        <div className='glory-admin-layout'>
+          <div className='glory-admin-navigation' role='tablist' aria-label='Admin sections' onKeyDown={handleTabKey}>
+            {adminTabs.map(([id, label, Icon]) => (
+              <button key={id} id={`admin-tab-${id}`} type='button' role='tab'
+                aria-selected={activeTab === id} aria-controls='admin-active-panel'
+                tabIndex={activeTab === id ? 0 : -1} onClick={() => setActiveTab(id)}>
+                <Icon aria-hidden='true' /> {label}
+              </button>
+            ))}
           </div>
-        )}
 
-        {loading ? <Loader /> : (
-          <>
-            {activeTab === 'overview' && <Overview stats={stats} orders={orders} />}
-            {activeTab === 'orders' && (
-              <OrdersTable orders={filteredOrders} onCancellation={handleCancellation} onDispute={handleDispute} onNote={handleOrderNote} />
+          <section id='admin-active-panel' className='glory-admin-view' role='tabpanel' aria-labelledby={`admin-tab-${activeTab}`} tabIndex={0}>
+            {error && <Message type='error' text={error} />}
+            {success && <Message type='success' text={success} />}
+            {activeTab !== 'overview' && (
+              <div className='glory-admin-toolbar'>
+                <label>
+                  <FiSearch size={17} />
+                  <span className='sr-only'>Search this section</span>
+                  <input value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${activeTab}`} />
+                </label>
+                {activeTab === 'orders' && (
+                  <select value={orderFilter} onChange={event => setOrderFilter(event.target.value)} aria-label='Filter orders'>
+                    <option value='all'>All orders</option>
+                    <option value='cancellations'>Cancellation queue</option>
+                    <option value='disputes'>Active disputes</option>
+                    <option value='refunds'>Refund activity</option>
+                    <option value='Processing'>Processing</option>
+                    <option value='Shipped'>Shipped</option>
+                    <option value='Delivered'>Delivered</option>
+                    <option value='Cancelled'>Cancelled</option>
+                  </select>
+                )}
+                <button type='button' className='glory-outline-action' onClick={exportCurrent}>
+                  <FiDownload size={16} /> Export CSV
+                </button>
+              </div>
             )}
-            {activeTab === 'products' && (
-              <ProductsTable products={filteredProducts} onApprove={product => handleProductStatus(product, 'approved')} onReject={product => handleProductStatus(product, 'rejected')} onDelete={handleDeleteProduct} onBackfill={handleImageBackfill} backfillRunning={backfillRunning} />
+
+            {loading ? <Loader /> : (
+              <>
+                {activeTab === 'overview' && <Overview stats={stats} orders={orders} />}
+                {activeTab === 'orders' && (
+                  <OrdersTable orders={filteredOrders} onCancellation={handleCancellation} onDispute={handleDispute} onNote={handleOrderNote} />
+                )}
+                {activeTab === 'products' && (
+                  <ProductsTable products={filteredProducts} onApprove={product => handleProductStatus(product, 'approved')} onReject={product => handleProductStatus(product, 'rejected')} onDelete={handleDeleteProduct} onBackfill={handleImageBackfill} backfillRunning={backfillRunning} />
+                )}
+                {activeTab === 'reports' && <ReportsTable reports={filteredReports} onReview={handleListingReport} />}
+                {activeTab === 'reviews' && <ReviewsTable reviews={filteredReviews} onDecision={handleReviewDecision} />}
+                {activeTab === 'promotions' && <PromotionsTable promotions={filteredPromotions} onDecision={handlePromotionReview} />}
+                {activeTab === 'users' && (
+                  <AccountsList users={filteredUsers} orders={orders} products={products} currentUserId={user?._id} onDelete={handleDeleteUser} onMakeSeller={handleMakeSeller} onSellerStatus={handleSellerStatus} onOpenDocument={handleOpenDocument} onDocumentStatus={handleDocumentStatus} />
+                )}
+                {activeTab === 'audit' && <AuditTable logs={filteredAudit} />}
+              </>
             )}
-            {activeTab === 'reports' && <ReportsTable reports={filteredReports} onReview={handleListingReport} />}
-            {activeTab === 'reviews' && <ReviewsTable reviews={filteredReviews} onDecision={handleReviewDecision} />}
-            {activeTab === 'promotions' && <PromotionsTable promotions={filteredPromotions} onDecision={handlePromotionReview} />}
-            {activeTab === 'users' && (
-              <UsersTable users={filteredUsers} orders={orders} products={products} currentUserId={user?._id} onDelete={handleDeleteUser} onMakeSeller={handleMakeSeller} onSellerStatus={handleSellerStatus} onOpenDocument={handleOpenDocument} onDocumentStatus={handleDocumentStatus} />
-            )}
-            {activeTab === 'audit' && <AuditTable logs={filteredAudit} />}
-          </>
-        )}
+          </section>
+        </div>
       </main>
       <Footer />
     </div>
@@ -710,25 +740,113 @@ const PromotionsTable = ({ promotions, onDecision }) => (
   </section>
 )
 
-const UsersTable = ({ users, orders, products, currentUserId, onDelete, onMakeSeller, onSellerStatus, onOpenDocument, onDocumentStatus }) => (
-  <section className='glory-dashboard-panel'>
-    <div className='glory-dashboard-panel-header'>Customer and seller history ({users.length})</div>
-    <div className='glory-table-wrap'><table className='glory-dashboard-table'>
-      <thead><tr>{['Account', 'Role', 'History', 'Trust', 'Documents', 'Privacy', 'Actions'].map(header => <th key={header}>{header}</th>)}</tr></thead>
-      <tbody>{users.map(account => {
-        const orderCount = orders.filter(order => order.buyer?._id === account._id).length
-        const listingCount = products.filter(product => product.seller?._id === account._id).length
-        return <tr key={account._id}>
-          <td><div className='glory-dashboard-user-cell'><span>{account.name?.charAt(0).toUpperCase()}</span><div><strong>{account.name}</strong><small>{account.email}</small></div></div></td>
-          <td>{account.isAdmin ? 'Admin' : account.isSeller ? 'Seller' : 'Buyer'}</td>
-          <td>{orderCount} orders<br />{listingCount} listings</td>
-          <td><span className='glory-status-chip'>{account.isSeller ? account.sellerProfile?.verificationStatus || 'incomplete' : account.isEmailVerified === false ? 'email pending' : 'verified email'}</span></td>
-          <td>{account.sellerProfile?.documents?.length ? <div className='glory-admin-documents'>{account.sellerProfile.documents.map(document => <div key={document._id} className={`is-${document.status}`}><button type='button' onClick={() => onOpenDocument(account._id, document._id)} title={`Open ${document.type}`}><FiFileText /> {document.type}{document.kind ? ` · ${document.kind.replaceAll('_', ' ')}` : ''}</button>{document.status !== 'approved' && <button type='button' onClick={() => onDocumentStatus(account, document, 'approved')} aria-label={`Approve ${document.type}`}><FiCheckCircle /></button>}{document.status !== 'rejected' && <button type='button' onClick={() => onDocumentStatus(account, document, 'rejected')} aria-label={`Reject ${document.type}`}><FiXCircle /></button>}</div>)}</div> : 'None'}</td>
-          <td>{account.privacy?.deletionStatus === 'pending' ? <span className='glory-privacy-request'>Deletion requested</span> : 'None'}</td>
-          <td>{account._id !== currentUserId && <div className='glory-table-actions'>{!account.isSeller && <button onClick={() => onMakeSeller(account._id)} className='success' aria-label={`Make ${account.name} a seller`}><FiUserPlus /></button>}{account.isSeller && account.sellerProfile?.verificationStatus !== 'verified' && <button onClick={() => onSellerStatus(account._id, 'verified')} className='success' aria-label={`Verify ${account.name}`}><FiCheckCircle /></button>}{account.isSeller && account.sellerProfile?.verificationStatus !== 'rejected' && <button onClick={() => onSellerStatus(account._id, 'rejected')} className='warning' aria-label={`Reject ${account.name}`}><FiXCircle /></button>}<button onClick={() => onDelete(account._id)} className='danger' aria-label={`Delete ${account.name}`}><FiTrash2 /></button></div>}</td>
-        </tr>
-      })}</tbody>
-    </table></div>
+const documentLabels = {
+  business: 'Business evidence',
+  address: 'Proof of address',
+  tax: 'Tax registration',
+  identity: 'Photo ID'
+}
+
+const formatAdminLabel = value => value.replaceAll('_', ' ').replace(/^./, character => character.toUpperCase())
+
+const SellerDocuments = ({ account, documents, onOpen, onReview }) => {
+  const [reviewing, setReviewing] = useState('')
+  const pending = documents.filter(document => document.status === 'pending').length
+
+  const review = async (document, status) => {
+    setReviewing(document._id)
+    try {
+      await onReview(account, document, status)
+    } finally {
+      setReviewing('')
+    }
+  }
+
+  return (
+    <details className='glory-admin-evidence'>
+      <summary>
+        <FiFileText size={18} aria-hidden='true' />
+        <strong>Verification documents</strong>
+        <small>{documents.length} {documents.length === 1 ? 'file' : 'files'}{pending > 0 && ` · ${pending} pending`}</small>
+        <FiChevronDown className='glory-admin-evidence-chevron' size={18} aria-hidden='true' />
+      </summary>
+      <ul className='glory-admin-documents' aria-label='Verification documents'>
+        {documents.map(document => {
+          const name = documentLabels[document.type] || formatAdminLabel(document.type)
+          const state = document.status || 'pending'
+          return (
+            <li key={document._id} className='glory-admin-document-row' aria-busy={reviewing === document._id}>
+              <button className='glory-admin-document-open' type='button'
+                aria-label={`Open ${name} document`} onClick={() => onOpen(account._id, document._id)}>
+                <span className='glory-admin-document-icon'><FiFileText size={18} aria-hidden='true' /></span>
+                <span><strong>{name}</strong>{document.kind && <small>{formatAdminLabel(document.kind)}</small>}</span>
+              </button>
+              <span className='glory-admin-status' data-status={state}>{formatAdminLabel(state)}</span>
+              <div className='glory-admin-document-actions'>
+                {state !== 'approved' && (
+                  <button type='button' aria-label={`Approve ${name}`} disabled={Boolean(reviewing)} onClick={() => review(document, 'approved')}>
+                    <FiCheckCircle aria-hidden='true' /> Approve
+                  </button>
+                )}
+                {state !== 'rejected' && (
+                  <button type='button' aria-label={`Reject ${name}`} disabled={Boolean(reviewing)} onClick={() => review(document, 'rejected')}>
+                    <FiXCircle aria-hidden='true' /> Reject
+                  </button>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </details>
+  )
+}
+
+const AccountsList = ({ users, orders, products, currentUserId, onDelete, onMakeSeller, onSellerStatus, onOpenDocument, onDocumentStatus }) => (
+  <section className='glory-dashboard-panel glory-admin-accounts' aria-labelledby='admin-accounts-title'>
+    <header className='glory-dashboard-panel-header'>
+      <h2 id='admin-accounts-title'>Accounts</h2>
+      <span>{users.length} {users.length === 1 ? 'account' : 'accounts'}</span>
+    </header>
+    {users.length === 0 && <p className='glory-admin-empty'>No accounts match this search.</p>}
+    {users.map(account => {
+      const { sellerProfile } = account
+      const orderCount = orders.filter(order => order.buyer?._id === account._id).length
+      const listingCount = products.filter(product => product.seller?._id === account._id).length
+      const role = account.isAdmin ? 'Admin' : account.isSeller ? 'Seller' : 'Buyer'
+      const status = account.isSeller ? sellerProfile?.verificationStatus || 'incomplete'
+        : account.isEmailVerified === false ? 'email pending' : 'verified email'
+      return (
+        <article className='glory-admin-account' key={account._id} aria-label={account.name || account.email}>
+          <div className='glory-admin-account-summary'>
+            <div className='glory-admin-account-identity'>
+              <span className='glory-admin-account-avatar' aria-hidden='true'>{(account.name || account.email || 'G').charAt(0).toUpperCase()}</span>
+              <div>
+                <h3>{account.name || 'Unnamed account'}</h3>
+                <p>{account.email}</p>
+              </div>
+            </div>
+            <div className='glory-admin-account-facts'>
+              <span>{role}</span>
+              <span>{orderCount} orders · {listingCount} listings</span>
+              <span className='glory-admin-status' data-status={status}>{formatAdminLabel(status)}</span>
+              {account.privacy?.deletionStatus === 'pending' && <span className='glory-privacy-request'>Deletion requested</span>}
+            </div>
+            {account._id !== currentUserId && (
+              <div className='glory-admin-account-actions'>
+                {!account.isSeller && <button type='button' onClick={() => onMakeSeller(account._id)} aria-label={`Make ${account.name} a seller`}><FiUserPlus aria-hidden='true' /> Make seller</button>}
+                {account.isSeller && status !== 'verified' && <button type='button' onClick={() => onSellerStatus(account._id, 'verified')} aria-label={`Verify ${account.name}`}><FiCheckCircle aria-hidden='true' /> Verify seller</button>}
+                {account.isSeller && status !== 'rejected' && <button type='button' onClick={() => onSellerStatus(account._id, 'rejected')} aria-label={`Reject ${account.name}`}><FiXCircle aria-hidden='true' /> Reject seller</button>}
+                <button type='button' className='glory-admin-delete-account' onClick={() => onDelete(account._id)} aria-label={`Delete ${account.name}`}><FiTrash2 aria-hidden='true' /></button>
+              </div>
+            )}
+          </div>
+          {sellerProfile?.documents?.length > 0 && (
+            <SellerDocuments account={account} documents={sellerProfile.documents} onOpen={onOpenDocument} onReview={onDocumentStatus} />
+          )}
+        </article>
+      )
+    })}
   </section>
 )
 

@@ -1194,6 +1194,60 @@ test('unverified seller is gated while verified seller sees plans and cancelled 
   await expect(page.getByText('£149.00', { exact: true })).toBeVisible()
 })
 
+test('admin document review keeps readable rows and separate actions on desktop and mobile', async ({ page, baseURL }, testInfo) => {
+  const admin = { ...makeSeller(), _id: 'launch-admin', name: 'Glory Admin', isAdmin: true }
+  const account = makeSeller()
+  account.name = 'Amelia Reed'
+  account.email = 'seller@example.com'
+  account.sellerProfile.verificationStatus = 'pending'
+  account.sellerProfile.documents = [
+    { _id: 'business-doc', type: 'business', kind: 'sole_trader_declaration', status: 'pending' },
+    { _id: 'address-doc', type: 'address', kind: 'utility_bill', status: 'pending' },
+    { _id: 'tax-doc', type: 'tax', kind: 'tax_registration', status: 'approved' },
+  ]
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.addInitScript(profile => {
+    localStorage.setItem('gloryUser', JSON.stringify(profile))
+    localStorage.setItem('gloryCookieConsent', JSON.stringify({ essential: true, analytics: false }))
+    window.open = () => null
+  }, admin)
+  await installMocks(page, { profile: admin })
+  await page.route('**/api/admin/users', route => route.fulfill({ json: [account] }))
+  await page.route('**/api/admin/users/*/documents/business-doc', route => {
+    const payload = route.request().postDataJSON()
+    expect(payload.status).toBe('approved')
+    account.sellerProfile.documents[0].status = payload.status
+    return route.fulfill({ json: { message: 'Document reviewed' } })
+  })
+  const mobile = testInfo.project.name.includes('webkit')
+  await page.setViewportSize(mobile ? { width: 375, height: 812 } : { width: 1280, height: 900 })
+  await page.goto('/admin', { waitUntil: 'commit' })
+  const activeTab = page.getByRole('tab', { name: 'Overview' })
+  await activeTab.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: 'Reports' })).toBeFocused()
+  await page.getByRole('tab', { name: 'Users', exact: true }).click()
+  const seller = page.getByRole('article', { name: 'Amelia Reed' })
+  await seller.locator('summary').click()
+  const evidence = seller.getByRole('list', { name: 'Verification documents' })
+  await expect(evidence.getByRole('listitem')).toHaveCount(3)
+  const row = evidence.getByRole('listitem').filter({ hasText: 'Sole trader declaration' })
+  const open = row.getByRole('button', { name: 'Open Business evidence document' })
+  const approve = row.getByRole('button', { name: 'Approve Business evidence' })
+  const reject = row.getByRole('button', { name: 'Reject Business evidence' })
+  await expect(open).toBeVisible()
+  const approveBounds = await approve.boundingBox()
+  const rejectBounds = await reject.boundingBox()
+  expect(approveBounds.height).toBeGreaterThanOrEqual(44)
+  expect(rejectBounds.x - (approveBounds.x + approveBounds.width)).toBeGreaterThanOrEqual(8)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth)).toBe(true)
+  if (!mobile && process.env.GLORY_ADMIN_PREVIEW) await page.screenshot({ path: process.env.GLORY_ADMIN_PREVIEW })
+  page.once('dialog', dialog => dialog.accept('Sample review'))
+  await approve.click()
+  await expect(row.getByText('Approved', { exact: true })).toBeVisible()
+  await expect(approve).toHaveCount(0)
+})
+
 test('administrator sees safety SLA and neutral review detection queues', async ({ page }) => {
   const admin = { ...makeSeller(), _id: 'launch-admin', name: 'Glory Admin', email: 'admin@example.com', isAdmin: true }
   await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), admin)

@@ -1,0 +1,318 @@
+.glory-admin-operations {
+  --admin-ink: #242124;
+  --admin-muted: #565258;
+  --admin-line: #e8e4e8;
+  --admin-accent: #754355;
+  --admin-hover: #f5f2f4;
+  --admin-surface: #fff;
+  background: #faf9fa;
+  color: var(--admin-ink);
+}
+
+.glory-admin-operations .glory-admin-shell {
+  width: min(100%, 1480px);
+  max-width: none;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) clamp(16px, 3.2vw, 48px) 64px;
+}
+
+.glory-admin-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 28px;
+}
+
+.glory-admin-heading h1 {
+  margin: 0;
+  font: 750 clamp(1.65rem, 3vw, 2.25rem)/1.12 'Inter', sans-serif;
+  letter-spacing: -.035em;
+}
+
+.glory-admin-pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: .875rem;
+}
+
+.glory-admin-pending strong { color: var(--admin-ink); font-variant-numeric: tabular-nums; }
+
+.glory-admin-layout {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+}
+
+.glory-admin-view { min-width: 0; }
+
+.glory-admin-navigation {
+  display: grid;
+  padding: 8px;
+  gap: 4px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+}
+
+.glory-admin-navigation button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--admin-muted);
+  text-align: start;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.glory-admin-navigation button svg { width: 17px; height: 17px; flex: none; }
+.glory-admin-navigation button:hover { background: var(--admin-hover); color: var(--admin-ink); }
+.glory-admin-navigation button[aria-selected='true'] { background: #eee6ea; color: #53293b; }
+
+.glory-admin-view .glory-admin-toolbar {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.glory-admin-view .glory-admin-toolbar > label {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 220px;
+  max-width: 440px;
+}
+
+.glory-admin-view .glory-admin-toolbar > label:focus-within { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
+.glory-admin-view .glory-admin-toolbar > button { min-height: 44px; width: auto; margin: 0 0 0 auto; border-radius: 8px; }
+.glory-admin-view .glory-admin-toolbar > select { width: auto; max-width: 100%; }
+
+.glory-admin-view .glory-dashboard-panel { border: 1px solid var(--admin-line); border-radius: 10px; box-shadow: none; }
+.glory-admin-view .glory-dashboard-panel-header { padding: 16px clamp(16px, 2vw, 24px); line-height: 1.4; }
+.glory-admin-view .glory-dashboard-table :is(th, td) { padding: 14px 16px; line-height: 1.45; }
+.glory-admin-view .glory-table-actions { gap: 8px; }
+.glory-admin-view .glory-table-actions button { min-width: 44px; min-height: 44px; }
+.glory-admin-view .glory-dashboard-stats { grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; }
+.glory-admin-view .glory-dashboard-stat { border-color: var(--admin-line); border-radius: 8px; box-shadow: none; }
+.glory-admin-view .glory-operations-queue { grid-template-columns: repeat(auto-fit, minmax(152px, 1fr)); }
+.glory-admin-view .glory-admin-empty { padding: 20px clamp(16px, 2vw, 24px); color: var(--admin-muted); }
+
+.glory-admin-accounts > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.glory-admin-accounts > header h2 { margin: 0; font-size: 1rem; font-weight: 750; }
+.glory-admin-accounts > header > span { font-size: .8125rem; color: var(--admin-muted); font-weight: 500; }
+
+.glory-admin-account {
+  padding: 20px clamp(16px, 2vw, 24px);
+  border-top: 1px solid var(--admin-line);
+}
+
+.glory-admin-account:first-of-type { border-top: 0; }
+
+.glory-admin-account-summary {
+  display: grid;
+  grid-template-columns: minmax(165px, 1fr) minmax(100px, .66fr) auto;
+  align-items: start;
+  gap: 16px;
+}
+
+.glory-admin-account-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+
+.glory-admin-account-avatar {
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 50%;
+  background: #efedef;
+  color: #4e3440;
+  font-size: .875rem;
+  font-weight: 750;
+}
+
+.glory-admin-account-identity :is(h3, p) { margin: 0; overflow-wrap: anywhere; }
+.glory-admin-account-identity h3 { font-size: .9375rem; line-height: 1.4; }
+.glory-admin-account-identity p { color: var(--admin-muted); font-size: .8125rem; line-height: 1.5; }
+
+.glory-admin-account-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: .8125rem;
+  color: var(--admin-muted);
+}
+
+.glory-admin-status {
+  display: inline-block;
+  justify-self: start;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #eeecef;
+  color: #4d4950;
+  font-size: .75rem;
+  line-height: 1.4;
+  font-weight: 650;
+  overflow-wrap: normal;
+}
+
+.glory-admin-status:is([data-status='approved'], [data-status='verified'], [data-status='verified email']) { background: #e7f1e9; color: #245439; }
+.glory-admin-status:is([data-status='pending'], [data-status='email pending']) { background: #f8efda; color: #705014; }
+.glory-admin-status[data-status='rejected'] { background: #f7e9eb; color: #822e3c; }
+
+.glory-admin-account-actions,
+.glory-admin-document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.glory-admin-account-actions button,
+.glory-admin-document-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.glory-admin-account-actions button:hover,
+.glory-admin-document-actions button:hover { background: var(--admin-hover); }
+.glory-admin-account-actions button svg,
+.glory-admin-document-actions button svg { width: 16px; height: 16px; flex: none; }
+.glory-admin-account-actions button.glory-admin-delete-account { color: #822e3c; }
+.glory-admin-document-actions button:disabled { opacity: .55; cursor: wait; }
+
+.glory-admin-evidence {
+  margin-top: 16px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: #faf9fa;
+}
+
+.glory-admin-evidence summary {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 14px;
+  color: var(--admin-ink);
+  list-style: none;
+  cursor: pointer;
+}
+
+.glory-admin-evidence summary::-webkit-details-marker { display: none; }
+.glory-admin-evidence summary > svg { flex: none; color: var(--admin-muted); }
+.glory-admin-evidence summary strong { font-size: .875rem; }
+.glory-admin-evidence summary small { color: var(--admin-muted); font-size: .75rem; }
+.glory-admin-evidence-chevron { margin-left: auto; }
+.glory-admin-evidence[open] .glory-admin-evidence-chevron { transform: rotate(180deg); }
+
+.glory-admin-documents {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0 14px;
+  border-top: 1px solid var(--admin-line);
+  background: var(--admin-surface);
+  border-radius: 0 0 8px 8px;
+}
+
+.glory-admin-document-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(92px, 108px) minmax(190px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.glory-admin-document-row + .glory-admin-document-row { border-top: 1px solid var(--admin-line); }
+
+.glory-admin-document-open {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  text-align: start;
+  background: transparent;
+  color: var(--admin-ink);
+  cursor: pointer;
+}
+
+.glory-admin-document-open:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.glory-admin-document-open > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.glory-admin-document-open strong { font-size: .875rem; line-height: 1.35; }
+.glory-admin-document-open small { font-size: .8125rem; line-height: 1.4; color: var(--admin-muted); overflow-wrap: anywhere; }
+
+.glory-admin-document-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: #f0eef0;
+  color: #61505a;
+}
+
+.glory-admin-operations :is(.glory-admin-navigation button, .glory-admin-account button, .glory-admin-evidence summary):focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .glory-admin-account-summary { grid-template-columns: minmax(0, 1fr) minmax(110px, .7fr); }
+  .glory-admin-account-actions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 800px) {
+  .glory-admin-layout { grid-template-columns: minmax(0, 1fr); }
+  .glory-admin-navigation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 570px) {
+  .glory-admin-heading { margin-bottom: 18px; }
+  .glory-admin-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .glory-admin-account-summary { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .glory-admin-document-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .glory-admin-document-actions { grid-column: 1 / -1; }
+  .glory-admin-evidence summary { flex-wrap: wrap; }
+  .glory-admin-view .glory-admin-toolbar input { font-size: 16px; }
+}
