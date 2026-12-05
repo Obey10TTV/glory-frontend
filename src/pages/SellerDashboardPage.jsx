@@ -12,6 +12,7 @@ import './SellerWorkspace.css'
 import './SellerAccountLayout.css'
 import './SellerListingForm.css'
 import {
+  checkSellerReview,
   createProduct,
   getPromotionAvailability,
   getApiErrorMessage,
@@ -395,7 +396,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     const fetchSellerProfile = async () => {
       try {
         const [{ data }, paymentData] = await Promise.all([
-          getUserProfile(),
+          onboarding ? checkSellerReview() : getUserProfile(),
           refreshSellerPaymentStatus().catch(() => null)
         ])
         if (!active) return
@@ -419,7 +420,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     return () => {
       active = false
     }
-  }, [userId, userIsSeller, login, refreshSellerPaymentStatus])
+  }, [userId, userIsSeller, onboarding, login, refreshSellerPaymentStatus])
 
   useEffect(() => {
     if (!userIsSeller || searchParams.get('identity') !== 'return') return
@@ -1490,7 +1491,8 @@ const SellerDashboardPage = ({ onboarding }) => {
   const individualUkSeller = user?.sellerProfile?.marketCode === 'GB'
     && user.sellerProfile.businessType !== 'registered_business' && hasSellerIdentity(user.sellerProfile)
   const evidencePanel = openEvidence === undefined
-    ? documentRequirements.find(requirement => requirement.required && !sellerDocuments.some(item => item.type === requirement.type))?.type
+    ? sellerDocuments.find(document => document.status === 'rejected' && documentRequirements.some(requirement => requirement.type === document.type))?.type
+      || documentRequirements.find(requirement => requirement.required && !sellerDocuments.some(item => item.type === requirement.type))?.type
     : openEvidence
   const toggleEvidence = (event, panel) => {
     event.preventDefault()
@@ -1537,7 +1539,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                 </select>
                 {document?.note && <em>{document.note}</em>}
                 <label className='glory-seller-document-upload'>
-                  <span>{document ? 'Replace document' : 'Choose document'}</span>
+                  <span>{document?.status === 'rejected' ? 'Upload replacement' : document ? 'Replace document' : 'Choose document'}</span>
                   <input
                     type='file'
                     accept='.pdf,image/jpeg,image/png,image/webp'
@@ -1573,15 +1575,51 @@ const SellerDashboardPage = ({ onboarding }) => {
   const storeDetailsReady = ['brandName', 'storeName', 'businessEmail', 'phone', 'city', 'province']
     .every(field => String(savedProfile?.[field] || '').trim().length >= (field === 'brandName' ? 2 : 1))
   const emailReady = user?.isEmailVerified !== false
-  const reviewPending = savedProfile?.verificationStatus === 'pending'
+  const requiredEvidence = documentRequirements.filter(requirement => requirement.required)
+  const rejectedEvidence = requiredEvidence.filter(requirement => (
+    sellerDocuments.some(document => document.type === requirement.type && document.status === 'rejected')
+  ))
+  const reviewRejected = savedProfile?.verificationStatus === 'rejected' || rejectedEvidence.length > 0
+  const reviewPending = savedProfile?.verificationStatus === 'pending' && !reviewRejected
   const nextStep = reviewPending && storeDetailsReady && twoFactorEnabled && emailReady && hasSellerIdentity(savedProfile)
     ? 4
     : !storeDetailsReady ? 0 : !twoFactorEnabled || !emailReady ? 1 : !hasSellerIdentity(savedProfile) ? 2 : 3
   const activeStep = chosenStep === null ? nextStep : Math.min(chosenStep, nextStep)
   const onboardingSteps = ['Store details', 'Account security', 'Photo ID', 'Business evidence', 'Glory review']
-  const evidenceReady = documentRequirements
-    .filter(requirement => requirement.required)
-    .every(requirement => sellerDocuments.some(document => document.type === requirement.type))
+  const hasReplacement = sellerDocuments.some(document => (
+    requiredEvidence.some(requirement => requirement.type === document.type)
+    && Date.parse(document.uploadedAt) > Date.parse(savedProfile?.reviewedAt)
+  ))
+  const evidenceReady = !rejectedEvidence.length
+    && (!reviewRejected || hasReplacement)
+    && requiredEvidence.every(requirement => sellerDocuments.some(document => document.type === requirement.type))
+
+  useEffect(() => {
+    if (!onboarding || !reviewPending || paymentAction) return
+    let active = true
+    let timeout
+    const check = async () => {
+      try {
+        const { data } = await checkSellerReview()
+        if (!active) return
+        if (data.sellerProfile?.verificationStatus !== 'pending') {
+          setSellerProfile(normalizeSellerProfile(data.sellerProfile))
+          login(data)
+          setChosenStep(null)
+          setSuccess('')
+          return
+        }
+      } catch {
+        // Leave the pending state visible during a temporary connection failure.
+      }
+      if (active) timeout = window.setTimeout(check, 15000)
+    }
+    timeout = window.setTimeout(check, 15000)
+    return () => {
+      active = false
+      window.clearTimeout(timeout)
+    }
+  }, [onboarding, reviewPending, paymentAction, login])
 
   useEffect(() => {
     if (onboarding && lastStep.current !== null && lastStep.current !== activeStep) {
@@ -1597,7 +1635,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     setSuccess('')
     try {
       if (activeStep === 2) await getSellerIdentityStatus()
-      const { data } = await getUserProfile()
+      const { data } = await (activeStep === 4 ? checkSellerReview() : getUserProfile())
       setSellerProfile(normalizeSellerProfile(data.sellerProfile))
       login(data)
       setChosenStep(null)
@@ -1680,8 +1718,11 @@ const SellerDashboardPage = ({ onboarding }) => {
             )}
             {activeStep === 3 && (
               <>
-                {savedProfile?.verificationStatus === 'rejected' && (
-                  <Message type='error' text={savedProfile.verificationNote || 'Your verification needs changes. Review your business evidence and submit it again.'} />
+                {reviewRejected && (
+                  <Message type='error' text={savedProfile?.verificationNote
+                    || (rejectedEvidence.length
+                      ? `Replace the rejected evidence before submitting again: ${rejectedEvidence.map(requirement => requirement.label).join(', ')}.`
+                      : 'Your application needs new evidence. Upload a replacement and submit it for review again.')} />
                 )}
                 {businessEvidence}
                 <div className='glory-profile-actions'>

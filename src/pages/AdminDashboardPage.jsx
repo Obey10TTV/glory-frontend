@@ -212,10 +212,12 @@ const AdminDashboardPage = () => {
     const note = window.prompt(status === 'rejected' ? 'Reason for rejection:' : 'Optional review note:', '')
     if (note === null) return
     try {
-      await updateSellerDocumentStatus(account._id, document._id, {
+      const { data } = await updateSellerDocumentStatus(account._id, document._id, {
         status, note, ...(addressApproval ? { confirmedMarketCode: marketCode } : {})
       })
-      await refreshAfter(`Document ${status}`)
+      await refreshAfter(status === 'approved' && data?.sellerProfile?.verificationStatus === 'verified'
+        ? 'Document approved. Seller verification is complete.'
+        : `Document ${status}`)
     } catch (err) {
       setError(err.response?.data?.message || 'Could not review this document')
     }
@@ -783,7 +785,7 @@ const SellerDocuments = ({ account, documents, onOpen, onReview }) => {
               </button>
               <span className='glory-admin-status' data-status={state}>{formatAdminLabel(state)}</span>
               <div className='glory-admin-document-actions'>
-                {state !== 'approved' && (
+                {state === 'pending' && (
                   <button type='button' aria-label={`Approve ${name}`} disabled={Boolean(reviewing)} onClick={() => review(document, 'approved')}>
                     <FiCheckCircle aria-hidden='true' /> Approve
                   </button>

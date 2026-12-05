@@ -116,6 +116,7 @@ const installMocks = async (page, options = {}) => {
         ? send({ message: 'Session has expired' }, 401)
         : send(profile)
     }
+    if (pathname.endsWith('/users/seller-profile/review-status')) return send(profile)
     if (pathname.endsWith('/users/refresh')) return send({ message: 'Session has expired' }, 401)
     if (pathname.endsWith('/users/auth-options')) return send({ google: { enabled: false, clientId: '' } })
     if (pathname.endsWith('/users/register') && method === 'POST') {
@@ -544,7 +545,7 @@ test('seller review refresh reports pending and errors, then opens the approved 
   await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), pending)
   await installMocks(page, { profile: pending })
-  await page.route('**/api/users/profile', route => available
+  await page.route('**/api/users/seller-profile/review-status', route => available
     ? route.fulfill({ json: latest })
     : route.fulfill({ status: 503, json: { message: 'Review service is temporarily unavailable.' } }))
 
@@ -563,6 +564,52 @@ test('seller review refresh reports pending and errors, then opens the approved 
   await refresh.click()
   await expect(page).toHaveURL(/\/seller$/)
   await expect(page.getByRole('heading', { name: 'Seller Dashboard' })).toBeVisible()
+})
+
+test('rejected seller evidence opens the replacement step and blocks resubmission', async ({ page, baseURL }) => {
+  const seller = makeSeller()
+  const pending = { ...seller, sellerProfile: { ...seller.sellerProfile, verificationStatus: 'pending' } }
+  const rejected = { ...pending, sellerProfile: {
+    ...pending.sellerProfile,
+    verificationStatus: 'rejected',
+    reviewedAt: '2026-11-30T10:00:00Z',
+    documents: [
+      { type: 'business', status: 'approved', originalName: 'business.pdf' },
+      { type: 'address', status: 'rejected', originalName: 'address.pdf', note: 'Upload a recent proof of address.' },
+    ],
+  } }
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), pending)
+  await installMocks(page, { profile: pending })
+  let review = pending
+  await page.route('**/api/users/seller-profile/review-status', route => route.fulfill({ json: review }))
+  await page.goto('/seller', { waitUntil: 'commit' })
+  await expect(page.getByRole('heading', { name: 'Glory review' })).toBeVisible()
+  review = rejected
+  await page.getByRole('button', { name: 'Check review status' }).click()
+  await expect(page.getByRole('heading', { name: 'Business evidence', exact: true })).toBeVisible()
+  await expect(page.getByText('Upload a recent proof of address.')).toBeVisible()
+  await expect(page.getByText('Upload replacement', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Submit for verification' })).toBeDisabled()
+})
+
+test('department dropdown photos share the Jewellery frame width', async ({ page }) => {
+  await installMocks(page)
+  await page.setViewportSize({ width: 1280, height: 850 })
+  await page.goto('/gb', { waitUntil: 'commit' })
+  const nav = page.locator('.glory-navbar-desktop-links')
+  const widths = []
+  for (const name of ['JEWELLERY', 'HAIRCARE', 'MAKEUP']) {
+    await nav.getByRole('link', { name, exact: true }).hover()
+    const image = nav.locator('.glory-department-photo img')
+    await expect(image).toBeVisible()
+    await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0)
+    const bounds = await image.boundingBox()
+    widths.push(bounds.width)
+    expect(bounds.height).toBeGreaterThan(125)
+    await expect(image).toHaveCSS('left', '7px')
+  }
+  for (const width of widths) expect(Math.abs(width - widths[0])).toBeLessThanOrEqual(1)
 })
 
 test('paid sellers can open the cancellation flow directly', async ({ page }) => {

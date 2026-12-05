@@ -522,12 +522,14 @@ const Navbar = () => {
                           to={`${getNavPath(item)}&sort=newest`}
                           onClick={() => setActiveDrop(null)}
                         >
-                          <img src={'/images/' + menu.editorialImage} alt='' width={248} height={138} />
+                          <div className='glory-department-photo'>
+                            <img src={'/images/' + menu.editorialImage} alt='' />
+                          </div>
                           <span>New arrivals <FiArrowRight size={16} aria-hidden='true' /></span>
                         </Link>
                       ) : (
-                        <div className='glory-department-editorial'>
-                          <img src={'/images/' + menu.editorialImage} alt='' width={248} height={170} />
+                        <div className='glory-department-editorial glory-department-photo'>
+                          <img src={'/images/' + menu.editorialImage} alt='' />
                         </div>
                       )}
                     </div>
