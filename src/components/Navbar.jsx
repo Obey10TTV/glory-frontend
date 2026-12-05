@@ -512,17 +512,22 @@ const Navbar = () => {
                   {isOpen && menu && (
                     <div
                       className='glory-desktop-department-panel'
+                      data-theme={menu.theme}
                       id={panelId}
                     >
                       {renderDepartment(item, () => setActiveDrop(null))}
-                      <Link
-                        className='glory-department-arrivals'
-                        to={`${getNavPath(item)}&sort=newest`}
-                        onClick={() => setActiveDrop(null)}
-                      >
-                        <img src={'/images/' + menu.arrivalsImage} alt='' width={248} height={138} />
-                        <span>New arrivals <FiArrowRight size={16} aria-hidden='true' /></span>
-                      </Link>
+                      {menu.showNewArrivals ? (
+                        <Link
+                          className='glory-department-arrivals'
+                          to={`${getNavPath(item)}&sort=newest`}
+                          onClick={() => setActiveDrop(null)}
+                        >
+                          <img src={'/images/' + menu.editorialImage} alt='' width={248} height={138} />
+                          <span>New arrivals <FiArrowRight size={16} aria-hidden='true' /></span>
+                        </Link>
+                      ) : (
+                        <img className='glory-department-editorial' src={'/images/' + menu.editorialImage} alt='' width={248} height={170} />
+                      )}
                     </div>
                   )}
                 </div>
@@ -642,6 +647,7 @@ const Navbar = () => {
                       </Link>
                       <button
                         type='button'
+                        className='glory-mobile-department-trigger'
                         onClick={() => setMobileDepartmentOpen(departmentIsOpen ? null : item)}
                         aria-label={`${departmentIsOpen ? 'Hide' : 'Show'} ${item.toLowerCase()} product types`}
                         aria-expanded={departmentIsOpen}
@@ -654,7 +660,7 @@ const Navbar = () => {
                       </button>
                     </div>
                     {departmentIsOpen && (
-                      <div className='glory-mobile-department-panel'>
+                      <div className='glory-mobile-department-panel' data-theme={menu.theme}>
                         {renderDepartment(item, () => {
                           setDrawerOpen(false)
                           setMobileDepartmentOpen(null)

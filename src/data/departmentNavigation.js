@@ -1,7 +1,7 @@
 export const departmentMenus = {
   'SKINCARE': {
     category: 'Skincare',
-    arrivalsImage: 'home/uk-beauty-gallery/uk-skincare-ritual.webp',
+    editorialImage: 'home/uk-beauty-gallery/uk-skincare-ritual.webp',
     groups: [
       {
         title: 'Daily skincare',
@@ -31,7 +31,7 @@ export const departmentMenus = {
   },
   'HAIRCARE': {
     category: 'Haircare',
-    arrivalsImage: 'home/uk-beauty-gallery/uk-haircare-texture.webp',
+    editorialImage: 'home/uk-beauty-gallery/uk-haircare-texture.webp',
     groups: [
       {
         title: 'Wash & condition',
@@ -61,7 +61,8 @@ export const departmentMenus = {
   },
   'MAKEUP': {
     category: 'Makeup',
-    arrivalsImage: 'home/uk-beauty-gallery/uk-makeup-colour.webp',
+    showNewArrivals: true,
+    editorialImage: 'home/uk-beauty-gallery/uk-makeup-colour.webp',
     groups: [
       {
         title: 'Face',
@@ -92,7 +93,7 @@ export const departmentMenus = {
   },
   'NAILS & FEET': {
     category: 'Nails',
-    arrivalsImage: 'home/nails-and-feet.webp',
+    editorialImage: 'home/nails-and-feet.webp',
     groups: [
       {
         title: 'Nail care',
@@ -122,7 +123,7 @@ export const departmentMenus = {
   },
   'LASHES': {
     category: 'Lashes',
-    arrivalsImage: 'home/us-makeup-hero-mobile.webp',
+    editorialImage: 'home/us-makeup-hero-mobile.webp',
     groups: [
       {
         title: 'Lash styles',
@@ -141,7 +142,8 @@ export const departmentMenus = {
   },
   JEWELLERY: {
     category: 'Jewellery',
-    arrivalsImage: 'editorial/jewellery-new-arrivals.webp',
+    theme: 'jewellery',
+    editorialImage: 'editorial/jewellery-new-arrivals.webp',
     groups: [
       {
         title: 'Shop by piece',
@@ -164,7 +166,8 @@ export const departmentMenus = {
   },
   'BODY CARE': {
     category: 'Body Care',
-    arrivalsImage: 'editorial/community-beauty-table-small.webp',
+    showNewArrivals: true,
+    editorialImage: 'editorial/community-beauty-table-small.webp',
     groups: [
       {
         title: 'Bath & shower',

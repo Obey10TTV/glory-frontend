@@ -82,7 +82,7 @@
   justify-self: start;
   gap: 6px;
   min-height: 34px;
-  color: #842f55;
+  color: var(--department-link, #3e383b);
   font-size: 13px;
   font-weight: 700;
   text-underline-offset: 3px;
@@ -120,19 +120,19 @@
 }
 
 .glory-department-pictures a:is(:hover, :focus-visible) img {
-  border-color: #842f55;
-  box-shadow: 0 0 0 2px #f2dce6;
+  border-color: var(--department-outline, #a29a97);
+  box-shadow: 0 0 0 2px var(--department-hover, #eeeae8);
 }
 
 .glory-page .glory-department-pictures a:is(:hover, :focus-visible) {
-  color: #842f55;
+  color: var(--department-link, #171415);
 }
 
 .glory-department-group p,
 .glory-department-pictures p {
   margin: 0 0 7px;
   padding: 0 0 10px;
-  border-bottom: 1px solid #ded8db;
+  border-bottom: 1px solid var(--department-divider, #ded8db);
   color: #111;
   font-size: 12px;
   font-weight: 700;
@@ -157,8 +157,8 @@
 }
 
 .glory-page .glory-department-group a:is(:hover, :focus-visible) {
-  background: #f9eef3;
-  color: #6d2546;
+  background: var(--department-hover, #f2f0ee);
+  color: var(--department-link, #171415);
 }
 
 .glory-navbar .glory-department-arrivals {
@@ -190,8 +190,8 @@
 }
 
 .glory-navbar .glory-department-arrivals:is(:hover, :focus-visible) {
-  border-color: #842f55;
-  color: #842f55;
+  border-color: #a29a97;
+  color: #171415;
 }
 
 .glory-mobile-department-panel {
@@ -222,4 +222,47 @@
   flex-direction: column;
   gap: 5px;
   text-align: center;
+}
+
+.glory-department-editorial {
+  grid-column: -2 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.glory-page :is(.glory-department-trigger, .glory-mobile-department-trigger):focus-visible {
+  outline: 2px solid #59514c;
+  outline-offset: -3px;
+}
+
+:is(.glory-desktop-department-panel, .glory-mobile-department-panel)[data-theme='jewellery'] {
+  --department-link: #5a3d18;
+  --department-divider: #ddca9e;
+  --department-hover: #f0e1be;
+  --department-outline: #a48142;
+  color: #312518;
+  background-color: #faf0d9;
+  background-image:
+    radial-gradient(circle at 105% 130%, transparent 0 143px, #ad8c4b37 144px 145px, transparent 146px 168px, #ad8c4b24 169px 170px, transparent 171px),
+    linear-gradient(115deg, #fffbf1, #f7ebcf);
+}
+
+[data-theme='jewellery'] :is(.glory-department-group p, .glory-department-pictures p) {
+  color: #523817;
+}
+
+[data-theme='jewellery'] .glory-department-pictures img {
+  border-color: #decb9d;
+  background: #f7e8c7;
+}
+
+[data-theme='jewellery'] .glory-department-editorial {
+  aspect-ratio: 4 / 3;
+  border: 1px solid #d9c293;
+  padding: 5px;
+  background: #fffbf3;
 }

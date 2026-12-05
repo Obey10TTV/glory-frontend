@@ -313,7 +313,8 @@
   }
 
   .glory-page :is(button, .glory-order-primary, .glory-mega-shop):not(:where(
-    .glory-navbar-action, .glory-home-story, .glory-home-department, .glory-market-live-grid button,
+    .glory-navbar-action, .glory-department-trigger, .glory-mobile-department-trigger,
+    .glory-home-story, .glory-home-department, .glory-market-live-grid button,
     .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
     .glory-opening-slide-controls button, .glory-password-reset-links button
   )):not(:disabled):not([aria-disabled='true']):hover {
@@ -344,7 +345,8 @@
 }
 
 .glory-page :is(button, .glory-order-primary):not(:where(
-  .glory-navbar-action, .glory-home-story, .glory-home-department, .glory-market-live-grid button,
+  .glory-navbar-action, .glory-department-trigger, .glory-mobile-department-trigger,
+  .glory-home-story, .glory-home-department, .glory-market-live-grid button,
   .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
   .glory-opening-slide-controls button, .glory-password-reset-links button
 )):not(:disabled):not([aria-disabled='true']):active {
