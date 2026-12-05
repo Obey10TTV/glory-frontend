@@ -325,6 +325,16 @@
   .glory-page button:not(:where(.glory-navbar-action)):not(:disabled):not([aria-disabled='true']):hover > svg {
     color: inherit !important;
   }
+
+  :is(.glory-register-page, .glory-seller-setup, .glory-storefront-builder, .glory-seller-workspace .glory-dashboard-container, .glory-seller-workspace .glory-seller-onboarding)
+    :is(button:not(.glory-register-account-type), a.glory-btn, a.glory-secondary-button, .glory-seller-document-upload, .glory-video-upload):hover:not(:disabled, [aria-disabled='true'], :has(input:disabled)) {
+    background-color: #c97a9a !important;
+    border-color: #c97a9a;
+    color: #111 !important;
+  }
+
+  .glory-register-page .glory-register-account-type:enabled:hover { border-color: #c97a9a; }
+  .glory-seller-workspace .glory-seller-document-upload:hover:not(:has(input:disabled)) span { color: #111; }
 }
 
 :is(.glory-home-departments .glory-home-department, .glory-market-live-grid button):is(:focus-visible, :active) {
