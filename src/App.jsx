@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from 'react-router'
 import './App.css'
 import CartNotice from './components/CartNotice'
@@ -13,6 +13,7 @@ import { MarketProvider } from './context/MarketContext'
 import { infoPageRoutes } from './data/infoPages'
 import { advertisingBuilderPath, advertisingSelectionParams, readAdvertisingSelection, sellerSetupPath } from './utils/advertising'
 import { sellerDashboardReady } from './utils/sellerOnboarding'
+import { lazyWithRecovery as lazy } from './utils/lazyWithRecovery'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))

@@ -9,25 +9,6 @@ import './styles/editorial-split.css'
 import { UserProvider } from './context/UserContext'
 import { CartProvider } from './context/CartContext'
 
-const pageRetryKey = 'glory:page-load-retry'
-const pageRetryDelay = 60_000
-
-window.addEventListener('vite:preloadError', (event) => {
-  if (navigator.onLine === false) return
-
-  try {
-    const previousRetry = Number(sessionStorage.getItem(pageRetryKey))
-    if (Date.now() - previousRetry < pageRetryDelay) return
-    sessionStorage.setItem(pageRetryKey, String(Date.now()))
-  } catch {
-    // Let the error screen offer a manual retry if browser storage is unavailable.
-    return
-  }
-
-  event.preventDefault()
-  window.location.reload()
-})
-
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props)
