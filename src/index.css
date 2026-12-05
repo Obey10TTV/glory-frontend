@@ -120,7 +120,7 @@ select:focus-visible,
   transform: translateY(-1px);
 }
 
-.glory-btn::before {
+.glory-register-page .glory-btn::before {
   content: '';
   position: absolute;
   inset: -50%;
@@ -138,10 +138,9 @@ select:focus-visible,
   z-index: -2;
   opacity: 0;
   transition: opacity 0.3s;
-  animation: glory-spin 2s linear infinite;
 }
 
-.glory-btn::after {
+.glory-register-page .glory-btn::after {
   content: '';
   position: absolute;
   inset: 1.5px;
@@ -152,8 +151,15 @@ select:focus-visible,
   transition: opacity 0.25s;
 }
 
-.glory-btn:hover::before { opacity: 1; }
-.glory-btn:hover::after { opacity: 1; }
+.glory-register-page .glory-btn:hover::before {
+  opacity: 1;
+  animation: glory-signup-border-spin 2s linear infinite;
+}
+.glory-register-page .glory-btn:hover::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glory-register-page .glory-btn:hover::before { animation: none; }
+}
 .glory-btn:active { transform: translateY(0); }
 
 .glory-secondary-button {
@@ -184,7 +190,7 @@ select:focus-visible,
   inherits: false;
 }
 
-@keyframes glory-spin {
+@keyframes glory-signup-border-spin {
   from { --angle: 0deg; }
   to { --angle: 360deg; }
 }

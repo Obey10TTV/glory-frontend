@@ -144,8 +144,6 @@
 }
 .glory-safe-selling-details { margin-bottom: 14px; color: var(--seller-copy); }
 .glory-safe-selling-details summary { cursor: pointer; font-weight: 650; }
-.glory-seller-workspace :is(.glory-dashboard-container, .glory-seller-onboarding) .glory-btn::before,
-.glory-seller-workspace :is(.glory-dashboard-container, .glory-seller-onboarding) .glory-btn::after { content: none; }
 .glory-seller-workspace .glory-dashboard-secondary-actions { justify-content: flex-end; }
 .glory-seller-workspace :is(.glory-form-grid, .glory-dashboard-header, .glory-commerce-grid, .glory-seller-plan-grid) > * { min-width: 0; }
 .glory-seller-settings-status { display: flex; align-items: center; gap: 12px; }

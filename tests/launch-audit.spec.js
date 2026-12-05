@@ -536,6 +536,35 @@ test('Skin Guide is only available on Profile and handles urgent disclosures loc
   await expect(openSupport).toHaveCount(0)
 })
 
+test('seller review refresh reports pending and errors, then opens the approved dashboard', async ({ page, baseURL }) => {
+  const approved = makeSeller()
+  const pending = { ...approved, sellerProfile: { ...approved.sellerProfile, verificationStatus: 'pending' } }
+  let latest = pending
+  let available = true
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), pending)
+  await installMocks(page, { profile: pending })
+  await page.route('**/api/users/profile', route => available
+    ? route.fulfill({ json: latest })
+    : route.fulfill({ status: 503, json: { message: 'Review service is temporarily unavailable.' } }))
+
+  await page.goto('/seller/onboarding', { waitUntil: 'commit' })
+  const refresh = page.getByRole('button', { name: 'Check review status' })
+  await refresh.click()
+  await expect(page.getByRole('status').filter({ hasText: 'Glory is still reviewing your verification.' })).toBeVisible()
+
+  available = false
+  await refresh.click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Review service is temporarily unavailable.' })).toBeVisible()
+  await expect(refresh).toBeEnabled()
+
+  available = true
+  latest = approved
+  await refresh.click()
+  await expect(page).toHaveURL(/\/seller$/)
+  await expect(page.getByRole('heading', { name: 'Seller Dashboard' })).toBeVisible()
+})
+
 test('paid sellers can open the cancellation flow directly', async ({ page }) => {
   const verifiedSeller = makeSeller()
   await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), verifiedSeller)

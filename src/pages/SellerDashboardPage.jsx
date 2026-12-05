@@ -1583,14 +1583,27 @@ const SellerDashboardPage = ({ onboarding }) => {
   }, [onboarding, activeStep])
 
   const refreshOnboardingStatus = async () => {
-    setPaymentAction('identity-status')
+    setPaymentAction(activeStep === 4 ? 'review-status' : 'identity-status')
     setError('')
+    setSuccess('')
     try {
       if (activeStep === 2) await getSellerIdentityStatus()
       const { data } = await getUserProfile()
       setSellerProfile(normalizeSellerProfile(data.sellerProfile))
       login(data)
       setChosenStep(null)
+
+      if (activeStep === 4) {
+        if (data.sellerProfile?.verificationStatus === 'pending') {
+          setSuccess('Status checked. Glory is still reviewing your verification.')
+        } else if (data.sellerProfile?.verificationStatus === 'incomplete') {
+          setError('Your verification needs more information. Check your business evidence and submit it again.')
+        }
+      } else if (activeStep === 2) {
+        setSuccess(hasSellerIdentity(data.sellerProfile)
+          ? 'Your photo ID check is complete.'
+          : 'Your photo ID check is still incomplete. See the current status below.')
+      }
     } catch (err) {
       setError(getApiErrorMessage(err, 'Could not refresh your verification status. Try again.'))
     } finally {
@@ -1658,8 +1671,8 @@ const SellerDashboardPage = ({ onboarding }) => {
             )}
             {activeStep === 3 && (
               <>
-                {savedProfile?.verificationStatus === 'rejected' && savedProfile.verificationNote && (
-                  <Message type='error' text={savedProfile.verificationNote} />
+                {savedProfile?.verificationStatus === 'rejected' && (
+                  <Message type='error' text={savedProfile.verificationNote || 'Your verification needs changes. Review your business evidence and submit it again.'} />
                 )}
                 {businessEvidence}
                 <div className='glory-profile-actions'>
@@ -1673,7 +1686,9 @@ const SellerDashboardPage = ({ onboarding }) => {
                 <p>Glory is reviewing your store details and business evidence. Check back here for the result.</p>
                 <div className='glory-profile-actions'>
                   <button type='button' className='glory-secondary-button' disabled={paymentAction !== ''}
-                    onClick={refreshOnboardingStatus}>Check review status</button>
+                    onClick={refreshOnboardingStatus}>
+                    {paymentAction === 'review-status' ? 'Checking review status…' : 'Check review status'}
+                  </button>
                 </div>
               </>
             )}
