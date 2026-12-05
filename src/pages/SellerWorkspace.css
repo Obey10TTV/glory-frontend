@@ -76,6 +76,9 @@
 .glory-seller-workspace .glory-seller-plan.is-selected { border-color: var(--seller-ink); box-shadow: inset 0 0 0 1px var(--seller-ink); }
 .glory-seller-plan:has(input:focus-visible) { outline: 2px solid var(--seller-ink); outline-offset: 3px; }
 .glory-seller-plan > input { align-self: flex-start; width: 18px; height: 18px; accent-color: var(--seller-accent); margin: 0 0 13px; }
+.glory-seller-workspace .glory-seller-plan:has(> input[value='starter']) .glory-seller-plan-heading h3 {
+  font-family: 'DM Sans', sans-serif;
+}
 .glory-seller-workspace .glory-seller-plan-heading em {
   background: #fff;
   color: var(--seller-ink);
