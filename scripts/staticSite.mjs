@@ -53,7 +53,8 @@ export default function staticSite() {
       const template = await readFile(join(output, 'index.html'), 'utf8')
       const pages = new Map(Object.entries(sitePages).map(([path, data]) => [path, { data, canonical: canonicalFor(path) }]))
       const storefrontUrls = new Set()
-      const products = (await Promise.all(Object.keys(ACTIVE_MARKETS).map(marketProducts))).flat()
+      const products = process.env.GLORY_STATIC_CATALOGUE === 'off'
+        ? [] : (await Promise.all(Object.keys(ACTIVE_MARKETS).map(marketProducts))).flat()
       for (const product of products) {
         if (!objectId.test(product._id || '')) continue
         const path = '/products/' + product._id

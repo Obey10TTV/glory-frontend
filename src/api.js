@@ -219,6 +219,10 @@ export const openSellerBillingPortal = (action) => API.post('/stripe/seller/subs
 export const initializeSellerPayouts = () => API.post('/stripe/connect/onboard')
 
 // ADMIN
+export const getVerificationMarkets = signal => API.get('/admin/verification/access', { signal })
+export const getVerificationQueue = (market, params, signal) => API.get(
+  `/admin/verification/${encodeURIComponent(market)}/sellers`, { params, signal }
+)
 export const getAdminStats = () => API.get('/admin/stats')
 export const getAllUsers = () => API.get('/admin/users')
 export const getAllOrders = () => API.get('/admin/orders')

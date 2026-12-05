@@ -24,6 +24,7 @@ const AccountPage = lazy(() => import('./pages/AccountPage'))
 const SellerDashboardPage = lazy(() => import('./pages/SellerDashboardPage'))
 const SellerSetupPage = lazy(() => import('./pages/SellerSetupPage'))
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
+const VerificationReviewPage = lazy(() => import('./pages/VerificationReviewPage'))
 const BrandComingSoonPage = lazy(() => import('./pages/BrandComingSoonPage'))
 const BrandsPage = lazy(() => import('./pages/BrandsPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
@@ -53,7 +54,9 @@ const RequireAccess = ({ children, role }) => {
     return <Navigate to='/login' replace state={{ from }} />
   }
   if (role === 'seller' && !user.isSeller) return <Navigate to='/seller/setup' replace />
+  if (role === 'admin' && user.verificationReviewerAccount) return <Navigate to='/admin/verification' replace />
   if (role === 'admin' && !user.isAdmin) return <Navigate to='/' replace />
+  if (role === 'verification' && !user.verificationReviewerAccount) return <Navigate to='/' replace />
   return children
 }
 
@@ -142,6 +145,7 @@ function AppContent() {
             <Route path='/seller/setup' element={<RequireAccess><SellerSetupPage /></RequireAccess>} />
             <Route path='/seller/storefront-builder' element={<SellerStorefrontEntry />} />
             <Route path='/admin' element={<RequireAccess role='admin'><AdminDashboardPage /></RequireAccess>} />
+            <Route path='/admin/verification' element={<RequireAccess role='verification'><VerificationReviewPage /></RequireAccess>} />
             <Route path='/about' element={<AboutPage />} />
             <Route path='/community' element={<CommunityPage />} />
             <Route path='/seller-pricing' element={<SellerPricingPage />} />
