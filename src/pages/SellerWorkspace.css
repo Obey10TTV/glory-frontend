@@ -233,7 +233,10 @@
   border: 1px solid var(--seller-line);
 }
 .glory-seller-workspace :is(.glory-seller-plan li svg, .glory-hosted-identity-heading > svg) { color: var(--seller-ink); }
-.glory-seller-workspace .glory-status-chip.is-confirmed svg { color: var(--seller-accent); }
+.glory-seller-workspace .glory-status-chip.is-confirmed {
+  font: 600 .875rem/1.35 'DM Sans', sans-serif;
+}
+.glory-seller-workspace .glory-status-chip.is-confirmed svg { flex-shrink: 0; color: #16704a; }
 
 .glory-seller-workspace .glory-hosted-identity-heading { flex-wrap: wrap; align-items: center; }
 .glory-seller-workspace .glory-hosted-identity-heading > div { flex: 1 1 180px; min-width: 0; }
