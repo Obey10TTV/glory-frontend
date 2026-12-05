@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
@@ -10,6 +10,7 @@ import {
   backfillProductImages,
   deleteAdminProduct,
   deleteUser,
+  getAdminAccessCapability,
   getAdminAudit,
   getAdminListingReports,
   getAdminReviews,
@@ -87,6 +88,7 @@ const productQuality = (product) => {
 const AdminDashboardPage = () => {
   const navigate = useNavigate()
   const { user } = useUser()
+  const [canManageAccess, setCanManageAccess] = useState(false)
   const [stats, setStats] = useState(null)
   const [users, setUsers] = useState([])
   const [orders, setOrders] = useState([])
@@ -129,6 +131,15 @@ const AdminDashboardPage = () => {
     if (!user.isAdmin) return navigate('/')
     fetchData()
   }, [user, navigate, fetchData])
+
+  useEffect(() => {
+    if (!user?.isAdmin) return undefined
+    const controller = new AbortController()
+    getAdminAccessCapability(controller.signal)
+      .then(({ data }) => setCanManageAccess(data.canManage === true))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [user?.isAdmin])
 
   const refreshAfter = async (message) => {
     setSuccess(message)
@@ -398,6 +409,7 @@ const AdminDashboardPage = () => {
         {error && <Message type='error' text={error} />}
         {success && <Message type='success' text={success} />}
 
+        {canManageAccess && <Link className='glory-secondary-button' to='/admin/access'>Manage admin access</Link>}
         <div className='glory-dashboard-tabs' role='tablist' aria-label='Admin sections'>
           {tabs.map(tab => (
             <button key={tab} type='button' role='tab' aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={activeTab === tab ? 'active' : ''}>

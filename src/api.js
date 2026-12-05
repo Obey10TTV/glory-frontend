@@ -247,4 +247,10 @@ export const updateAdminReview = (id, data) => API.put(`/reviews/admin/${id}`, d
 export const getAdminPromotions = (params) => API.get('/admin/promotions', { params })
 export const reviewPromotionCreative = (id, data) => API.put(`/admin/promotions/${id}/creative-review`, data)
 
+export const getAdminAccessCapability = signal => API.get('/admin/access/capability', { signal })
+export const findAdminAccessAccount = email => API.post('/admin/access/account/lookup', { email })
+export const updateAdminAccess = (scope, grant, data) => grant
+  ? API.put('/admin/access/' + scope, data)
+  : API.delete('/admin/access/' + scope, { data })
+
 export default API
