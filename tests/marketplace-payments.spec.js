@@ -257,7 +257,7 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   await page.setViewportSize({ width: 390, height: 844 })
   await adRail.getByRole('link').first().click()
   await expect(page).toHaveURL(/\/storefront\/605bcca50301b661a8a5d930\?market=GB$/)
-  await expect(page.getByRole('heading', { name: 'Ava Beauty', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ava Beauty', exact: true })).toBeVisible()
   await expect(page.getByText('Ad · Premium storefront')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Barrier Repair Serum', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Contact Glory support' })).toHaveAttribute('href', '/contact')
