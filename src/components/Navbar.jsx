@@ -526,7 +526,9 @@ const Navbar = () => {
                           <span>New arrivals <FiArrowRight size={16} aria-hidden='true' /></span>
                         </Link>
                       ) : (
-                        <img className='glory-department-editorial' src={'/images/' + menu.editorialImage} alt='' width={248} height={170} />
+                        <div className='glory-department-editorial'>
+                          <img src={'/images/' + menu.editorialImage} alt='' width={248} height={170} />
+                        </div>
                       )}
                     </div>
                   )}

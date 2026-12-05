@@ -224,8 +224,9 @@
   text-align: center;
 }
 
-.glory-department-editorial {
-  grid-column: -2 / -1;
+.glory-department-editorial { grid-column: -2 / -1; }
+
+.glory-department-editorial img {
   display: block;
   width: 100%;
   height: auto;
@@ -260,9 +261,25 @@
   background: #f7e8c7;
 }
 
+.glory-desktop-department-panel[data-theme='jewellery'] {
+  grid-template-columns: minmax(0, 1fr) minmax(145px, .45fr) clamp(238px, 28vw, 370px);
+}
+
 [data-theme='jewellery'] .glory-department-editorial {
-  aspect-ratio: 4 / 3;
+  position: relative;
+  align-self: stretch;
+  min-height: 170px;
   border: 1px solid #d9c293;
-  padding: 5px;
+  border-radius: 6px;
   background: #fffbf3;
+}
+
+[data-theme='jewellery'] .glory-department-editorial img {
+  position: absolute;
+  inset: 7px;
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  aspect-ratio: auto;
+  border-radius: 3px;
+  object-position: center 74%;
 }

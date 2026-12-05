@@ -143,7 +143,7 @@ export const departmentMenus = {
   JEWELLERY: {
     category: 'Jewellery',
     theme: 'jewellery',
-    editorialImage: 'editorial/jewellery-new-arrivals.webp',
+    editorialImage: 'editorial/jewellery-gold-necklaces.webp',
     groups: [
       {
         title: 'Shop by piece',
