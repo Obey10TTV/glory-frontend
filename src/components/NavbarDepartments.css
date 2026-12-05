@@ -213,3 +213,13 @@
 }
 
 .glory-mobile-department-panel .glory-department-pictures p { grid-column: 1 / -1; }
+
+.glory-mobile-department-panel .glory-department-pictures:has(a:nth-of-type(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.glory-mobile-department-panel .glory-department-pictures:has(a:nth-of-type(3)) a {
+  flex-direction: column;
+  gap: 5px;
+  text-align: center;
+}

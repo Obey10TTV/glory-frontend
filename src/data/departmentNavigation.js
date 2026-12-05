@@ -3,8 +3,26 @@ export const departmentMenus = {
     category: 'Skincare',
     arrivalsImage: 'home/uk-beauty-gallery/uk-skincare-ritual.webp',
     groups: [
-      { title: 'Daily skincare', links: [['Cleansers', 'Cleanser'], ['Moisturisers', 'Moisturiser'], ['Toners', 'Toner']] },
-      { title: 'Targeted care', links: [['Face masks', 'Face Mask'], ['Pimple patches', 'Pimple Patches'], ['Eye care', 'Eye Care']] }
+      {
+        title: 'Daily skincare',
+        links: [
+          ['Cleansers', 'Cleanser'],
+          ['Moisturisers', 'Moisturiser'],
+          ['Toners', 'Toner'],
+          ['Exfoliants', 'Exfoliant'],
+          ['Lip care', 'Lip Care']
+        ]
+      },
+      {
+        title: 'Targeted care',
+        links: [
+          ['Face masks', 'Face Mask'],
+          ['Pimple patches', 'Pimple Patches'],
+          ['Eye care', 'Eye Care'],
+          ['Under-eye patches', 'Under-Eye Patches'],
+          ['Face razors', 'Face Razor']
+        ]
+      }
     ],
     pictures: [
       ['Serums', 'Serum', 'products/illustrations/vitamin-c-brightening-serum.webp'],
@@ -15,8 +33,26 @@ export const departmentMenus = {
     category: 'Haircare',
     arrivalsImage: 'home/uk-beauty-gallery/uk-haircare-texture.webp',
     groups: [
-      { title: 'Wash & condition', links: [['Shampoos', 'Shampoo'], ['Conditioners', 'Conditioner'], ['Leave-in conditioner', 'Leave-in Conditioner']] },
-      { title: 'Style & finish', links: [['Hair dryers', 'Hair Dryer'], ['Hairbrushes', 'Hairbrush'], ['Hair bonnets', 'Hair Bonnet']] }
+      {
+        title: 'Wash & condition',
+        links: [
+          ['Shampoos', 'Shampoo'],
+          ['Conditioners', 'Conditioner'],
+          ['Leave-in conditioner', 'Leave-in Conditioner'],
+          ['Dry shampoo', 'Dry Shampoo'],
+          ['Detangling cream', 'Detangling Cream']
+        ]
+      },
+      {
+        title: 'Style & finish',
+        links: [
+          ['Hair dryers', 'Hair Dryer'],
+          ['Hairbrushes', 'Hairbrush'],
+          ['Hair bonnets', 'Hair Bonnet'],
+          ['Flat irons', 'Flat Iron'],
+          ['Detangling brushes', 'Detangling Brush']
+        ]
+      }
     ],
     pictures: [
       ['Hair oils', 'Hair Oil', 'products/mielle-rosemary-mint-oil.webp'],
@@ -27,20 +63,57 @@ export const departmentMenus = {
     category: 'Makeup',
     arrivalsImage: 'home/uk-beauty-gallery/uk-makeup-colour.webp',
     groups: [
-      { title: 'Face', links: [['Foundation'], ['Blush'], ['Setting powder', 'Setting Powder']] },
-      { title: 'Eyes & tools', links: [['Mascara'], ['Makeup brushes', 'Makeup Brush'], ['Combs', 'Comb', 'Tools & Accessories']] }
+      {
+        title: 'Face',
+        links: [
+          ['Foundation'],
+          ['Blush'],
+          ['Setting powder', 'Setting Powder'],
+          ['Bronzer'],
+          ['Setting spray', 'Setting Spray']
+        ]
+      },
+      {
+        title: 'Eyes & tools',
+        links: [
+          ['Mascara'],
+          ['Makeup brushes', 'Makeup Brush'],
+          ['Combs', 'Comb', 'Tools & Accessories'],
+          ['Eyebrow gel', 'Eyebrow Gel'],
+          ['Eyelash curlers', 'Eyelash Curler']
+        ]
+      }
     ],
     pictures: [
       ['Lip gloss', 'Lip Gloss', 'products/illustrations/gloss-bomb-lip-gloss.webp'],
-      ['Highlighter', 'Highlighter', 'products/illustrations/highlighter-palette.webp']
+      ['Highlighter', 'Highlighter', 'products/illustrations/highlighter-palette.webp'],
+      ['Lipstick', 'Lipstick', 'products/illustrations/matte-liquid-lipstick.webp']
     ]
   },
   'NAILS & FEET': {
     category: 'Nails',
     arrivalsImage: 'home/nails-and-feet.webp',
     groups: [
-      { title: 'Nail care', links: [['Press-on nails', 'Press-on Nails'], ['Nail kits', 'Nail Kit'], ['Nail clippers', 'Nail Clipper']] },
-      { title: 'Hands & feet', links: [['Hand masks', 'Hand Mask'], ['Foot masks', 'Foot Mask'], ['Foot scrubs', 'Foot Scrub']] }
+      {
+        title: 'Nail care',
+        links: [
+          ['Press-on nails', 'Press-on Nails'],
+          ['Nail kits', 'Nail Kit'],
+          ['Nail clippers', 'Nail Clipper'],
+          ['Nail polish', 'Nail Polish'],
+          ['Nail glue', 'Nail Glue']
+        ]
+      },
+      {
+        title: 'Hands & feet',
+        links: [
+          ['Hand masks', 'Hand Mask'],
+          ['Foot masks', 'Foot Mask'],
+          ['Foot scrubs', 'Foot Scrub'],
+          ['Foot cream', 'Foot Cream'],
+          ['Foot files', 'Foot File']
+        ]
+      }
     ],
     pictures: [
       ['Gel polish', 'Gel Polish', 'products/illustrations/gel-nail-polish-set.webp'],
@@ -51,7 +124,14 @@ export const departmentMenus = {
     category: 'Lashes',
     arrivalsImage: 'home/us-makeup-hero-mobile.webp',
     groups: [
-      { title: 'Lash styles', links: [['Cluster lashes', 'Cluster Lashes'], ['Individual lashes', 'Individual Lashes']] },
+      {
+        title: 'Lash styles',
+        links: [
+          ['Cluster lashes', 'Cluster Lashes'],
+          ['Individual lashes', 'Individual Lashes'],
+          ['Lash extensions', 'Lash Extension']
+        ]
+      },
       { title: 'Lash essentials', links: [['Lash adhesive', 'Lash Adhesive'], ['Lash care', 'Lash Care']] }
     ],
     pictures: [
@@ -63,8 +143,26 @@ export const departmentMenus = {
     category: 'Body Care',
     arrivalsImage: 'editorial/community-beauty-table-small.webp',
     groups: [
-      { title: 'Bath & shower', links: [['Body wash', 'Body Wash'], ['Bath bombs', 'Bath Bomb'], ['Exfoliating gloves', 'Exfoliating Gloves']] },
-      { title: 'Everyday care', links: [['Deodorant'], ['Body cream', 'Body Cream'], ['Sunscreen']] }
+      {
+        title: 'Bath & shower',
+        links: [
+          ['Body wash', 'Body Wash'],
+          ['Bath bombs', 'Bath Bomb'],
+          ['Exfoliating gloves', 'Exfoliating Gloves'],
+          ['Face wash', 'Face Wash'],
+          ['Intimate washes', 'Intimate Wash']
+        ]
+      },
+      {
+        title: 'Everyday care',
+        links: [
+          ['Deodorant'],
+          ['Body cream', 'Body Cream'],
+          ['Sunscreen'],
+          ['Body butter', 'Body Butter'],
+          ['Hand care', 'Hand Care']
+        ]
+      }
     ],
     pictures: [
       ['Body lotions', 'Body Lotion', 'products/illustrations/collagen-body-lotion.webp'],
