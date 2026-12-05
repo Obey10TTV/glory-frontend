@@ -502,7 +502,8 @@ test('anonymous visitor can follow primary CTAs and reaches OTP-gated seller sig
   await expect(page.getByPlaceholder('000000')).toBeVisible()
 })
 
-test('Skin Guide responds locally to a self-harm disclosure', async ({ page }) => {
+test('Skin Guide is only available on Profile and handles urgent disclosures locally', async ({ page, baseURL }) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), buyer)
   await installMocks(page, { profile: buyer })
   await page.route('**/api/skin-guide/status', route => route.fulfill({ json: { available: true } }))
@@ -510,13 +511,29 @@ test('Skin Guide responds locally to a self-harm disclosure', async ({ page }) =
   page.on('request', request => {
     if (request.url().endsWith('/api/skin-guide/messages')) submittedQuestions.push(request)
   })
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Open Glory support' }).click()
+  const openSupport = page.getByRole('button', { name: 'Open Glory support' })
+  const supportPanel = page.getByRole('region', { name: 'Glory support and Skin Guide' })
+  await page.goto('/gb', { waitUntil: 'commit' })
+  await page.getByRole('button', { name: 'Open account menu' }).click()
+  await expect(openSupport).toHaveCount(0)
+  await page.getByRole('link', { name: 'My Account', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'My Account', exact: true })).toBeVisible()
+  await expect(openSupport).toHaveCount(0)
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  await openSupport.click()
   await page.getByRole('textbox', { name: 'Skin Guide question' }).fill('I want to hurt myself')
   await page.getByRole('button', { name: 'Send question' }).click()
   await expect(page.getByText(/call your local emergency services now/i).last()).toBeVisible()
   await expect(page.getByText('I want to hurt myself', { exact: true })).toHaveCount(0)
   expect(submittedQuestions).toHaveLength(0)
+  await page.locator('.glory-chat-button').click()
+  await page.getByRole('button', { name: 'My Orders', exact: true }).click()
+  await expect(supportPanel).toHaveCount(0)
+  await expect(openSupport).toHaveCount(0)
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  await expect(openSupport).toBeVisible()
+  await page.locator('.glory-navbar-logo').click()
+  await expect(openSupport).toHaveCount(0)
 })
 
 test('paid sellers can open the cancellation flow directly', async ({ page }) => {

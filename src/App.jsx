@@ -37,7 +37,6 @@ const SellerStorefrontPage = lazy(() => import('./pages/SellerStorefrontPage'))
 const PurchasePage = lazy(() => import('./pages/PurchasePage'))
 const WishlistPage = lazy(() => import('./pages/WishlistPage'))
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'))
-const ChatBot = lazy(() => import('./components/ChatBot'))
 const NotFoundPage = lazy(() => import('./pages/StatusPages').then(module => ({ default: module.NotFoundPage })))
 const WelcomePage = lazy(() => import('./pages/StatusPages').then(module => ({ default: module.WelcomePage })))
 const OrderConfirmationPage = lazy(() => import('./pages/StatusPages').then(module => ({ default: module.OrderConfirmationPage })))
@@ -97,8 +96,6 @@ const SellerWorkspace = () => {
 
 function AppContent() {
   const { user, authLoading } = useUser()
-  const { pathname } = useLocation()
-  const isSellerWorkspace = pathname === '/seller' || pathname === '/seller/onboarding'
   const focusMainContent = (event) => {
     event.preventDefault()
     const target = document.querySelector('main, [role="main"], .glory-container')
@@ -159,7 +156,6 @@ function AppContent() {
           </Routes>
         </Suspense>
       </div>
-      {user && !isSellerWorkspace && <Suspense fallback={null}><ChatBot /></Suspense>}
       <CartNotice />
       <CookieConsent />
     </>

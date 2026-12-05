@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -41,6 +41,9 @@ import {
 } from 'react-icons/fi'
 import { formatCurrency } from '../utils/currency'
 import { sellerDashboardReady } from '../utils/sellerOnboarding'
+import { lazyWithRecovery } from '../utils/lazyWithRecovery'
+
+const ChatBot = lazyWithRecovery(() => import('../components/ChatBot'))
 
 const AccountPage = () => {
   const navigate = useNavigate()
@@ -805,6 +808,9 @@ const AccountPage = () => {
         </div>
       </main>
 
+      {activeTab === 'profile' && (
+        <Suspense fallback={null}><ChatBot /></Suspense>
+      )}
       <Footer />
     </div>
   )
