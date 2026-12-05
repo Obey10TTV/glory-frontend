@@ -144,6 +144,8 @@
 
 .glory-home-category-media img { object-fit: cover; }
 
+.glory-home-category-track [data-category='nails'] img { object-position: center 70%; }
+
 .glory-home-category-media:has(img[src*="/illustrations/"]) img {
   object-fit: contain;
   padding: 10px;

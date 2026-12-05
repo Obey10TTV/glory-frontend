@@ -85,7 +85,7 @@ const categoryTiles = {
     regionalImages: { US: '/images/home/us-haircare-hero.webp', CA: '/images/home/canada-haircare-hero.webp' },
   },
   skincare: { name: 'Skincare', category: 'Skincare', image: '/images/home/uk-beauty-gallery/uk-skincare-ritual.webp' },
-  nails: { name: 'Nails & Feet Care', category: 'Nails', image: '/images/home/nails-and-feet.webp' },
+  nails: { name: 'Nails & Feet Care', category: 'Nails', image: '/images/editorial/nails-feet-spa.webp' },
   fragrance: { name: 'Fragrance', category: 'Fragrance', art: 'fragrance' },
 }
 
@@ -286,7 +286,7 @@ const HomePage = () => {
               const tile = categoryTiles[category]
               const image = tile.regionalImages?.[market.code] || tile.image
               return (
-                <Link key={category} to={categoryPath(tile)} aria-label={'Shop ' + tile.name}>
+                <Link key={category} data-category={category} to={categoryPath(tile)} aria-label={'Shop ' + tile.name}>
                   <span className={'glory-home-category-media' + (tile.art ? ' is-' + tile.art : '')}>
                     {image && <img src={image} alt='' loading='lazy' />}
                   </span>
