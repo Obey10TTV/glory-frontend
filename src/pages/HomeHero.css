@@ -5,6 +5,7 @@
   place-items: center;
   min-height: clamp(410px, 45vw, 670px);
   padding: 24px;
+  padding-block-start: clamp(64px, 8vw, 112px);
   background: #28252a;
   color: #fff;
 }
