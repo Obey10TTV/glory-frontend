@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { useCart } from '../context/CartContext'
 import { useUser } from '../context/UserContext'
 import { useState, useEffect, useRef } from 'react'
-import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiSearch, FiShoppingBag } from 'react-icons/fi'
+import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiSearch, FiShoppingBag, FiArrowRight } from 'react-icons/fi'
 import { getProductSuggestions } from '../api'
 import useIsMobile from '../hooks/useIsMobile'
 import { departmentCategories, departmentGroups, getDepartmentItems } from '../data/departmentNavigation'
@@ -487,8 +487,18 @@ const Navbar = () => {
                     </button>
                   )}
                   {isOpen && groups && (
-                    <div className='glory-desktop-department-panel' id={panelId}>
+                    <div
+                      className='glory-desktop-department-panel'
+                      id={panelId}
+                      style={{ '--glory-department-columns': groups.length }}
+                    >
                       {renderDepartmentGroups(item, () => setActiveDrop(null))}
+                      <div className='glory-department-arrivals'>
+                        <p>New arrivals</p>
+                        <Link to={`${getNavPath(item)}&sort=newest`} onClick={() => setActiveDrop(null)}>
+                          Browse latest <FiArrowRight size={16} aria-hidden='true' />
+                        </Link>
+                      </div>
                     </div>
                   )}
                 </div>

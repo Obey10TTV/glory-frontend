@@ -56,8 +56,9 @@
   position: absolute;
   inset: 100% 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: clamp(16px, 3vw, 44px);
+  grid-template-columns: repeat(var(--glory-department-columns), minmax(0, 1fr)) clamp(174px, 18vw, 248px);
+  align-items: start;
+  gap: clamp(16px, 2.5vw, 36px);
   max-height: calc(100dvh - 140px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -68,10 +69,14 @@
 }
 
 .glory-department-group p {
-  margin: 0 0 5px;
+  margin: 0 0 7px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid #ded8db;
   color: #111;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
 }
 
 .glory-department-group ul {
@@ -93,6 +98,43 @@
 .glory-page .glory-department-group a:is(:hover, :focus-visible) {
   background: #f9eef3;
   color: #6d2546;
+}
+
+.glory-department-arrivals {
+  grid-column: -2 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 8px;
+  background: #f7f5f4;
+}
+
+.glory-department-arrivals p {
+  margin: 0;
+  color: #171415;
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.glory-navbar .glory-department-arrivals a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #171415;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.glory-navbar .glory-department-arrivals a:is(:hover, :focus-visible) {
+  background: #842f55;
+  color: #fff;
 }
 
 .glory-mobile-department-panel {
