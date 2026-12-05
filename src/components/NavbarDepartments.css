@@ -1,0 +1,109 @@
+.glory-navbar-desktop-links {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 44px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.glory-desktop-department {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 2px solid transparent;
+}
+
+.glory-desktop-department[data-open='true'] {
+  border-bottom-color: #111;
+}
+
+.glory-navbar .glory-department-link {
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(8px, 1vw, 14px);
+  color: #111;
+  font: 700 11.5px/1.25 Inter, sans-serif;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.glory-navbar .glory-department-link[href='/sell-on-glory'] {
+  color: #842f55;
+}
+
+.glory-navbar .glory-desktop-department:has(.glory-department-trigger) .glory-department-link {
+  padding-right: 0;
+}
+
+.glory-navbar .glory-department-trigger {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+}
+
+.glory-desktop-department[data-open='true'] .glory-department-trigger svg {
+  transform: rotate(180deg);
+}
+
+.glory-desktop-department-panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: clamp(16px, 3vw, 44px);
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px max(24px, calc((100% - 1200px) / 2));
+  border-block: 1px solid #e9e2e5;
+  background: #fff;
+  box-shadow: 0 12px 28px rgb(27 13 20 / 12%);
+}
+
+.glory-department-group p {
+  margin: 0 0 5px;
+  color: #111;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.glory-department-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.glory-page .glory-department-group a {
+  display: block;
+  padding: 7px 8px;
+  border-radius: 5px;
+  color: #3e383b;
+  font-size: 14px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.glory-page .glory-department-group a:is(:hover, :focus-visible) {
+  background: #f9eef3;
+  color: #6d2546;
+}
+
+.glory-mobile-department-panel {
+  display: grid;
+  gap: 14px;
+  padding: 12px 20px 20px;
+  background: #fafaf9;
+}
+
+.glory-mobile-department-panel .glory-department-group a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}

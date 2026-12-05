@@ -283,6 +283,7 @@ const ProductsPage = () => {
               <span>Product type</span>
               <select value={productType} onChange={event => updateParam('productType', event.target.value)}>
                 <option value=''>All {category.toLowerCase()}</option>
+                {productType && !facets.productTypes.includes(productType) && <option value={productType}>{productType}</option>}
                 {facets.productTypes.map(item => <option key={item} value={item}>{item}</option>)}
               </select>
             </label>

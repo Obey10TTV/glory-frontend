@@ -53,7 +53,7 @@ import {
   FiXCircle
 } from 'react-icons/fi'
 import { formatCurrency, formatMinorCurrency } from '../utils/currency'
-import { categoryProductTypes, productTypesForCategory } from '../utils/catalogTaxonomy'
+import { categoryProductTypes, isCosmeticProduct, productTypesForCategory } from '../utils/catalogTaxonomy'
 import { ACTIVE_MARKETS } from '../data/markets'
 import { getGalleryImageUrl, getProductCardImageUrls, getProductImageUrl, PRODUCT_IMAGE_BACKGROUNDS } from '../utils/productImage'
 
@@ -783,7 +783,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     const numericCompareAtPrice = compareAtPrice ? Number(compareAtPrice) : undefined
     const numericStock = Number(countInStock)
     const numericLowStockThreshold = Number(lowStockThreshold)
-    const isCosmeticListing = !['Scented Candles', 'Tools & Accessories'].includes(category)
+    const isCosmeticListing = isCosmeticProduct(category, productType)
     const listingBrand = sellerProfile.brandName.trim() || sellerProfile.storeName.trim()
 
     const benefitList = keyBenefits.split('\n').map(item => item.trim()).filter(Boolean).slice(0, 8)
@@ -2558,7 +2558,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                   />
                   <span>I can provide a supplier invoice, receipt, or other proof of source if Glory asks.</span>
                 </label>
-                {!['Scented Candles', 'Tools & Accessories'].includes(category) && (
+                {isCosmeticProduct(category, productType) && (
                   <label className='glory-listing-evidence-check'>
                     <input
                       type='checkbox'

@@ -5,6 +5,8 @@ import { useState, useEffect, useRef } from 'react'
 import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiSearch, FiShoppingBag } from 'react-icons/fi'
 import { getProductSuggestions } from '../api'
 import useIsMobile from '../hooks/useIsMobile'
+import { departmentCategories, departmentGroups, getDepartmentItems } from '../data/departmentNavigation'
+import './NavbarDepartments.css'
 import MarketFlag from './MarketFlag'
 import MarketSelector from './MarketSelector'
 import { useMarket } from '../context/MarketContext'
@@ -92,90 +94,24 @@ const Navbar = () => {
     navigate('/')
   }
 
-  const navItems = ['NEW IN', 'SKINCARE', 'HAIRCARE', 'MAKEUP', 'NAILS', 'LASHES', 'BODY CARE', 'FRAGRANCE', 'CANDLES', 'ABOUT', 'SELL ON GLORY']
+  const navItems = ['NEW IN', 'SKINCARE', 'HAIRCARE', 'MAKEUP', 'NAILS & FEET', 'LASHES', 'BODY CARE', 'FRAGRANCE', 'CANDLES', 'ABOUT', 'SELL ON GLORY']
 
-  const navRoutes = {
-    'NEW IN': '/products',
-    SKINCARE: '/products?category=Skincare',
-    HAIRCARE: '/products?category=Haircare',
-    MAKEUP: '/products?category=Makeup',
-    NAILS: '/products?category=Nails',
-    LASHES: '/products?category=Lashes',
-    'BODY CARE': '/products?category=Body%20Care',
-    FRAGRANCE: '/products?category=Fragrance',
-    CANDLES: '/products?category=Scented%20Candles',
-    ABOUT: '/about',
-    'SELL ON GLORY': '/sell-on-glory',
+  const getNavPath = (item) => {
+    const category = departmentCategories[item] || { FRAGRANCE: 'Fragrance', CANDLES: 'Scented Candles' }[item]
+    if (category) return `/products?category=${encodeURIComponent(category)}`
+    return { ABOUT: '/about', 'SELL ON GLORY': '/sell-on-glory' }[item] || '/products'
   }
 
-  const getNavPath = (item) => navRoutes[item] || '/products'
-  const megaProductTypes = {
-    SKINCARE: {
-      Serums: 'Serum',
-      Moisturisers: 'Moisturiser',
-      Cleansers: 'Cleanser',
-      Toners: 'Toner',
-      Sunscreen: 'SPF',
-      'Eye Cream': 'Eye Care'
-    },
-    HAIRCARE: {
-      Shampoos: 'Shampoo',
-      Conditioners: 'Conditioner',
-      'Hair Oils': 'Hair Oil',
-      'Growth Serums': 'Growth Serum',
-      'Leave-In': 'Leave-in Conditioner',
-      'Heat Protectant': 'Heat Protectant'
-    },
-    MAKEUP: {
-      Foundation: 'Foundation',
-      Concealer: 'Concealer',
-      Blush: 'Blush',
-      Highlighter: 'Highlighter',
-      'Setting Powder': 'Powder',
-      Lipstick: 'Lipstick',
-      'Lip Gloss': 'Lip Gloss',
-      Mascara: 'Mascara',
-      Eyeshadow: 'Eyeshadow',
-      Eyeliner: 'Eyeliner'
-    }
-  }
-  const getMegaMenuPath = (category, link) => {
-    const toolProductTypes = { Brushes: 'Brush', Combs: 'Comb' }
-    if (toolProductTypes[link]) {
-      return `/products?category=${encodeURIComponent('Tools & Accessories')}&productType=${encodeURIComponent(toolProductTypes[link])}`
-    }
-    const productType = megaProductTypes[category]?.[link]
-    return productType
-      ? `${getNavPath(category)}&productType=${encodeURIComponent(productType)}`
-      : getNavPath(category)
-  }
-
-  const megaMenus = {
-    SKINCARE: {
-      cols: [
-        { title: 'BY CONCERN', links: ['Brightening', 'Acne Control', 'Anti-Ageing', 'Hydration', 'Dark Spots', 'Sensitive Skin'] },
-        { title: 'PRODUCT TYPE', links: ['Serums', 'Moisturisers', 'Cleansers', 'Toners', 'Sunscreen', 'Eye Cream'] },
-        { title: 'SHOP BY BRAND', links: ['Nuban Skin', 'Zaron', 'Dr. Sheth\'s', 'The Ordinary', 'CeraVe', 'Neutrogena'] }
-      ],
-      featured: { title: 'Glass Skin Edit', sub: 'Top rated serums for flawless skin', link: '/products?category=Skincare' }
-    },
-    HAIRCARE: {
-      cols: [
-        { title: 'HAIR TYPE', links: ['Natural Hair', 'Relaxed Hair', 'Loc Care', 'Scalp Treatment', '4C Hair', 'Low Porosity'] },
-        { title: 'PRODUCTS', links: ['Shampoos', 'Conditioners', 'Hair Oils', 'Growth Serums', 'Leave-In', 'Heat Protectant'] },
-        { title: 'CONCERNS', links: ['Hair Growth', 'Breakage', 'Dry Hair', 'Dandruff', 'Frizz Control', 'Shine'] }
-      ],
-      featured: { title: 'Natural Hair Edit', sub: 'Everything your curls need', link: '/products?category=Haircare' }
-    },
-    MAKEUP: {
-      cols: [
-        { title: 'FACE', links: ['Foundation', 'Concealer', 'Blush', 'Highlighter', 'Setting Powder', 'Primer'] },
-        { title: 'EYES & LIPS', links: ['Lipstick', 'Lip Gloss', 'Mascara', 'Eyeshadow', 'Eyeliner', 'Brow Products'] },
-        { title: 'TOOLS', links: ['Brushes', 'Combs', 'Sponges', 'Lashes', 'Nails', 'Accessories'] }
-      ],
-      featured: { title: 'New Arrivals', sub: 'Fresh makeup drops this week', link: '/products?category=Makeup' }
-    }
-  }
+  const renderDepartmentGroups = (item, onSelect) => departmentGroups[item].map(group => (
+    <div className='glory-department-group' key={group.title}>
+      <p>{group.title}</p>
+      <ul>
+        {getDepartmentItems(item, group).map(({ label, path }) => (
+          <li key={label}><Link to={path} onClick={onSelect}>{label}</Link></li>
+        ))}
+      </ul>
+    </div>
+  ))
 
   const searchPath = `/products?${new URLSearchParams({ q: searchTerm })}`
   const finishSearch = () => {
@@ -505,122 +441,59 @@ const Navbar = () => {
 
         {/* DESKTOP BOTTOM NAV ROW */}
         {!isMobile && (
-          <div className='glory-navbar-desktop-links' style={{
-            display: 'flex', alignItems: 'center',
-            justifyContent: 'center',
-            padding: '0 40px',
-            borderTop: '1px solid #f0f0f0',
-            height: '44px', gap: '0'
-          }}>
-            {navItems.map(item => (
-              <div
-                key={item}
-                style={{ position: 'relative', height: '100%', display: 'flex', alignItems: 'center' }}
-                onMouseEnter={() => setActiveDrop(item)}
-                onMouseLeave={() => setActiveDrop(null)}
-              >
-                <Link
-                  to={getNavPath(item)}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '4px',
-                    height: '100%', padding: '0 14px',
-                    fontSize: '11.5px', fontWeight: '700',
-                    color: item === 'SELL ON GLORY' ? '#c97a9a' : '#111',
-                    textDecoration: 'none', whiteSpace: 'nowrap',
-                    letterSpacing: '0.04em',
-                    borderBottom: activeDrop === item ? '2px solid #111' : '2px solid transparent',
-                    transition: 'border-color 0.15s',
-                    fontFamily: "'Inter', sans-serif"
+          <div className='glory-navbar-desktop-links'>
+            {navItems.map((item, index) => {
+              const groups = departmentGroups[item]
+              const isOpen = activeDrop === item
+              const panelId = `glory-department-${index}`
+              return (
+                <div
+                  key={item}
+                  className='glory-desktop-department'
+                  data-open={isOpen}
+                  onPointerEnter={event => {
+                    if (event.pointerType === 'mouse') setActiveDrop(groups ? item : null)
+                  }}
+                  onPointerLeave={event => {
+                    if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) {
+                      setActiveDrop(current => current === item ? null : current)
+                    }
+                  }}
+                  onBlur={event => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setActiveDrop(current => current === item ? null : current)
+                    }
+                  }}
+                  onKeyDown={event => {
+                    if (isOpen && event.key === 'Escape') {
+                      event.currentTarget.querySelector('button')?.focus()
+                      setActiveDrop(null)
+                    }
                   }}
                 >
-                  {item}
-                  {megaMenus[item] && <FiChevronDown size={12} />}
-                </Link>
-
-                {megaMenus[item] && activeDrop === item && (
-                  <div style={{
-                    position: 'fixed', left: 0, right: 0,
-                    top: '114px',
-                    background: '#fff',
-                    borderTop: '2px solid #111',
-                    borderBottom: '1px solid #e5e5e5',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
-                    zIndex: 998, padding: '40px',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr 1fr 280px',
-                    gap: '40px'
-                  }}>
-                    {megaMenus[item].cols.map((col, i) => (
-                      <div key={i}>
-                        <div style={{
-                          fontSize: '11px', fontWeight: '800',
-                          color: '#111', letterSpacing: '0.12em',
-                          marginBottom: '16px', borderBottom: '1px solid #f0f0f0',
-                          paddingBottom: '8px'
-                        }}>
-                          {col.title}
-                        </div>
-                        {col.links.map(link => (
-                          <Link
-                            key={link}
-                            to={getMegaMenuPath(item, link)}
-                            style={{
-                              display: 'block', fontSize: '14px',
-                              fontWeight: '500', color: '#333',
-                              textDecoration: 'none', padding: '6px 0',
-                              fontFamily: "'Inter', sans-serif"
-                            }}
-                          >
-                            {link}
-                          </Link>
-                        ))}
-                      </div>
-                    ))}
-
-                    <div style={{
-                      background: '#fafaf9',
-                      borderRadius: '8px', padding: '24px',
-                      display: 'flex', flexDirection: 'column',
-                      justifyContent: 'space-between'
-                    }}>
-                      <div>
-                        <div style={{
-                          fontSize: '10px', fontWeight: '700',
-                          color: '#c97a9a', letterSpacing: '0.15em',
-                          marginBottom: '8px'
-                        }}>
-                          FEATURED
-                        </div>
-                        <div style={{
-                          fontSize: '20px', fontWeight: '800',
-                          color: '#111', lineHeight: '1.2',
-                          marginBottom: '8px'
-                        }}>
-                          {megaMenus[item].featured.title}
-                        </div>
-                        <div style={{ fontSize: '13px', color: '#666', lineHeight: '1.6' }}>
-                          {megaMenus[item].featured.sub}
-                        </div>
-                      </div>
-                        <Link
-                          className='glory-mega-shop'
-                          data-label='SHOP NOW ->'
-                          to={megaMenus[item].featured.link}
-                        style={{
-                          display: 'inline-block', marginTop: '20px',
-                          background: '#111', color: '#fff',
-                          padding: '12px 20px', fontSize: '11px',
-                          fontWeight: '700', textDecoration: 'none',
-                          letterSpacing: '0.06em'
-                        }}
-                      >
-                        SHOP NOW →
-                      </Link>
+                  <Link className='glory-department-link' to={getNavPath(item)} onClick={() => setActiveDrop(null)}>
+                    {item}
+                  </Link>
+                  {groups && (
+                    <button
+                      className='glory-department-trigger'
+                      type='button'
+                      aria-label={`${item.toLowerCase()} product types`}
+                      aria-expanded={isOpen}
+                      aria-controls={isOpen ? panelId : undefined}
+                      onClick={event => setActiveDrop(event.detail === 0 && isOpen ? null : item)}
+                    >
+                      <FiChevronDown size={13} aria-hidden='true' />
+                    </button>
+                  )}
+                  {isOpen && groups && (
+                    <div className='glory-desktop-department-panel' id={panelId}>
+                      {renderDepartmentGroups(item, () => setActiveDrop(null))}
                     </div>
-                  </div>
-                )}
-              </div>
-            ))}
+                  )}
+                </div>
+              )
+            })}
           </div>
         )}
       </nav>
@@ -696,10 +569,10 @@ const Navbar = () => {
                 <FiHeart size={17} /> SAVED {wishlistCount > 0 ? `(${wishlistCount})` : ''}
               </Link>
               {navItems.map(item => {
-                const productLinks = megaProductTypes[item]
+                const groups = departmentGroups[item]
                 const departmentIsOpen = mobileDepartmentOpen === item
 
-                if (!productLinks) {
+                if (!groups) {
                   return (
                     <Link
                       key={item}
@@ -747,17 +620,11 @@ const Navbar = () => {
                       </button>
                     </div>
                     {departmentIsOpen && (
-                      <div style={{ padding: '0 20px 12px', display: 'grid', gap: '2px' }}>
-                        {Object.entries(productLinks).map(([label]) => (
-                          <Link
-                            key={label}
-                            to={getMegaMenuPath(item, label)}
-                            onClick={() => setDrawerOpen(false)}
-                            style={{ padding: '9px 0', fontSize: '13px', color: '#4c4547', textDecoration: 'none' }}
-                          >
-                            {label}
-                          </Link>
-                        ))}
+                      <div className='glory-mobile-department-panel'>
+                        {renderDepartmentGroups(item, () => {
+                          setDrawerOpen(false)
+                          setMobileDepartmentOpen(null)
+                        })}
                       </div>
                     )}
                   </div>
