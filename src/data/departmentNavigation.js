@@ -139,6 +139,29 @@ export const departmentMenus = {
       ['Shop all lashes', null, 'products/illustrations/magnetic-lash-kit.webp']
     ]
   },
+  JEWELLERY: {
+    category: 'Jewellery',
+    arrivalsImage: 'editorial/jewellery-new-arrivals.webp',
+    groups: [
+      {
+        title: 'Shop by piece',
+        links: [['Rings', 'Ring'], ['Necklaces', 'Necklace'], ['Chains', 'Chain'], ['Bangles', 'Bangle'], ['Bracelets', 'Bracelet']]
+      },
+      {
+        title: 'Shop by material',
+        links: [
+          ['Solid gold', null, null, 'solid-gold'],
+          ['Sterling silver', null, null, 'sterling-silver'],
+          ['Diamonds', null, null, 'diamond'],
+          ['Gemstone jewellery', null, null, 'gemstone']
+        ]
+      }
+    ],
+    pictures: [
+      ['Solid gold chains', 'Chain', 'editorial/jewellery-gold-chain.webp', 'solid-gold'],
+      ['Diamond rings', 'Ring', 'editorial/jewellery-diamond-ring.webp', 'diamond']
+    ]
+  },
   'BODY CARE': {
     category: 'Body Care',
     arrivalsImage: 'editorial/community-beauty-table-small.webp',
@@ -171,7 +194,9 @@ export const departmentMenus = {
   }
 }
 
-export function getDepartmentPath(category, productType) {
+export function getDepartmentPath(category, productType, material) {
   const url = `/products?category=${encodeURIComponent(category)}`
-  return productType ? `${url}&productType=${encodeURIComponent(productType)}` : url
+  const type = productType ? `&productType=${encodeURIComponent(productType)}` : ''
+  const materialFilter = material ? `&material=${encodeURIComponent(material)}` : ''
+  return url + type + materialFilter
 }

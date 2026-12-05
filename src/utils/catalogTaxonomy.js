@@ -40,6 +40,7 @@ export const categoryProductTypes = Object.freeze({
     'Eau de Parfum', 'Eau de Toilette', 'Perfume Oil', 'Fragrance Mist', 'Gift Set',
     'Other Fragrance'
   ],
+  Jewellery: ['Ring', 'Necklace', 'Chain', 'Bangle', 'Bracelet', 'Earring', 'Pendant', 'Anklet'],
   'Tools & Accessories': [
     'Brush', 'Comb', 'Applicator', 'Beauty Device', 'Storage', 'Hair Tool', 'Other Tool'
   ]
@@ -80,6 +81,19 @@ const nonCosmeticTypes = {
 }
 
 export const isCosmeticProduct = (category, productType) => (
-  !['Scented Candles', 'Tools & Accessories'].includes(category)
+  !['Scented Candles', 'Tools & Accessories', 'Jewellery'].includes(category)
   && !nonCosmeticTypes[category]?.includes(productType)
 )
+
+export const jewelleryMaterials = {
+  'solid-gold': 'Solid gold',
+  'gold-plated': 'Gold plated',
+  'sterling-silver': 'Sterling silver',
+  'silver-plated': 'Silver plated',
+  'natural-diamond': 'Natural diamond',
+  'lab-grown-diamond': 'Lab-grown diamond',
+  gemstone: 'Precious or semi-precious gemstone',
+  other: 'Other material'
+}
+
+export const jewelleryMaterialFilters = { diamond: 'Diamonds', ...jewelleryMaterials }

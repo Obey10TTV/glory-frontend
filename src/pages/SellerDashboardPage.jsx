@@ -57,7 +57,7 @@ import {
   FiXCircle
 } from 'react-icons/fi'
 import { formatCurrency, formatMinorCurrency } from '../utils/currency'
-import { categoryProductTypes, isCosmeticProduct, productTypesForCategory } from '../utils/catalogTaxonomy'
+import { categoryProductTypes, isCosmeticProduct, jewelleryMaterials, productTypesForCategory } from '../utils/catalogTaxonomy'
 import { ACTIVE_MARKETS } from '../data/markets'
 import { getGalleryImageUrl, getProductCardImageUrls, getProductImageUrl, PRODUCT_IMAGE_BACKGROUNDS } from '../utils/productImage'
 
@@ -263,6 +263,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [sku, setSku] = useState('')
   const [size, setSize] = useState('')
   const [productType, setProductType] = useState('')
+  const [selectedJewelleryMaterials, setSelectedJewelleryMaterials] = useState([])
   const [countryOfOrigin, setCountryOfOrigin] = useState('')
   const [barcode, setBarcode] = useState('')
   const [description, setDescription] = useState('')
@@ -270,6 +271,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [howToUse, setHowToUse] = useState('')
   const [keyBenefits, setKeyBenefits] = useState('')
   const [category, setCategory] = useState('')
+  const isJewellery = category === 'Jewellery'
   const [brand, setBrand] = useState('')
   const [countInStock, setCountInStock] = useState('')
   const [lowStockThreshold, setLowStockThreshold] = useState('5')
@@ -568,6 +570,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     setHowToUse('')
     setKeyBenefits('')
     setCategory('')
+    setSelectedJewelleryMaterials([])
     setBrand(sellerProfile.brandName || sellerProfile.storeName || '')
     setCountInStock('')
     setLowStockThreshold('5')
@@ -613,6 +616,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     setHowToUse(product.howToUse || '')
     setKeyBenefits((product.keyBenefits || []).join('\n'))
     setCategory(product.category || '')
+    setSelectedJewelleryMaterials(product.jewelleryMaterials || [])
     setBrand(sellerProfile.brandName || product.brand || '')
     setCountInStock(String(product.countInStock || 0))
     setLowStockThreshold(String(product.lowStockThreshold ?? 5))
@@ -809,8 +813,12 @@ const SellerDashboardPage = ({ onboarding }) => {
       return { error: 'Complete the required listing details and add at least two benefits.' }
     }
 
+    if (isJewellery && !selectedJewelleryMaterials.length) {
+      return { error: 'Choose at least one material or stone used in the finished piece.' }
+    }
+
     if (!listingEvidence.batchCode.trim() || !listingEvidence.responsiblePersonName.trim() || !listingEvidence.supplierInvoiceAvailable || !listingEvidence.packagingPhotosConfirmed || !listingEvidence.declarationAccepted) {
-      return { error: 'Add the batch or lot code, named Responsible Person, source confirmation and required evidence confirmations before submitting.' }
+      return { error: 'Add the batch, lot or item reference, the responsible person or brand, and the required evidence confirmations before submitting.' }
     }
 
     if (isCosmeticListing && (!listingEvidence.expiryOrPao.trim() || !listingEvidence.safetyDocumentationAvailable)) {
@@ -837,10 +845,11 @@ const SellerDashboardPage = ({ onboarding }) => {
         sku,
         size,
         productType,
+        ...(isJewellery && { jewelleryMaterials: selectedJewelleryMaterials }),
         countryOfOrigin,
         barcode,
         description,
-        ingredients,
+        ingredients: isJewellery ? '' : ingredients,
         howToUse,
         keyBenefits: benefitList,
         category,
@@ -855,7 +864,7 @@ const SellerDashboardPage = ({ onboarding }) => {
         listingEvidence: {
           condition: listingEvidence.condition,
           batchCode: listingEvidence.batchCode.trim(),
-          expiryOrPao: listingEvidence.expiryOrPao.trim(),
+          expiryOrPao: isJewellery ? '' : listingEvidence.expiryOrPao.trim(),
           supplierInvoiceAvailable: listingEvidence.supplierInvoiceAvailable,
           supplierInvoiceReference: listingEvidence.supplierInvoiceReference.trim(),
           safetyDocumentationAvailable: listingEvidence.safetyDocumentationAvailable,
@@ -2392,6 +2401,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                   <select id='listing-field-category' value={category} onChange={event => {
                     setCategory(event.target.value)
                     setProductType('')
+                    if (event.target.value !== 'Jewellery') setSelectedJewelleryMaterials([])
                   }}>
                     <option value=''>Select category</option>
                     {categories.map(cat => (
@@ -2412,6 +2422,23 @@ const SellerDashboardPage = ({ onboarding }) => {
                   </select>
                 </div>
               </div>
+
+              {isJewellery && (
+                <fieldset className='glory-payment-method-picker glory-listing-payment-picker'>
+                  <legend>Materials and stones</legend>
+                  <p className='glory-form-help'>Select everything that applies to this finished piece. Name the specific stone and describe any plating in the listing.</p>
+                  {Object.entries(jewelleryMaterials).map(([value, label]) => (
+                    <label key={value}>
+                      <input type='checkbox' checked={selectedJewelleryMaterials.includes(value)}
+                        onChange={event => {
+                          const checked = event.target.checked
+                          setSelectedJewelleryMaterials(current => checked ? [...current, value] : current.filter(item => item !== value))
+                        }} />
+                      {label}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
 
               <div className='glory-form-grid'>
                 <div>
@@ -2492,13 +2519,13 @@ const SellerDashboardPage = ({ onboarding }) => {
                 <textarea id='listing-field-description'
                   value={description}
                   onChange={event => setDescription(event.target.value)}
-                  placeholder='Describe texture, size, shade, ingredients, usage or what makes it special.'
+                  placeholder={isJewellery ? 'Describe the finished piece, measurements, metal and any stones.' : 'Describe texture, size, shade, ingredients, usage or what makes it special.'}
                   rows={4}
 
                 />
               </div>
 
-              <div>
+              {!isJewellery && <div>
                 <label htmlFor='listing-field-ingredients'>Ingredients (Optional)</label>
                 <textarea id='listing-field-ingredients'
                   value={ingredients}
@@ -2508,10 +2535,10 @@ const SellerDashboardPage = ({ onboarding }) => {
                   maxLength={2000}
 
                 />
-              </div>
+              </div>}
 
               <div>
-                <label htmlFor='listing-field-directions'>How to Use (Optional)</label>
+                <label htmlFor='listing-field-directions'>{isJewellery ? 'Care instructions (optional)' : 'How to Use (Optional)'}</label>
                 <textarea id='listing-field-directions'
                   value={howToUse}
                   onChange={event => setHowToUse(event.target.value)}
@@ -2555,19 +2582,19 @@ const SellerDashboardPage = ({ onboarding }) => {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor='listing-batch-code'>Batch or lot code</label>
+                    <label htmlFor='listing-batch-code'>{isJewellery ? 'Item reference or lot code' : 'Batch or lot code'}</label>
                     <input
                       id='listing-batch-code'
                       value={listingEvidence.batchCode}
                       onChange={event => setListingEvidence(current => ({ ...current, batchCode: event.target.value }))}
-                      placeholder='Exactly as shown on the packaging'
+                      placeholder={isJewellery ? 'Item reference on your stock or supplier record' : 'Exactly as shown on the packaging'}
                       maxLength={80}
 
                     />
                   </div>
                 </div>
                 <div className='glory-form-grid'>
-                  <div>
+                  {!isJewellery && <div>
                     <label htmlFor='listing-expiry'>Expiry or PAO</label>
                     <input
                       id='listing-expiry'
@@ -2578,7 +2605,7 @@ const SellerDashboardPage = ({ onboarding }) => {
 
                     />
                     <div className='glory-form-help'>Required for cosmetics; use the expiry date or period-after-opening mark.</div>
-                  </div>
+                  </div>}
                   <div>
                     <label htmlFor='listing-invoice-reference'>Supplier invoice reference (private)</label>
                     <input

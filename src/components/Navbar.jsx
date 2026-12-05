@@ -94,7 +94,7 @@ const Navbar = () => {
     navigate('/')
   }
 
-  const navItems = ['NEW IN', 'SKINCARE', 'HAIRCARE', 'MAKEUP', 'NAILS & FEET', 'LASHES', 'BODY CARE', 'FRAGRANCE', 'CANDLES', 'ABOUT', 'SELL ON GLORY']
+  const navItems = ['NEW IN', 'SKINCARE', 'HAIRCARE', 'MAKEUP', 'NAILS & FEET', 'LASHES', 'BODY CARE', 'FRAGRANCE', 'CANDLES', 'JEWELLERY', 'ABOUT', 'SELL ON GLORY']
 
   const getNavPath = (item) => {
     const category = departmentMenus[item]?.category || { FRAGRANCE: 'Fragrance', CANDLES: 'Scented Candles' }[item]
@@ -111,9 +111,9 @@ const Navbar = () => {
             <div className='glory-department-group' key={title}>
               <p>{title}</p>
               <ul>
-                {links.map(([label, type = label, linkCategory = category]) => (
+                {links.map(([label, type = label, linkCategory, material]) => (
                   <li key={label}>
-                    <Link to={getDepartmentPath(linkCategory, type)} onClick={onSelect}>{label}</Link>
+                    <Link to={getDepartmentPath(linkCategory || category, type, material)} onClick={onSelect}>{label}</Link>
                   </li>
                 ))}
               </ul>
@@ -125,8 +125,8 @@ const Navbar = () => {
         </div>
         <div className='glory-department-pictures'>
           <p>Explore</p>
-          {pictures.map(([label, type, image]) => (
-            <Link key={label} to={getDepartmentPath(category, type)} onClick={onSelect}>
+          {pictures.map(([label, type, image, material]) => (
+            <Link key={label} to={getDepartmentPath(category, type, material)} onClick={onSelect}>
               <img src={'/images/' + image} alt='' width={46} height={46} />
               <span>{label}</span>
             </Link>

@@ -14,7 +14,7 @@ import ProductCard from '../components/ProductCard'
 import Loader from '../components/Loader'
 import { getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
-import { categoryProductTypes, productTypesForCategory } from '../utils/catalogTaxonomy'
+import { categoryProductTypes, jewelleryMaterialFilters, productTypesForCategory } from '../utils/catalogTaxonomy'
 import { formatCurrency } from '../utils/currency'
 
 const catalogueCategories = Object.keys(categoryProductTypes).sort()
@@ -62,6 +62,7 @@ const ProductsPage = () => {
 
   const category = searchParams.get('category') || ''
   const productType = searchParams.get('productType') || ''
+  const material = category === 'Jewellery' ? searchParams.get('material') || '' : ''
   const query = searchParams.get('q') || ''
   const brand = brandRoute ? decodeURIComponent(brandRoute) : (searchParams.get('brand') || '')
   const priceRange = searchParams.get('price') || 'all'
@@ -87,6 +88,7 @@ const ProductsPage = () => {
     if (value) next.set('category', value)
     else next.delete('category')
     next.delete('productType')
+    if (value !== 'Jewellery') next.delete('material')
     next.delete('page')
     setSearchParams(next, { state: { preserveScroll: true } })
   }
@@ -111,6 +113,7 @@ const ProductsPage = () => {
           q: query || undefined,
           category: category || undefined,
           productType: productType || undefined,
+          material: material || undefined,
           brand: brand || undefined,
           minPrice,
           maxPrice,
@@ -135,7 +138,7 @@ const ProductsPage = () => {
     }
     fetchProducts()
     return () => { active = false }
-  }, [brand, category, market.code, page, priceRange, productType, query, sort])
+  }, [brand, category, market.code, material, page, priceRange, productType, query, sort])
 
   useEffect(() => {
     document.body.style.overflow = mobileFiltersOpen ? 'hidden' : ''
@@ -166,6 +169,7 @@ const ProductsPage = () => {
   const activeFilterCount = [
     category,
     productType,
+    material,
     query,
     brand,
     priceRange !== 'all' ? priceRange : '',
@@ -289,6 +293,18 @@ const ProductsPage = () => {
               <select value={productType} onChange={event => updateParam('productType', event.target.value)}>
                 <option value=''>All {categoryLabel.toLowerCase()}</option>
                 {availableProductTypes.map(item => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
+          )}
+
+          {category === 'Jewellery' && (
+            <label>
+              <span>Material</span>
+              <select aria-label='Jewellery material' value={material} onChange={event => updateParam('material', event.target.value)}>
+                <option value=''>All materials</option>
+                {Object.entries(jewelleryMaterialFilters).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
               </select>
             </label>
           )}

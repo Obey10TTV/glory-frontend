@@ -1037,6 +1037,55 @@ test('seller listing photo count requires a main photo and two distinct gallery 
   expect(purposes).toEqual(['primary', 'gallery', 'gallery', 'gallery'])
 })
 
+test('Jewellery navigation opens the finished pieces catalogue with material filters', async ({ page, baseURL }, testInfo) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await installMocks(page)
+  let requestParams
+  await page.route('**/api/products?**', route => {
+    const params = new URL(route.request().url()).searchParams
+    if (params.get('category') === 'Jewellery') requestParams = params
+    return route.fulfill({ json: { items: [], pagination: { total: 0, page: 1, pages: 1 } } })
+  })
+  const mobile = testInfo.project.name.includes('webkit')
+  await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1040, height: 800 })
+  await page.goto('/ca', { waitUntil: 'commit' })
+  if (mobile) {
+    await page.getByRole('button', { name: 'Open navigation menu' }).click()
+    await page.getByRole('button', { name: 'Show jewellery product types' }).click()
+  } else {
+    await page.locator('.glory-navbar-desktop-links').getByRole('link', { name: 'JEWELLERY', exact: true }).hover()
+  }
+  const panel = page.locator(mobile ? '.glory-mobile-department-panel' : '.glory-desktop-department-panel')
+  await expect(panel.getByRole('link', { name: 'Bangles', exact: true })).toBeVisible()
+  await expect(panel.getByRole('link', { name: 'Gemstone jewellery', exact: true })).toHaveAttribute('href', '/products?category=Jewellery&material=gemstone')
+  await panel.getByRole('link', { name: 'Diamond rings', exact: true }).click()
+  await expect.poll(() => requestParams?.get('material')).toBe('diamond')
+  expect(requestParams.get('market')).toBe('CA')
+  expect(requestParams.get('productType')).toBe('Ring')
+  await expect(page.getByRole('heading', { name: 'Ring', exact: true })).toBeVisible()
+  if (mobile) await page.getByRole('button', { name: /^Filters/ }).click()
+  await expect(page.getByRole('combobox', { name: 'Jewellery material' })).toHaveValue('diamond')
+  await expect(page.getByRole('combobox', { name: /Product type/ }).getByRole('option', { name: 'Loose gemstone' })).toHaveCount(0)
+})
+
+test('sellers can choose Jewellery materials and a finished piece type', async ({ page, baseURL }) => {
+  const profile = makeSeller()
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.addInitScript(user => localStorage.setItem('gloryUser', JSON.stringify(user)), profile)
+  await installMocks(page, { profile })
+  await page.goto('/seller', { waitUntil: 'commit' })
+  await page.getByRole('button', { name: 'Add Listing', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Create listing' })
+  await dialog.getByLabel('Category', { exact: true }).selectOption('Jewellery')
+  await dialog.getByLabel('Product Type', { exact: true }).selectOption('Necklace')
+  await dialog.getByRole('checkbox', { name: 'Gold plated', exact: true }).check()
+  await expect(dialog.getByRole('checkbox', { name: 'Solid gold', exact: true })).not.toBeChecked()
+  await expect(dialog.getByLabel('Item reference or lot code')).toBeVisible()
+  await expect(dialog.getByLabel('Expiry or PAO')).toHaveCount(0)
+  await dialog.getByLabel('Category', { exact: true }).selectOption('Haircare')
+  await expect(dialog.getByRole('group', { name: 'Materials and stones' })).toHaveCount(0)
+})
+
 test('My Listings keeps a tall product photo inside its thumbnail frame', async ({ page, baseURL }) => {
   const profile = makeSeller()
   await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())

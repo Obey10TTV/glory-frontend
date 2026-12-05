@@ -196,7 +196,7 @@ const HomePage = () => {
   }, [])
 
   const sortedProducts = useMemo(
-    () => products.slice().sort((a, b) => getProductTime(b) - getProductTime(a)),
+    () => products.filter(product => product.category !== 'Jewellery').sort((a, b) => getProductTime(b) - getProductTime(a)),
     [products],
   )
 

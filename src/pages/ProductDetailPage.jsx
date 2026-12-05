@@ -1,3 +1,4 @@
+import { jewelleryMaterials } from '../utils/catalogTaxonomy'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
@@ -431,6 +432,9 @@ const ProductDetailPage = () => {
                   {(product.size || product.sku || product.productType || product.countryOfOrigin || product.barcode) && (
                     <dl>
                       {product.productType && <><dt>Type</dt><dd>{product.productType}</dd></>}
+                      {product.category === 'Jewellery' && product.jewelleryMaterials?.length > 0 && (
+                        <><dt>Materials</dt><dd>{product.jewelleryMaterials.map(material => jewelleryMaterials[material]).filter(Boolean).join(', ')}</dd></>
+                      )}
                       {product.size && <><dt>Size</dt><dd>{product.size}</dd></>}
                       {product.countryOfOrigin && <><dt>Made in</dt><dd>{product.countryOfOrigin}</dd></>}
                       {product.sku && <><dt>SKU</dt><dd>{product.sku}</dd></>}
@@ -466,7 +470,7 @@ const ProductDetailPage = () => {
                 <section>
                   <span>04</span>
                   <div>
-                    <h2>How to use</h2>
+                    <h2>{product.category === 'Jewellery' ? 'Care instructions' : 'How to use'}</h2>
                     <p>{product.howToUse}</p>
                   </div>
                 </section>
