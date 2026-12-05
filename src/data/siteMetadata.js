@@ -19,6 +19,9 @@ export const sitePages = {
   '/brands-coming-soon': privatePage('Storefront Coming Soon', 'Discover more Glory storefronts as they open.'),
   '/brands': page('Shop Brands', 'Discover independent beauty brands and visit their Glory storefronts.'),
   '/about': page('About Glory', 'Meet Glory, a beauty marketplace for independent sellers and shoppers.'),
+  '/community': page('Community', 'Discover independent beauty brands, save products you love, and share your ideas with the Glory team.', {
+    image: '/images/editorial/community-beauty-table.webp'
+  }),
   '/advertise': page('Advertise on Glory', 'Compare sponsored placements on the homepage and Shop Brands.'),
   '/seller-pricing': page('Seller Plans and Pricing', 'Compare Glory seller plans, activation fees and paid visibility options.'),
   '/sell-on-glory': privatePage('Sell on Glory', 'Start a seller account or build your Glory storefront.'),

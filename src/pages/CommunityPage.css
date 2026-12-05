@@ -1,0 +1,121 @@
+.glory-page.glory-community {
+  --community-gutter: clamp(20px, 5vw, 88px);
+  background: #fff !important;
+  color: #171518;
+}
+
+.glory-community main :is(h1, h2, h3) { font-family: 'DM Sans', sans-serif; margin: 0; }
+.glory-community .glory-footer-invite { display: none; }
+
+.glory-community-hero {
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
+  background: #eeeef4;
+}
+
+.glory-community-intro {
+  align-self: center;
+  padding: clamp(28px, 6vw, 95px) var(--community-gutter);
+}
+
+.glory-community-eyebrow {
+  margin: 0 0 14px;
+  color: #514b69;
+  font-size: .875rem;
+  font-weight: 750;
+}
+
+.glory-community-intro h1 {
+  max-width: 12ch;
+  font-size: clamp(2.4rem, 5.15vw, 5.7rem);
+  line-height: .99;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.glory-community-intro > p:not(.glory-community-eyebrow) {
+  max-width: 38ch;
+  margin: 22px 0;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.6;
+}
+
+.glory-community-primary,
+.glory-community-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.glory-community-primary {
+  padding: 10px 18px;
+  border-radius: 6px;
+  background: #171518;
+  color: #fff;
+}
+
+.glory-community-primary:hover { background: #633b55; color: #fff; }
+
+.glory-community-hero-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.glory-community-stories { padding: clamp(28px, 5vw, 64px) var(--community-gutter); }
+.glory-community :is(.glory-community-stories, .glory-community-feedback) h2 {
+  font-size: clamp(1.55rem, 2.5vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.glory-community-story-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 42px);
+  margin-top: 20px;
+}
+
+.glory-community-story-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.glory-community-story-grid img[src*='haircare-texture'] { object-position: 50% 33%; }
+.glory-community .glory-community-story-grid h3 { margin-top: 16px; font-size: clamp(1.2rem, 2vw, 1.7rem); }
+.glory-community :is(.glory-community-story-grid, .glory-community-feedback) p {
+  max-width: 56ch;
+  margin: 6px 0;
+  color: #3d3940;
+  line-height: 1.6;
+}
+
+.glory-community-text-link { color: #171518; text-decoration: underline; text-underline-offset: 4px; }
+.glory-community :is(.glory-community-primary, .glory-community-text-link):focus-visible {
+  outline: 2px solid #171518;
+  outline-offset: 4px;
+}
+
+.glory-community-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: clamp(24px, 4vw, 48px) var(--community-gutter);
+  background: #edf2ee;
+}
+
+@media (max-width: 760px) {
+  .glory-community-hero, .glory-community-story-grid { grid-template-columns: minmax(0, 1fr); }
+  .glory-community-hero-photo { aspect-ratio: 4 / 3; }
+  .glory-community-intro h1 { max-width: 14ch; }
+  .glory-community-intro > p:not(.glory-community-eyebrow) { margin: 14px 0 16px; }
+}

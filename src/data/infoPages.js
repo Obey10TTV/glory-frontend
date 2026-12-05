@@ -205,19 +205,6 @@ export const infoPages = {
       { title: 'Preparing a new beauty storefront', body: 'Start with a short brand description and a small set of listings you can keep up to date. Use a clear photo of the exact product, then add label and packaging details buyers can check.', links: [{ label: 'Seller resources', to: '/seller-resources' }] },
     ],
   },
-  community: {
-    group: 'About',
-    eyebrow: 'Community',
-    title: 'Glory community',
-    intro: 'Glory is designed to make shoppers feel seen and sellers feel supported.',
-    primaryAction: { label: 'Join as a seller', to: '/register?type=seller' },
-    secondaryAction: { label: 'Contact us', to: '/contact' },
-    cards: [
-      { title: 'Inclusive discovery', text: 'Every shade, texture and tradition deserves space in the marketplace.' },
-      { title: 'Local trust, global reach', text: 'Browse the marketplace for your region to see local listings and prices.' },
-      { title: 'Brand building', text: 'Independent beauty businesses can create storefronts and share the story behind their products.' },
-    ],
-  },
   'sell-on-glory': {
     group: 'Sell on Glory',
     eyebrow: 'Seller platform',

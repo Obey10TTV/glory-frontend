@@ -26,6 +26,7 @@ const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
 const BrandComingSoonPage = lazy(() => import('./pages/BrandComingSoonPage'))
 const BrandsPage = lazy(() => import('./pages/BrandsPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
+const CommunityPage = lazy(() => import('./pages/CommunityPage'))
 const InfoPage = lazy(() => import('./pages/InfoPage'))
 const SellerPricingPage = lazy(() => import('./pages/SellerPricingPage'))
 const AdvertisePage = lazy(() => import('./pages/AdvertisePage'))
@@ -144,6 +145,7 @@ function AppContent() {
             <Route path='/seller/storefront-builder' element={<SellerStorefrontEntry />} />
             <Route path='/admin' element={<RequireAccess role='admin'><AdminDashboardPage /></RequireAccess>} />
             <Route path='/about' element={<AboutPage />} />
+            <Route path='/community' element={<CommunityPage />} />
             <Route path='/seller-pricing' element={<SellerPricingPage />} />
             <Route path='/advertise' element={<AdvertisePage />} />
             <Route path='/sell-on-glory' element={authLoading
