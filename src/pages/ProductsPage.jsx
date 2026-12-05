@@ -14,10 +14,11 @@ import ProductCard from '../components/ProductCard'
 import Loader from '../components/Loader'
 import { getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
-import { categoryProductTypes } from '../utils/catalogTaxonomy'
+import { categoryProductTypes, productTypesForCategory } from '../utils/catalogTaxonomy'
 import { formatCurrency } from '../utils/currency'
 
 const catalogueCategories = Object.keys(categoryProductTypes).sort()
+const getCategoryLabel = category => category === 'Nails' ? 'Nails & Feet Care' : category
 
 const priceBreaks = {
   GBP: [25, 50, 100],
@@ -170,7 +171,11 @@ const ProductsPage = () => {
     priceRange !== 'all' ? priceRange : '',
   ].filter(Boolean).length
 
-  const pageTitle = brand || productType || category || 'All beauty'
+  const categoryLabel = getCategoryLabel(category)
+  const availableProductTypes = [...new Set([
+    ...productTypesForCategory(category), ...(productType ? [productType] : []),
+  ])].sort((a, b) => a.localeCompare(b))
+  const pageTitle = brand || productType || categoryLabel || 'All beauty'
 
   return (
     <div className='glory-page glory-catalog-page glory-catalog-v2'>
@@ -282,9 +287,8 @@ const ProductsPage = () => {
             <label>
               <span>Product type</span>
               <select value={productType} onChange={event => updateParam('productType', event.target.value)}>
-                <option value=''>All {category.toLowerCase()}</option>
-                {productType && !facets.productTypes.includes(productType) && <option value={productType}>{productType}</option>}
-                {facets.productTypes.map(item => <option key={item} value={item}>{item}</option>)}
+                <option value=''>All {categoryLabel.toLowerCase()}</option>
+                {availableProductTypes.map(item => <option key={item} value={item}>{item}</option>)}
               </select>
             </label>
           )}

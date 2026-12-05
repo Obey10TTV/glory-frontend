@@ -1,225 +1,79 @@
-// The category values match the catalogue and seller listing forms.
-export const departmentCategories = {
-  'SKINCARE': 'Skincare',
-  'HAIRCARE': 'Haircare',
-  'MAKEUP': 'Makeup',
-  'NAILS & FEET': 'Nails',
-  'LASHES': 'Lashes',
-  'BODY CARE': 'Body Care'
+export const departmentMenus = {
+  'SKINCARE': {
+    category: 'Skincare',
+    arrivalsImage: 'home/uk-beauty-gallery/uk-skincare-ritual.webp',
+    groups: [
+      { title: 'Daily skincare', links: [['Cleansers', 'Cleanser'], ['Moisturisers', 'Moisturiser'], ['Toners', 'Toner']] },
+      { title: 'Targeted care', links: [['Face masks', 'Face Mask'], ['Pimple patches', 'Pimple Patches'], ['Eye care', 'Eye Care']] }
+    ],
+    pictures: [
+      ['Serums', 'Serum', 'products/illustrations/vitamin-c-brightening-serum.webp'],
+      ['Sunscreen', 'SPF', 'products/illustrations/spf50-daily-sunscreen.webp']
+    ]
+  },
+  'HAIRCARE': {
+    category: 'Haircare',
+    arrivalsImage: 'home/uk-beauty-gallery/uk-haircare-texture.webp',
+    groups: [
+      { title: 'Wash & condition', links: [['Shampoos', 'Shampoo'], ['Conditioners', 'Conditioner'], ['Leave-in conditioner', 'Leave-in Conditioner']] },
+      { title: 'Style & finish', links: [['Hair dryers', 'Hair Dryer'], ['Hairbrushes', 'Hairbrush'], ['Hair bonnets', 'Hair Bonnet']] }
+    ],
+    pictures: [
+      ['Hair oils', 'Hair Oil', 'products/mielle-rosemary-mint-oil.webp'],
+      ['Hair masks', 'Hair Mask', 'products/shea-moisture-raw-shea-deep-treatment-masque.webp']
+    ]
+  },
+  'MAKEUP': {
+    category: 'Makeup',
+    arrivalsImage: 'home/uk-beauty-gallery/uk-makeup-colour.webp',
+    groups: [
+      { title: 'Face', links: [['Foundation'], ['Blush'], ['Setting powder', 'Setting Powder']] },
+      { title: 'Eyes & tools', links: [['Mascara'], ['Makeup brushes', 'Makeup Brush'], ['Combs', 'Comb', 'Tools & Accessories']] }
+    ],
+    pictures: [
+      ['Lip gloss', 'Lip Gloss', 'products/illustrations/gloss-bomb-lip-gloss.webp'],
+      ['Highlighter', 'Highlighter', 'products/illustrations/highlighter-palette.webp']
+    ]
+  },
+  'NAILS & FEET': {
+    category: 'Nails',
+    arrivalsImage: 'home/nails-and-feet.webp',
+    groups: [
+      { title: 'Nail care', links: [['Press-on nails', 'Press-on Nails'], ['Nail kits', 'Nail Kit'], ['Nail clippers', 'Nail Clipper']] },
+      { title: 'Hands & feet', links: [['Hand masks', 'Hand Mask'], ['Foot masks', 'Foot Mask'], ['Foot scrubs', 'Foot Scrub']] }
+    ],
+    pictures: [
+      ['Gel polish', 'Gel Polish', 'products/illustrations/gel-nail-polish-set.webp'],
+      ['Nail treatments', 'Nail Treatment', 'products/illustrations/nail-growth-serum.webp']
+    ]
+  },
+  'LASHES': {
+    category: 'Lashes',
+    arrivalsImage: 'home/us-makeup-hero-mobile.webp',
+    groups: [
+      { title: 'Lash styles', links: [['Cluster lashes', 'Cluster Lashes'], ['Individual lashes', 'Individual Lashes']] },
+      { title: 'Lash essentials', links: [['Lash adhesive', 'Lash Adhesive'], ['Lash care', 'Lash Care']] }
+    ],
+    pictures: [
+      ['Strip lashes', 'Strip Lashes', 'products/illustrations/mink-lashes.webp'],
+      ['Shop all lashes', null, 'products/illustrations/magnetic-lash-kit.webp']
+    ]
+  },
+  'BODY CARE': {
+    category: 'Body Care',
+    arrivalsImage: 'editorial/community-beauty-table-small.webp',
+    groups: [
+      { title: 'Bath & shower', links: [['Body wash', 'Body Wash'], ['Bath bombs', 'Bath Bomb'], ['Exfoliating gloves', 'Exfoliating Gloves']] },
+      { title: 'Everyday care', links: [['Deodorant'], ['Body cream', 'Body Cream'], ['Sunscreen']] }
+    ],
+    pictures: [
+      ['Body lotions', 'Body Lotion', 'products/illustrations/collagen-body-lotion.webp'],
+      ['Body scrubs', 'Body Scrub', 'products/illustrations/turmeric-body-scrub.webp']
+    ]
+  }
 }
 
-export const departmentGroups = {
-  'SKINCARE': [
-    {
-      title: 'Daily skincare',
-      types: [
-        ['Cleansers', 'Cleanser'],
-        ['Toners', 'Toner'],
-        ['Serums', 'Serum'],
-        ['Moisturisers', 'Moisturiser'],
-        ['Sunscreen', 'SPF'],
-        'Exfoliant'
-      ]
-    },
-    {
-      title: 'Masks & targeted care',
-      types: [
-        ['Face Masks', 'Face Mask'],
-        'Under-Eye Patches',
-        'Pimple Patches',
-        'Eye Care',
-        'Lip Care'
-      ]
-    },
-    {
-      title: 'Tools',
-      types: [
-        ['Face Razors', 'Face Razor']
-      ]
-    }
-  ],
-  'HAIRCARE': [
-    {
-      title: 'Wash & condition',
-      types: [
-        ['Shampoos', 'Shampoo'],
-        ['Conditioners', 'Conditioner'],
-        'Dry Shampoo',
-        'Leave-in Conditioner',
-        'Hair Mask',
-        'Detangling Cream',
-        'Scalp Treatment'
-      ]
-    },
-    {
-      title: 'Treat & style',
-      types: [
-        'Hair Oil',
-        'Hair Serum',
-        'Growth Serum',
-        'Hair Gel',
-        'Hair Glue',
-        'Styling Product',
-        'Heat Protectant',
-        'Hair Colour',
-        'Wig',
-        'Hair Extensions'
-      ]
-    },
-    {
-      title: 'Brushes & heat tools',
-      types: [
-        'Hairbrush',
-        'Detangling Brush',
-        ['Hair Dryers', 'Hair Dryer'],
-        ['Flat Irons', 'Flat Iron']
-      ]
-    },
-    {
-      title: 'Hair wraps & accessories',
-      types: [
-        ['Microfibre Towels', 'Microfibre Towel'],
-        ['Satin Pillowcases', 'Satin Pillowcase'],
-        ['Hair Bonnets', 'Hair Bonnet'],
-        ['Satin Hair Scarves', 'Satin Hair Scarf'],
-        ['Silk Hair Bonnets', 'Silk Hair Bonnet'],
-        ['Silk Scarves', 'Silk Scarf']
-      ]
-    }
-  ],
-  'MAKEUP': [
-    {
-      title: 'Face',
-      types: [
-        'Tinted Sunscreen',
-        'Primer',
-        'Foundation',
-        'Concealer',
-        'Contour',
-        'Highlighter',
-        'Blush',
-        'Bronzer',
-        'Powder',
-        'Compact Powder',
-        'Translucent Loose Powder',
-        'Setting Powder',
-        'Setting Spray',
-        'Finishing Spray'
-      ]
-    },
-    {
-      title: 'Eyes & brows',
-      types: [
-        'Eyebrow Pencil',
-        'Eyebrow Gel',
-        'Eyeshadow',
-        'Eyeshadow Primer',
-        'Eyeliner',
-        'Mascara'
-      ]
-    },
-    {
-      title: 'Lips',
-      types: [
-        'Lip Liner',
-        'Lip Oil',
-        'Lip Balm',
-        'Lipstick',
-        'Lip Gloss'
-      ]
-    },
-    {
-      title: 'Lashes & tools',
-      types: [
-        ['Strip Lashes', 'Strip Lashes', 'Lashes'],
-        ['Cluster Lashes', 'Cluster Lashes', 'Lashes'],
-        'Eyelash Curler',
-        ['Makeup Brushes', 'Makeup Brush'],
-        ['Brushes', 'Brush', 'Tools & Accessories'],
-        ['Combs', 'Comb', 'Tools & Accessories'],
-        'Makeup Sponge'
-      ]
-    }
-  ],
-  'NAILS & FEET': [
-    {
-      title: 'Colour & enhancements',
-      types: [
-        'Nail Polish',
-        'Gel Polish',
-        'Press-on Nails',
-        'Nail Glue',
-        'Nail Extension'
-      ]
-    },
-    {
-      title: 'Nail care & tools',
-      types: [
-        'Nail Treatment',
-        ['Nail Clippers', 'Nail Clipper'],
-        'Nail Care Tool',
-        ['UV/LED Nail Lamps', 'UV/LED Nail Lamp'],
-        ['Electric Nail Drills', 'Electric Nail Drill'],
-        ['Nail Kits', 'Nail Kit']
-      ]
-    },
-    {
-      title: 'Hands & feet',
-      types: [
-        ['Hand Masks', 'Hand Mask'],
-        ['Foot Masks', 'Foot Mask'],
-        ['Foot Scrubs', 'Foot Scrub'],
-        'Foot Cream',
-        'Foot File',
-        'Other Foot Care'
-      ]
-    }
-  ],
-  'LASHES': [
-    {
-      title: 'Lashes',
-      types: [
-        'Strip Lashes',
-        'Cluster Lashes',
-        'Individual Lashes',
-        'Lash Extension',
-        'Lash Adhesive',
-        'Lash Care'
-      ]
-    }
-  ],
-  'BODY CARE': [
-    {
-      title: 'Cleansing & bathing',
-      types: [
-        'Body Wash',
-        ['Face Wash', 'Face Wash'],
-        ['Intimate Washes', 'Intimate Wash'],
-        ['Bath Bombs', 'Bath Bomb']
-      ]
-    },
-    {
-      title: 'Care & protection',
-      types: [
-        'Exfoliating Gloves',
-        'Body Scrub',
-        'Body Lotion',
-        'Body Butter',
-        'Body Cream',
-        'Deodorant',
-        ['Sunscreen', 'Sunscreen'],
-        'Hand Care'
-      ]
-    }
-  ]
-}
-
-export function getDepartmentItems(department, group) {
-  return group.types.map(item => {
-    const [label, productType = label, category = departmentCategories[department]] = Array.isArray(item) ? item : [item]
-    return {
-      label,
-      path: `/products?category=${encodeURIComponent(category)}&productType=${encodeURIComponent(productType)}`
-    }
-  })
+export function getDepartmentPath(category, productType) {
+  const url = `/products?category=${encodeURIComponent(category)}`
+  return productType ? `${url}&productType=${encodeURIComponent(productType)}` : url
 }

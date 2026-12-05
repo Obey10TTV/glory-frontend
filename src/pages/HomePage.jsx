@@ -84,14 +84,15 @@ const categoryTiles = {
     image: '/images/home/uk-beauty-gallery/uk-haircare-texture.webp',
     regionalImages: { US: '/images/home/us-haircare-hero.webp', CA: '/images/home/canada-haircare-hero.webp' },
   },
-  nails: { name: 'Press-on nails', category: 'Nails', type: 'Press-on Nails', art: 'nails' },
+  skincare: { name: 'Skincare', category: 'Skincare', image: '/images/home/uk-beauty-gallery/uk-skincare-ritual.webp' },
+  nails: { name: 'Nails & Feet Care', category: 'Nails', image: '/images/home/nails-and-feet.webp' },
   fragrance: { name: 'Fragrance', category: 'Fragrance', art: 'fragrance' },
 }
 
 const categoryLayouts = {
-  GB: { layout: 'gallery', order: ['wigs', 'lashes', 'creams', 'haircare', 'nails', 'fragrance'] },
-  US: { layout: 'studio', order: ['haircare', 'nails', 'fragrance', 'lashes', 'creams', 'wigs'] },
-  CA: { layout: 'seasonal', order: ['fragrance', 'creams', 'haircare', 'wigs', 'nails', 'lashes'] },
+  GB: { layout: 'gallery', order: ['skincare', 'nails', 'wigs', 'lashes', 'creams', 'haircare', 'fragrance'] },
+  US: { layout: 'studio', order: ['haircare', 'nails', 'fragrance', 'lashes', 'skincare', 'creams', 'wigs'] },
+  CA: { layout: 'seasonal', order: ['skincare', 'nails', 'haircare', 'wigs', 'fragrance', 'creams', 'lashes'] },
 }
 
 const categoryPath = ({ category, type, query }) => '/products?' + new URLSearchParams({

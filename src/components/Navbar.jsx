@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from 'react'
 import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiSearch, FiShoppingBag, FiArrowRight } from 'react-icons/fi'
 import { getProductSuggestions } from '../api'
 import useIsMobile from '../hooks/useIsMobile'
-import { departmentCategories, departmentGroups, getDepartmentItems } from '../data/departmentNavigation'
+import { departmentMenus, getDepartmentPath } from '../data/departmentNavigation'
 import './NavbarDepartments.css'
 import MarketFlag from './MarketFlag'
 import MarketSelector from './MarketSelector'
@@ -97,21 +97,44 @@ const Navbar = () => {
   const navItems = ['NEW IN', 'SKINCARE', 'HAIRCARE', 'MAKEUP', 'NAILS & FEET', 'LASHES', 'BODY CARE', 'FRAGRANCE', 'CANDLES', 'ABOUT', 'SELL ON GLORY']
 
   const getNavPath = (item) => {
-    const category = departmentCategories[item] || { FRAGRANCE: 'Fragrance', CANDLES: 'Scented Candles' }[item]
-    if (category) return `/products?category=${encodeURIComponent(category)}`
+    const category = departmentMenus[item]?.category || { FRAGRANCE: 'Fragrance', CANDLES: 'Scented Candles' }[item]
+    if (category) return getDepartmentPath(category)
     return { ABOUT: '/about', 'SELL ON GLORY': '/sell-on-glory' }[item] || '/products'
   }
 
-  const renderDepartmentGroups = (item, onSelect) => departmentGroups[item].map(group => (
-    <div className='glory-department-group' key={group.title}>
-      <p>{group.title}</p>
-      <ul>
-        {getDepartmentItems(item, group).map(({ label, path }) => (
-          <li key={label}><Link to={path} onClick={onSelect}>{label}</Link></li>
-        ))}
-      </ul>
-    </div>
-  ))
+  const renderDepartment = (item, onSelect) => {
+    const { category, groups, pictures } = departmentMenus[item]
+    return (
+      <>
+        <div className='glory-department-groups'>
+          {groups.map(({ title, links }) => (
+            <div className='glory-department-group' key={title}>
+              <p>{title}</p>
+              <ul>
+                {links.map(([label, type = label, linkCategory = category]) => (
+                  <li key={label}>
+                    <Link to={getDepartmentPath(linkCategory, type)} onClick={onSelect}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <Link className='glory-department-all' to={getDepartmentPath(category)} onClick={onSelect}>
+            View all <FiArrowRight size={14} aria-hidden='true' />
+          </Link>
+        </div>
+        <div className='glory-department-pictures'>
+          <p>Explore</p>
+          {pictures.map(([label, type, image]) => (
+            <Link key={label} to={getDepartmentPath(category, type)} onClick={onSelect}>
+              <img src={'/images/' + image} alt='' width={46} height={46} />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </div>
+      </>
+    )
+  }
 
   const searchPath = `/products?${new URLSearchParams({ q: searchTerm })}`
   const finishSearch = () => {
@@ -443,7 +466,7 @@ const Navbar = () => {
         {!isMobile && (
           <div className='glory-navbar-desktop-links'>
             {navItems.map((item, index) => {
-              const groups = departmentGroups[item]
+              const menu = departmentMenus[item]
               const isOpen = activeDrop === item
               const panelId = `glory-department-${index}`
               return (
@@ -452,7 +475,7 @@ const Navbar = () => {
                   className='glory-desktop-department'
                   data-open={isOpen}
                   onPointerEnter={event => {
-                    if (event.pointerType === 'mouse') setActiveDrop(groups ? item : null)
+                    if (event.pointerType === 'mouse') setActiveDrop(menu ? item : null)
                   }}
                   onPointerLeave={event => {
                     if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) {
@@ -474,7 +497,7 @@ const Navbar = () => {
                   <Link className='glory-department-link' to={getNavPath(item)} onClick={() => setActiveDrop(null)}>
                     {item}
                   </Link>
-                  {groups && (
+                  {menu && (
                     <button
                       className='glory-department-trigger'
                       type='button'
@@ -486,19 +509,20 @@ const Navbar = () => {
                       <FiChevronDown size={13} aria-hidden='true' />
                     </button>
                   )}
-                  {isOpen && groups && (
+                  {isOpen && menu && (
                     <div
                       className='glory-desktop-department-panel'
                       id={panelId}
-                      style={{ '--glory-department-columns': groups.length }}
                     >
-                      {renderDepartmentGroups(item, () => setActiveDrop(null))}
-                      <div className='glory-department-arrivals'>
-                        <p>New arrivals</p>
-                        <Link to={`${getNavPath(item)}&sort=newest`} onClick={() => setActiveDrop(null)}>
-                          Browse latest <FiArrowRight size={16} aria-hidden='true' />
-                        </Link>
-                      </div>
+                      {renderDepartment(item, () => setActiveDrop(null))}
+                      <Link
+                        className='glory-department-arrivals'
+                        to={`${getNavPath(item)}&sort=newest`}
+                        onClick={() => setActiveDrop(null)}
+                      >
+                        <img src={'/images/' + menu.arrivalsImage} alt='' width={248} height={138} />
+                        <span>New arrivals <FiArrowRight size={16} aria-hidden='true' /></span>
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -579,10 +603,10 @@ const Navbar = () => {
                 <FiHeart size={17} /> SAVED {wishlistCount > 0 ? `(${wishlistCount})` : ''}
               </Link>
               {navItems.map(item => {
-                const groups = departmentGroups[item]
+                const menu = departmentMenus[item]
                 const departmentIsOpen = mobileDepartmentOpen === item
 
-                if (!groups) {
+                if (!menu) {
                   return (
                     <Link
                       key={item}
@@ -631,7 +655,7 @@ const Navbar = () => {
                     </div>
                     {departmentIsOpen && (
                       <div className='glory-mobile-department-panel'>
-                        {renderDepartmentGroups(item, () => {
+                        {renderDepartment(item, () => {
                           setDrawerOpen(false)
                           setMobileDepartmentOpen(null)
                         })}
