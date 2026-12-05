@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { FiArrowLeft, FiArrowUpRight } from 'react-icons/fi'
-import { getMySellerProducts, updateSellerProfile } from '../api'
+import { getMarketplaceSellerStatus, getMySellerProducts, updateSellerProfile, uploadSellerBanner } from '../api'
 import Footer from '../components/Footer'
 import Message from '../components/Message'
 import Navbar from '../components/Navbar'
@@ -24,6 +24,9 @@ const StorefrontBuilderPage = () => {
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState(null)
   const [listingCount, setListingCount] = useState(null)
+  const [imageEnabled, setImageEnabled] = useState(null)
+  const [cover, setCover] = useState(undefined)
+  const [uploading, setUploading] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -39,6 +42,32 @@ const StorefrontBuilderPage = () => {
     return () => { active = false }
   }, [market.code])
 
+  useEffect(() => {
+    let active = true
+    getMarketplaceSellerStatus()
+      .then(({ data }) => { if (active) setImageEnabled(data.storefrontImageEnabled === true) })
+      .catch(() => { if (active) setImageEnabled(false) })
+    return () => { active = false }
+  }, [market.code])
+
+  const uploadCover = async event => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setFeedback(null)
+    setUploading(true)
+    try {
+      const form = new FormData()
+      form.append('media', file)
+      const { data } = await uploadSellerBanner('storefront', form)
+      setCover(data)
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'The banner could not be uploaded.' })
+    } finally {
+      setUploading(false)
+    }
+  }
+
   const saveStorefront = async (event) => {
     event.preventDefault()
     const storeName = name.trim()
@@ -50,8 +79,12 @@ const StorefrontBuilderPage = () => {
     setSaving(true)
     setFeedback(null)
     try {
-      const { data } = await updateSellerProfile({ storeName, storefrontTheme: theme, storefrontPublished: publish })
+      const { data } = await updateSellerProfile({
+        storeName, storefrontTheme: theme, storefrontPublished: publish,
+        ...(cover !== undefined ? { storefrontImage: cover } : {})
+      })
       login(data)
+      setCover(undefined)
       setName(data.sellerProfile.storeName)
       const isPublished = data.sellerProfile.storefrontPublished === true
       setPublish(isPublished)
@@ -65,6 +98,7 @@ const StorefrontBuilderPage = () => {
   }
 
   const previewName = name.trim() || 'Your store name'
+  const bannerUrl = cover === undefined ? profile.storefrontImageUrl : cover?.url
   const storefront = sellerStorefrontPath({ seller: user._id, marketCode: market.code })
 
   return (
@@ -94,6 +128,19 @@ const StorefrontBuilderPage = () => {
               </div>
             </fieldset>
 
+            <fieldset className='glory-storefront-image-upload' disabled={saving || uploading}>
+              <legend>Storefront banner</legend>
+              <p>Use a JPG, PNG or WebP up to 5 MB. Glory crops it to a 16:10 frame.</p>
+              {imageEnabled === null ? <p role='status'>Checking access…</p> : imageEnabled ? (
+                <label>
+                  <span>{bannerUrl ? 'Replace banner image' : 'Upload banner image'}</span>
+                  <input type='file' accept='image/jpeg,image/png,image/webp' onChange={uploadCover} />
+                </label>
+              ) : <p>A paid seller plan or a booked ad unlocks banner uploads.</p>}
+              {uploading && <p role='status'>Uploading banner…</p>}
+              {bannerUrl && <button className='glory-secondary-button' type='button' onClick={() => setCover(null)}>Remove image</button>}
+            </fieldset>
+
             <label className='glory-storefront-publish'>
               <input type='checkbox' checked={publish} disabled={saving}
                 onChange={event => { setPublish(event.target.checked); setFeedback(null) }} />
@@ -102,7 +149,7 @@ const StorefrontBuilderPage = () => {
             <p className='glory-storefront-publish-help'>Your seller dashboard is available with or without a public storefront. Active ads keep your storefront visible until they end.</p>
 
             {feedback && <Message type={feedback.type} text={feedback.text} />}
-            <button className='glory-btn' type='submit' disabled={saving}>{saving ? 'Saving…' : 'Save storefront'}</button>
+            <button className='glory-btn' type='submit' disabled={saving || uploading}>{saving ? 'Saving…' : 'Save storefront'}</button>
           </form>
 
           <section className='glory-storefront-builder-preview' aria-labelledby='storefront-preview-title'>
@@ -110,11 +157,12 @@ const StorefrontBuilderPage = () => {
               <h2 id='storefront-preview-title'>Storefront preview</h2>
               {profile.storefrontPublished && listingCount > 0 && <Link to={storefront}>View live storefront <FiArrowUpRight aria-hidden='true' /></Link>}
             </div>
-            <div className={`glory-storefront-banner ${storefrontThemeClass(theme)}`}>
+            <div className={`glory-storefront-banner ${storefrontThemeClass(theme)}${bannerUrl ? ' has-cover' : ''}`}>
               <div className='glory-storefront-intro'>
                 <h3>{previewName}</h3>
                 <p>{market.name}</p>
               </div>
+              {bannerUrl && <div className='glory-storefront-creative'><img src={bannerUrl} alt='Storefront banner preview' /></div>}
             </div>
             {listingCount === 0 && <p>A published storefront needs an approved listing before shoppers can visit. <Link to='/seller'>Manage products</Link></p>}
             {listingCount > 0 && <p>{listingCount} {listingCount === 1 ? 'approved product' : 'approved products'} ready for your storefront.</p>}

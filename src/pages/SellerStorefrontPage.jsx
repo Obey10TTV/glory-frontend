@@ -62,7 +62,7 @@ const SellerStorefrontPage = () => {
         {store && (
           <>
             <StorefrontSeo name={store.name} />
-            <header className={`glory-storefront-banner ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}`}>
+            <header className={`glory-storefront-banner ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}${promotion || store.imageUrl ? ' has-cover' : ''}`}>
               <div className='glory-storefront-intro'>
                 <Link to={'/' + market.slug}><FiArrowLeft aria-hidden='true' /> Glory {market.name}</Link>
                 {promotion && <span className='glory-storefront-sponsor-label'>Ad · Premium storefront</span>}
@@ -71,11 +71,11 @@ const SellerStorefrontPage = () => {
                 <a className='glory-storefront-shop' href='#storefront-products'>Shop products <FiArrowDown aria-hidden='true' /></a>
                 {promotion?.featuredProductId && <Link className='glory-storefront-featured' to={`/products/${promotion.featuredProductId}`}>View featured product <FiArrowRight aria-hidden='true' /></Link>}
               </div>
-              {promotion && (
+              {(promotion || store.imageUrl) && (
                 <div className='glory-storefront-creative'>
-                  {promotion.mediaType === 'video'
+                  {!store.imageUrl && promotion?.mediaType === 'video'
                     ? <video src={promotion.mediaUrl} controls playsInline muted preload='metadata' aria-label={`${store.name} campaign`} />
-                    : <img src={promotion.mediaUrl} alt='' fetchPriority='high' />}
+                    : <img src={store.imageUrl || promotion?.mediaUrl} alt='' fetchPriority='high' />}
                 </div>
               )}
             </header>

@@ -155,15 +155,15 @@ const AdminDashboardPage = () => {
     }
   }
 
-  const handlePromotionReview = async (id, decision) => {
+  const handlePromotionReview = async (id, decision, replacementUrl) => {
     const note = window.prompt(
       decision === 'approved' ? 'Optional internal approval note:' : 'Tell the seller what must change:',
       decision === 'approved' ? '' : 'Creative does not yet meet Glory advertising requirements.'
     )
     if (note === null) return
     try {
-      await reviewPromotionCreative(id, { decision, note })
-      await refreshAfter(decision === 'approved' ? 'Campaign approved for payment' : 'Campaign rejected before payment')
+      const { data } = await reviewPromotionCreative(id, { decision, note, replacementUrl })
+      await refreshAfter(data.message || 'Campaign review saved')
     } catch (err) {
       setError(err.response?.data?.message || 'Campaign review could not be saved')
     }
@@ -677,13 +677,17 @@ const PromotionsTable = ({ promotions, onDecision }) => (
     {promotions.length === 0 ? <div className='glory-admin-empty'>No campaigns match this view.</div> : (
       <div className='glory-table-wrap'><table className='glory-dashboard-table glory-promotion-review-table'>
         <thead><tr>{['Creative', 'Campaign', 'Seller', 'Market', 'Status', 'Actions'].map(header => <th key={header}>{header}</th>)}</tr></thead>
-        <tbody>{promotions.map(promotion => (
+        <tbody>{promotions.map(promotion => {
+          const replacement = promotion.creativeReplacement
+          const mediaUrl = replacement?.url || promotion.creativeMediaUrl
+          const mediaType = replacement?.mediaType || promotion.creativeType
+          return (
           <tr key={promotion._id}>
             <td>
-              {promotion.creativeMediaUrl
-                ? promotion.creativeType === 'image'
-                  ? <img src={promotion.creativeMediaUrl} alt='Campaign creative' loading='lazy' />
-                  : <video src={promotion.creativeMediaUrl} muted controls playsInline preload='metadata' />
+              {mediaUrl
+                ? mediaType === 'image'
+                  ? <img src={mediaUrl} alt={replacement?.url ? 'Proposed replacement' : 'Campaign creative'} loading='lazy' />
+                  : <video src={mediaUrl} muted controls playsInline preload='metadata' />
                 : promotion.listing?.image && <img src={promotion.listing.image} alt='' loading='lazy' />}
             </td>
             <td><strong>{promotion.creativeHeadline || promotion.label}</strong><br /><span className='glory-dashboard-note'>{promotion.creativeCopy || promotion.listing?.name}</span><br /><small>{promotion.planCode.replaceAll('_', ' ')}</small><br /><small>{promotion.creativeSafetyDeclared ? 'Seller safety declaration received' : 'Safety declaration missing'}</small></td>
@@ -691,11 +695,16 @@ const PromotionsTable = ({ promotions, onDecision }) => (
             <td><strong>{promotion.marketCode}</strong><br /><small>{promotion.currency}</small></td>
             <td><span className='glory-status-chip'>{promotion.creativeReviewStatus.replaceAll('_', ' ')}</span><br /><small>{promotion.status.replaceAll('_', ' ')}</small></td>
             <td><div className='glory-table-actions'>
+              {replacement?.url && ['active', 'scheduled'].includes(promotion.status) && Date.parse(promotion.endsAt) > Date.now() && <>
+                <button type='button' className='success' onClick={() => onDecision(promotion._id, 'approved', replacement.url)} aria-label='Approve replacement'><FiCheckCircle /></button>
+                <button type='button' className='warning' onClick={() => onDecision(promotion._id, 'rejected', replacement.url)} aria-label='Reject replacement'><FiXCircle /></button>
+              </>}
               {promotion.status === 'pending_review' && <button type='button' className='success' onClick={() => onDecision(promotion._id, 'approved')} aria-label='Approve campaign for payment'><FiCheckCircle /></button>}
               {promotion.status === 'pending_review' && <button type='button' className='warning' onClick={() => onDecision(promotion._id, 'rejected')} aria-label='Reject campaign before payment'><FiXCircle /></button>}
             </div></td>
           </tr>
-        ))}</tbody>
+          )
+        })}</tbody>
       </table></div>
     )}
   </section>

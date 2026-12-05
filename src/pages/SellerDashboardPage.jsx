@@ -4,6 +4,8 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
+import UkSellerTaxField from '../components/UkSellerTaxField'
+import CampaignImageEditor, { CampaignMediaPreview, campaignMediaTypes, uploadCampaignMedia } from '../components/CampaignImageEditor'
 import { useUser } from '../context/UserContext'
 import { hasSellerIdentity } from '../utils/sellerOnboarding'
 import './SellerWorkspace.css'
@@ -26,8 +28,6 @@ import {
   updateSellerProfile,
   uploadImage,
   reprocessProductImage,
-  uploadPromotionMedia,
-  uploadPromotionHeroMedia,
   uploadSellerDocument,
   submitHomepageVideoDraft,
   verifySellerActivation,
@@ -54,10 +54,26 @@ import {
 import { formatCurrency, formatMinorCurrency } from '../utils/currency'
 import { categoryProductTypes, productTypesForCategory } from '../utils/catalogTaxonomy'
 import { ACTIVE_MARKETS } from '../data/markets'
-import { getGalleryImageUrl, PRODUCT_IMAGE_BACKGROUNDS } from '../utils/productImage'
+import { getGalleryImageUrl, getProductCardImageUrls, getProductImageUrl, PRODUCT_IMAGE_BACKGROUNDS } from '../utils/productImage'
 
 const MIN_PRODUCT_PHOTOS = 3
 const MAX_GALLERY_PHOTOS = 6
+const emptyCreative = {
+  headline: '', copy: '', mediaUrl: '', mediaType: 'video', ctaLabel: 'View product', safetyDeclaration: false
+}
+
+function ListingThumbnail({ product }) {
+  const [failed, setFailed] = useState([])
+  const source = [getProductImageUrl(product, 'thumbnail'), ...getProductCardImageUrls(product)]
+    .find(url => url && !failed.includes(url))
+  return (
+    <div className='glory-dashboard-thumbnail'>
+      {source
+        ? <img src={source} alt='' loading='lazy' onError={() => setFailed(previous => [...previous, source])} />
+        : <FiImage size={19} role='img' aria-label='Product photo unavailable' />}
+    </div>
+  )
+}
 
 const emptySellerProfile = {
   marketCode: 'GB',
@@ -210,8 +226,12 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [acceptedPromotionTerms, setAcceptedPromotionTerms] = useState('')
   const [promotionAvailabilityLoading, setPromotionAvailabilityLoading] = useState(false)
   const [paymentAction, setPaymentAction] = useState('')
+  const [chosenPlanCode, setChosenPlanCode] = useState('')
+  const [planError, setPlanError] = useState('')
+  const [customAdImage, setCustomAdImage] = useState(false)
   const [documentUploading, setDocumentUploading] = useState('')
   const [documentKinds, setDocumentKinds] = useState(defaultDocumentKinds)
+  const [openEvidence, setOpenEvidence] = useState(undefined)
   const [identityDisclosureAccepted, setIdentityDisclosureAccepted] = useState(false)
 
   const [name, setName] = useState('')
@@ -237,9 +257,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [variants, setVariants] = useState([])
   const [listingEvidence, setListingEvidence] = useState({ ...emptyListingEvidence })
   const [listingPaymentMethods, setListingPaymentMethods] = useState(['card'])
-  const [videoCreative, setVideoCreative] = useState({
-    headline: '', copy: '', mediaUrl: '', mediaType: 'video', ctaLabel: 'View product', safetyDeclaration: false
-  })
+  const [videoCreative, setVideoCreative] = useState(emptyCreative)
   const [videoUploading, setVideoUploading] = useState(false)
 
   const categories = Object.keys(categoryProductTypes)
@@ -985,13 +1003,13 @@ const SellerDashboardPage = ({ onboarding }) => {
 
   const handleSellerSubscription = async (planCode) => {
     setPaymentAction(`membership-${planCode}`)
-    setError('')
+    setPlanError('')
     try {
       const { data } = await initializeSellerSubscription({ planCode })
       if (!data.url) throw new Error('Regional billing is not available yet.')
       window.location.assign(data.url)
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not start the seller plan checkout')
+      setPlanError(err.response?.data?.message || err.message || 'Could not start the seller plan checkout')
       setPaymentAction('')
     }
   }
@@ -999,17 +1017,21 @@ const SellerDashboardPage = ({ onboarding }) => {
   const handleBillingPortal = async (action) => {
     setPaymentAction(action === 'cancel' ? 'membership-cancel' : 'membership-portal')
     setError('')
+    setPlanError('')
     try {
       const { data } = await openSellerBillingPortal(action)
+      if (!data.url) throw new Error('Seller billing is unavailable right now.')
       window.location.assign(data.url)
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not open seller billing')
+      if (action === 'cancel') setError(err.response?.data?.message || 'Could not open seller billing')
+      else setPlanError(err.response?.data?.message || err.message || 'Could not open seller billing')
       setPaymentAction('')
     }
   }
 
   const handlePromotionMediaUpload = async (event) => {
     const file = event.target.files?.[0]
+    event.target.value = ''
     if (!file) return
     if (file.size > 25 * 1024 * 1024) {
       setError('Campaign videos must be 25 MB or smaller.')
@@ -1018,16 +1040,8 @@ const SellerDashboardPage = ({ onboarding }) => {
     setVideoUploading(true)
     setError('')
     try {
-      const formData = new FormData()
-      formData.append('media', file)
-      const uploadCreative = homepagePromotionPlan?.placement === 'homepage_hero'
-        ? uploadPromotionHeroMedia
-        : uploadPromotionMedia
-      const { data } = await uploadCreative(formData)
-      setVideoCreative(current => ({ ...current, mediaUrl: data.url, mediaType: data.mediaType || 'video' }))
-      setSuccess(homepagePromotionPlan?.placement === 'homepage_hero'
-        ? 'Brand Feature creative uploaded securely. Add the campaign copy and submit it for review.'
-        : 'Campaign video uploaded securely. Add the campaign copy and submit it for review.')
+      const { data } = await uploadCampaignMedia(homepagePromotionPlan.placement, file)
+      setVideoCreative(current => ({ ...current, mediaUrl: data.url, mediaType: data.mediaType, receipt: data.receipt }))
     } catch (err) {
       setError(err.response?.data?.message || 'Campaign media upload failed')
     } finally {
@@ -1042,12 +1056,7 @@ const SellerDashboardPage = ({ onboarding }) => {
       return
     }
 
-    if (!plan.requiresCreative || promotions.some((item) => (
-      item.listing?._id === selectedPromotionListingId
-      && item.planCode === plan.code
-      && item.status === 'approved_for_payment'
-      && item.creativeReviewStatus === 'approved'
-    ))) {
+    if (promotionNeedsPayment) {
       if (!selectedPromotionStartDate) {
         setError('Choose an available campaign start date before checkout.')
         return
@@ -1057,47 +1066,25 @@ const SellerDashboardPage = ({ onboarding }) => {
     setPaymentAction('promotion')
     setError('')
     try {
-      if (plan.requiresCreative) {
-        const approvedDraft = promotions.find((item) => (
-          item.listing?._id === selectedPromotionListingId
-          && item.planCode === plan.code
-          && item.status === 'approved_for_payment'
-          && item.creativeReviewStatus === 'approved'
-        ))
-        const pendingDraft = promotions.find((item) => (
-          item.listing?._id === selectedPromotionListingId
-          && item.planCode === plan.code
-          && item.status === 'pending_review'
-        ))
-        if (pendingDraft) {
-          setSuccess('This video campaign is already with Glory for review. Payment will open after approval.')
-          setPaymentAction('')
-          return
-        }
-        if (!approvedDraft) {
-          const { data } = await submitHomepageVideoDraft({
-            listingId: selectedPromotionListingId,
-            planCode: plan.code,
-            marketCode: sellerPayments.marketCode,
-            creativeHeadline: videoCreative.headline,
-            creativeCopy: videoCreative.copy,
-            creativeMediaUrl: videoCreative.mediaUrl,
-            creativeMediaType: videoCreative.mediaType,
-            creativeSafetyDeclaration: videoCreative.safetyDeclaration,
-            creativeCtaLabel: videoCreative.ctaLabel
-          })
-          await refreshPromotions()
-          setSuccess(data.message || 'Campaign submitted for review. You will pay only after approval.')
-          setPaymentAction('')
-          return
-        }
+      if (campaignUsesCreative && !selectedVideoPromotion) {
+        const { data } = await submitHomepageVideoDraft({
+          listingId: selectedPromotionListingId,
+          planCode: plan.code,
+          marketCode: sellerPayments.marketCode,
+          creativeHeadline: videoCreative.headline,
+          creativeCopy: videoCreative.copy,
+          creativeMediaUrl: videoCreative.mediaUrl,
+          creativeMediaType: videoCreative.mediaType,
+          creativeReceipt: videoCreative.receipt,
+          creativeSafetyDeclaration: videoCreative.safetyDeclaration,
+          creativeCtaLabel: videoCreative.ctaLabel
+        })
+        await refreshPromotions()
+        setSuccess(data.message || 'Campaign submitted for review. You will pay only after approval.')
+        setPaymentAction('')
+        return
       }
 
-      const approvedDraft = plan.requiresCreative ? promotions.find((item) => (
-        item.listing?._id === selectedPromotionListingId
-        && item.planCode === plan.code
-        && item.status === 'approved_for_payment'
-      )) : null
       if (!sellerPayments.promotionBillingEnabled || !promotionTermsAccepted) {
         setError('Review and accept the advertising terms when campaign checkout is available.')
         setPaymentAction('')
@@ -1106,7 +1093,7 @@ const SellerDashboardPage = ({ onboarding }) => {
       const { data } = await initializeHomepagePromotion({
         listingId: selectedPromotionListingId,
         planCode: plan.code,
-        promotionId: approvedDraft?._id,
+        promotionId: selectedVideoPromotion?.status === 'approved_for_payment' ? selectedVideoPromotion._id : undefined,
         marketCode: sellerPayments.marketCode,
         startDate: selectedPromotionStartDate,
         termsVersion: sellerPayments.promotionTermsVersion
@@ -1129,25 +1116,25 @@ const SellerDashboardPage = ({ onboarding }) => {
 
   const statusMeta = (status = 'pending') => {
     if (status === 'approved') {
-      return { label: 'Approved', color: '#2ecc71', icon: <FiCheckCircle size={14} />, note: 'Live in the storefront.' }
+      return { label: 'Approved', color: '#842f55', icon: <FiCheckCircle size={14} />, note: 'Live in the storefront.' }
     }
     if (status === 'rejected') {
-      return { label: 'Rejected', color: '#e74c3c', icon: <FiXCircle size={14} />, note: 'Edit and resubmit this product for review.' }
+      return { label: 'Rejected', color: '#782e38', icon: <FiXCircle size={14} />, note: 'Edit and resubmit this product for review.' }
     }
-    return { label: 'Pending', color: '#f39c12', icon: <FiClock size={14} />, note: 'Waiting for admin review.' }
+    return { label: 'Pending', color: '#5e4a54', icon: <FiClock size={14} />, note: 'Waiting for admin review.' }
   }
 
   const sellerStatusMeta = (status = 'incomplete') => {
     if (status === 'verified') {
-      return { label: 'Verified seller', color: '#2ecc71', icon: <FiCheckCircle size={14} /> }
+      return { label: 'Verified seller', color: '#842f55', icon: <FiCheckCircle size={14} /> }
     }
     if (status === 'pending') {
-      return { label: 'Verification pending', color: '#f39c12', icon: <FiClock size={14} /> }
+      return { label: 'Verification pending', color: '#5e4a54', icon: <FiClock size={14} /> }
     }
     if (status === 'rejected') {
-      return { label: 'Needs changes', color: '#e74c3c', icon: <FiXCircle size={14} /> }
+      return { label: 'Needs changes', color: '#782e38', icon: <FiXCircle size={14} /> }
     }
-    return { label: 'Setup incomplete', color: '#888', icon: <FiShield size={14} /> }
+    return { label: 'Setup incomplete', color: '#5e4a54', icon: <FiShield size={14} /> }
   }
 
   const approvedProducts = products.filter(product => product.approvalStatus === 'approved' && product.planVisibilityStatus !== 'paused')
@@ -1166,33 +1153,39 @@ const SellerDashboardPage = ({ onboarding }) => {
   const sellerCurrency = sellerPayments.currency || ACTIVE_MARKETS[sellerProfile.marketCode]?.currency || 'GBP'
   const currentPriceGuidance = getPriceGuidance(category, sellerCurrency)
   const activeSellerPlanCode = sellerPayments.membership.planCode || 'starter'
+  const chosenSellerPlan = sellerPlans.find(plan => plan.code === chosenPlanCode)
+    || sellerPlans.find(plan => plan.code === activeSellerPlanCode)
   const homepagePromotionPlan = promotionPlans.find((plan) => plan.code === selectedPromotionPlanCode)
     || promotionPlans.find((plan) => plan.placement === 'homepage_featured')
   const promotionDiscountBps = Number(sellerPayments.membership.promotionDiscountBps || 0)
   const promotionPriceMinor = homepagePromotionPlan
     ? Math.max(100, homepagePromotionPlan.feeMinor - Math.floor(homepagePromotionPlan.feeMinor * promotionDiscountBps / 10000))
     : 0
+  const paidCampaigns = promotions.filter(campaign => ['scheduled', 'active'].includes(campaign.status) && Date.parse(campaign.endsAt) > Date.now())
   const activeHomepagePromotion = promotions.find((promotion) => (
     promotion.planCode === homepagePromotionPlan?.code
+    && promotion.listing?._id === selectedPromotionListingId
     && promotion.status === 'active'
     && new Date(promotion.endsAt).getTime() > Date.now()
   ))
   const scheduledHomepagePromotion = promotions.find((promotion) => (
     promotion.planCode === homepagePromotionPlan?.code
+    && promotion.listing?._id === selectedPromotionListingId
     && promotion.status === 'scheduled'
     && new Date(promotion.endsAt).getTime() > Date.now()
   ))
-  const selectedVideoPromotion = homepagePromotionPlan?.requiresCreative
-    ? promotions.find((promotion) => (
+  const selectedVideoPromotion = homepagePromotionPlan && promotions.find((promotion) => (
         promotion.listing?._id === selectedPromotionListingId
         && promotion.planCode === homepagePromotionPlan.code
+        && (homepagePromotionPlan.requiresCreative || ['image', 'video'].includes(promotion.creativeType))
         && ['pending_review', 'approved_for_payment', 'pending_payment', 'scheduled', 'active'].includes(promotion.status)
       ))
-    : null
-  const promotionNeedsPayment = !homepagePromotionPlan?.requiresCreative || selectedVideoPromotion?.status === 'approved_for_payment'
+  const campaignUsesCreative = Boolean(homepagePromotionPlan?.requiresCreative || customAdImage || selectedVideoPromotion)
+  const promotionNeedsPayment = !campaignUsesCreative || selectedVideoPromotion?.status === 'approved_for_payment'
+  const bookedCampaign = scheduledHomepagePromotion || activeHomepagePromotion
   const promotionTermsKey = JSON.stringify([sellerPayments.promotionTermsVersion, sellerPayments.marketCode, selectedPromotionPlanCode, selectedPromotionListingId, selectedPromotionStartDate])
   const promotionTermsAccepted = Boolean(sellerPayments.promotionTermsVersion && acceptedPromotionTerms === promotionTermsKey)
-  const promotionActionLabel = homepagePromotionPlan?.requiresCreative
+  const promotionActionLabel = campaignUsesCreative
     ? selectedVideoPromotion?.status === 'pending_review'
       ? 'Campaign in review'
       : selectedVideoPromotion?.status === 'approved_for_payment'
@@ -1201,7 +1194,7 @@ const SellerDashboardPage = ({ onboarding }) => {
           ? 'Campaign is live'
           : selectedVideoPromotion?.status === 'scheduled'
             ? 'Campaign is booked'
-          : `Submit ${homepagePromotionPlan?.placement === 'homepage_hero' ? 'Brand Feature' : 'video'} for review`
+          : 'Submit campaign for review'
     : 'Buy sponsored placement'
   const sellerCanSubmitProducts = Boolean(
     user?.isAdmin
@@ -1452,6 +1445,16 @@ const SellerDashboardPage = ({ onboarding }) => {
       </button>
     </div>
   )
+  const individualUkSeller = user?.sellerProfile?.marketCode === 'GB'
+    && user.sellerProfile.businessType !== 'registered_business' && hasSellerIdentity(user.sellerProfile)
+  const evidencePanel = openEvidence === undefined
+    ? documentRequirements.find(requirement => requirement.required && !sellerDocuments.some(item => item.type === requirement.type))?.type
+    : openEvidence
+  const toggleEvidence = (event, panel) => {
+    event.preventDefault()
+    setOpenEvidence(evidencePanel === panel ? null : panel)
+  }
+
   const businessEvidence = (
     <div className='glory-seller-documents'>
       <div className='glory-seller-documents-heading'>
@@ -1461,46 +1464,64 @@ const SellerDashboardPage = ({ onboarding }) => {
         </div>
         <FiShield size={20} />
       </div>
-      <div className='glory-seller-document-grid'>
+      <div className='glory-evidence-list'>
         {documentRequirements.map(requirement => {
           const document = sellerDocuments.find(item => item.type === requirement.type)
+          const status = documentUploading === requirement.type ? 'Uploading…'
+            : document?.status || (requirement.required ? 'Required' : 'Optional')
           return (
-            <div key={requirement.type} className='glory-seller-document-card'>
-              <FiFileText size={20} />
-              <strong>{requirement.label}{requirement.required ? '' : ' (optional)'}</strong>
-              <span>{document?.originalName || requirement.help}</span>
-              <select
-                className='glory-seller-document-kind'
-                value={documentKinds[requirement.type]}
-                onChange={event => setDocumentKinds(current => ({
-                  ...current,
-                  [requirement.type]: event.target.value
-                }))}
-                aria-label={`${requirement.label} document kind`}
-                disabled={Boolean(documentUploading)}
-              >
-                {requirement.options.map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-              <small className={`is-${document?.status || 'missing'}`}>
-                {documentUploading === requirement.type
-                  ? 'Uploading...'
-                  : document?.status || (requirement.required ? 'Required' : 'Optional')}
-              </small>
-              {document?.note && <em>{document.note}</em>}
-              <label className='glory-seller-document-upload'>
-                <span>{document ? 'Replace document' : 'Choose document'}</span>
-                <input
-                  type='file'
-                  accept='.pdf,image/jpeg,image/png,image/webp'
+            <details key={requirement.type} open={evidencePanel === requirement.type}>
+              <summary onClick={event => toggleEvidence(event, requirement.type)}>
+                <FiFileText size={17} aria-hidden='true' />
+                <span>{requirement.label}</span>
+                <small className={`is-${document?.status || 'missing'}`}>{status}</small>
+                <FiChevronDown size={16} aria-hidden='true' />
+              </summary>
+              <div className='glory-seller-document-card'>
+                <span>{document?.originalName || requirement.help}</span>
+                <select
+                  className='glory-seller-document-kind'
+                  value={documentKinds[requirement.type]}
+                  onChange={event => setDocumentKinds(current => ({
+                    ...current,
+                    [requirement.type]: event.target.value
+                  }))}
+                  aria-label={`${requirement.label} document kind`}
                   disabled={Boolean(documentUploading)}
-                  onChange={event => handleDocumentUpload(requirement.type, event.target.files?.[0])}
-                />
-              </label>
-            </div>
+                >
+                  {requirement.options.map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+                {document?.note && <em>{document.note}</em>}
+                <label className='glory-seller-document-upload'>
+                  <span>{document ? 'Replace document' : 'Choose document'}</span>
+                  <input
+                    type='file'
+                    accept='.pdf,image/jpeg,image/png,image/webp'
+                    disabled={Boolean(documentUploading)}
+                    onChange={event => {
+                      const file = event.target.files?.[0]
+                      event.target.value = ''
+                      handleDocumentUpload(requirement.type, file)
+                    }}
+                  />
+                </label>
+              </div>
+            </details>
           )
         })}
+        {individualUkSeller && (
+          <details open={evidencePanel === 'uk-tax'}>
+            <summary onClick={event => toggleEvidence(event, 'uk-tax')}>
+              <FiShield size={17} aria-hidden='true' />
+              <span>National Insurance number</span>
+              <small>Optional</small>
+              <FiChevronDown size={16} aria-hidden='true' />
+            </summary>
+            {evidencePanel === 'uk-tax' && <UkSellerTaxField />}
+          </details>
+        )}
       </div>
     </div>
   )
@@ -1657,15 +1678,22 @@ const SellerDashboardPage = ({ onboarding }) => {
         {error && !showProductForm && <Message type='error' text={error} />}
         {success && <Message type='success' text={success} />}
 
+        <nav className='glory-seller-section-links' aria-label='Seller dashboard sections'>
+          <a href='#seller-listings'>Listings</a>
+          <a href='#seller-plans'>Seller plans</a>
+          <a href='#homepage-advertising'>Advertising</a>
+          <a href='#seller-store-setup'>Store settings</a>
+        </nav>
+
         <div className='glory-dashboard-stats'>
           {[
-            { label: 'Total Listings', value: products.length, icon: <FiPackage size={22} />, color: '#b85f83', bg: '#f8e8ee' },
-            { label: 'Approved Live', value: approvedProducts.length, icon: <FiCheckCircle size={22} />, color: '#2ecc71', bg: '#eef8f1' },
-            { label: 'Pending Review', value: pendingProducts.length, icon: <FiClock size={22} />, color: '#f39c12', bg: '#fbf1dd' },
-            { label: 'Inventory Value', value: formatCurrency(inventoryValue, sellerCurrency), icon: <FiPackage size={22} />, color: '#416b5f', bg: '#eef5f2' }
+            { label: 'Total Listings', value: products.length, icon: <FiPackage size={22} /> },
+            { label: 'Approved Live', value: approvedProducts.length, icon: <FiCheckCircle size={22} />, approved: true },
+            { label: 'Pending Review', value: pendingProducts.length, icon: <FiClock size={22} /> },
+            { label: 'Inventory Value', value: formatCurrency(inventoryValue, sellerCurrency), icon: <FiPackage size={22} /> }
           ].map(stat => (
             <div key={stat.label} className='glory-dashboard-stat'>
-              <div style={{ background: stat.bg, color: stat.color }}>{stat.icon}</div>
+              <div className={stat.approved ? 'is-approved' : undefined}>{stat.icon}</div>
               <strong>{stat.value}</strong>
               <span>{stat.label}</span>
             </div>
@@ -1720,6 +1748,10 @@ const SellerDashboardPage = ({ onboarding }) => {
           </summary>
 
           <div className='glory-seller-profile-body'>
+            <details className='glory-safe-selling-details'>
+              <summary>Safe selling checklist</summary>
+              <p>Use clear packaging photos and accurate product details. <Link to='/contact'>Contact Glory support</Link> for help with a listing or purchase.</p>
+            </details>
             {sellerProfile.verificationStatus === 'rejected' && sellerProfile.verificationNote && (
               <div className='glory-dashboard-callout danger'>
                 <strong>Verification needs changes.</strong>
@@ -1749,7 +1781,7 @@ const SellerDashboardPage = ({ onboarding }) => {
           </div>
         </details>
 
-        <section className='glory-dashboard-panel glory-commerce-panel'>
+        <section id='seller-plans' className='glory-dashboard-panel glory-commerce-panel'>
           <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
             <div>
               <span>Grow on Glory</span>
@@ -1773,19 +1805,18 @@ const SellerDashboardPage = ({ onboarding }) => {
               </div>
             )}
 
-          <div className='glory-seller-plan-grid' aria-label='Seller plans'>
+          <fieldset className='glory-seller-plan-grid'>
+            <legend className='sr-only'>Seller plans</legend>
             {sellerPlans.map(plan => {
               const isCurrent = activeSellerPlanCode === plan.code
-              const hasPaidPlan = activeSellerPlanCode !== 'starter'
-              const isPending = sellerPayments.membership.requestedPlanCode === plan.code
-                && sellerPayments.membership.status === 'pending'
+              const isSelected = chosenSellerPlan?.code === plan.code
               return (
-                <article key={plan.code} className={`glory-seller-plan ${isCurrent ? 'is-current' : ''}`}>
+                <label key={plan.code} className={`glory-seller-plan${isSelected ? ' is-selected' : ''}`}>
+                  <input type='radio' name='seller-plan' value={plan.code} checked={isSelected}
+                    aria-label={plan.label} disabled={paymentAction !== ''}
+                    onChange={() => { setChosenPlanCode(plan.code); setPlanError('') }} />
                   <div className='glory-seller-plan-heading'>
-                    <div>
-                      <span>{plan.code === 'scale' ? 'Most popular' : plan.code === 'partner' ? 'High volume' : 'Seller plan'}</span>
-                      <h3>{plan.label}</h3>
-                    </div>
+                    <h3>{plan.label}</h3>
                     {isCurrent && <em>Current</em>}
                   </div>
                   <div className='glory-seller-plan-price'>
@@ -1796,28 +1827,29 @@ const SellerDashboardPage = ({ onboarding }) => {
                   <ul>
                     {plan.features.map(feature => <li key={feature}><FiCheckCircle size={14} /> {feature}</li>)}
                   </ul>
-                  {isCurrent && plan.code === 'starter' ? (
-                    <button type='button' className='glory-secondary-button' disabled>Current plan</button>
-                  ) : hasPaidPlan ? (
-                    <button type='button' className={isCurrent ? 'glory-btn' : 'glory-secondary-button'} onClick={() => handleBillingPortal()} disabled={paymentAction !== ''}>
-                      {paymentAction === 'membership-portal' ? 'Opening billing...' : isCurrent ? 'Manage billing' : 'Change plan'}
-                    </button>
-                  ) : plan.code === 'starter' ? (
-                    <button type='button' className='glory-secondary-button' disabled>Included</button>
-                  ) : (
-                    <button
-                      type='button'
-                      className={plan.code === 'scale' ? 'glory-btn' : 'glory-secondary-button'}
-                      onClick={() => handleSellerSubscription(plan.code)}
-                      disabled={paymentAction !== '' || sellerProfile.verificationStatus !== 'verified' || !twoFactorEnabled}
-                    >
-                      {paymentAction === `membership-${plan.code}` || isPending ? 'Starting checkout...' : `Choose ${plan.label}`}
-                    </button>
-                  )}
-                </article>
+                </label>
               )
             })}
-          </div>
+          </fieldset>
+          {chosenSellerPlan && (
+            <div className='glory-plan-actions'>
+              {planError && <p role='alert'>{planError}</p>}
+              {activeSellerPlanCode !== 'starter' ? (
+                <button className='glory-btn' type='button' disabled={paymentAction !== ''} onClick={() => handleBillingPortal()}>
+                  {paymentAction === 'membership-portal' ? 'Opening billing…' : 'Manage plan in billing'}
+                </button>
+              ) : chosenSellerPlan.code !== 'starter' && (
+                <>
+                  <button className='glory-btn' type='button'
+                    disabled={paymentAction !== '' || !sellerPayments.billingEnabled || sellerProfile.verificationStatus !== 'verified' || !twoFactorEnabled}
+                    onClick={() => handleSellerSubscription(chosenSellerPlan.code)}>
+                    {paymentAction.startsWith('membership-') ? 'Opening checkout…' : `Continue with ${chosenSellerPlan.label}`}
+                  </button>
+                  {!sellerPayments.billingEnabled && <p role='status'>Seller plan checkout is currently unavailable in this marketplace.</p>}
+                </>
+              )}
+            </div>
+          )}
 
           <div className='glory-commerce-grid'>
             {sellerPayments.activation.required && (
@@ -1872,7 +1904,11 @@ const SellerDashboardPage = ({ onboarding }) => {
                   )}
                   <label className='glory-promotion-listing-select'>
                     <span>Campaign</span>
-                    <select value={selectedPromotionPlanCode} onChange={(event) => setSelectedPromotionPlanCode(event.target.value)}>
+                    <select value={selectedPromotionPlanCode} disabled={videoUploading || paymentAction === 'promotion'} onChange={event => {
+                      setSelectedPromotionPlanCode(event.target.value)
+                      setCustomAdImage(false)
+                      setVideoCreative(emptyCreative)
+                    }}>
                       {promotionPlans.map(plan => <option key={plan.code} value={plan.code}>{plan.tier ? `${plan.tier.charAt(0).toUpperCase()}${plan.tier.slice(1)} · ` : ''}{plan.label} · {plan.durationDays} days</option>)}
                     </select>
                   </label>
@@ -1904,9 +1940,18 @@ const SellerDashboardPage = ({ onboarding }) => {
                   ) : (
                     <small className='glory-dashboard-note'>You can compare campaigns now. Add an approved, in-stock listing before booking.</small>
                   )}
-                  {homepagePromotionPlan.requiresCreative && promotableProducts.length > 0 && (
+                  {homepagePromotionPlan.placement === 'homepage_featured' && !selectedVideoPromotion && !bookedCampaign && promotableProducts.length > 0 && (
+                    <label className='glory-promotion-consent'>
+                      <input type='checkbox' checked={customAdImage} onChange={event => {
+                        setCustomAdImage(event.target.checked)
+                        setVideoCreative(emptyCreative)
+                      }} disabled={videoUploading} />
+                      Use my own ad image
+                    </label>
+                  )}
+                  {campaignUsesCreative && !bookedCampaign && promotableProducts.length > 0 && (
                     <fieldset className='glory-video-campaign-form'>
-                      <legend>{homepagePromotionPlan.placement === 'homepage_hero' ? 'Brand Feature creative' : 'Video creative'}</legend>
+                      <legend>Campaign creative</legend>
                       {selectedVideoPromotion && (
                         <>
                           <div className={`glory-commerce-status is-${selectedVideoPromotion.creativeReviewStatus}`}>
@@ -1955,17 +2000,15 @@ const SellerDashboardPage = ({ onboarding }) => {
                                 ? 'Replace campaign creative'
                                 : homepagePromotionPlan.placement === 'homepage_hero'
                                   ? 'Upload 16:9 image or video (10 sec max)'
-                                  : 'Upload MP4 or WebM video (10 sec max)'}</span>
+                                  : homepagePromotionPlan.placement === 'homepage_featured' ? 'Upload a 16:9 ad image' : 'Upload MP4 or WebM video (10 sec max)'}</span>
                             <input
                               type='file'
-                              accept={homepagePromotionPlan.placement === 'homepage_hero' ? 'image/jpeg,image/png,image/webp,video/mp4,video/webm' : 'video/mp4,video/webm'}
+                              accept={campaignMediaTypes(homepagePromotionPlan.placement)}
                               disabled={videoUploading}
                               onChange={handlePromotionMediaUpload}
                             />
                           </label>
-                          {videoCreative.mediaUrl && (videoCreative.mediaType === 'image'
-                            ? <img className='glory-hero-creative-preview' src={videoCreative.mediaUrl} alt='Campaign creative preview' />
-                            : <video src={videoCreative.mediaUrl} muted controls playsInline preload='metadata' />)}
+                          {videoCreative.mediaUrl && <CampaignMediaPreview placement={homepagePromotionPlan.placement} url={videoCreative.mediaUrl} type={videoCreative.mediaType} />}
                           {homepagePromotionPlan.placement === 'homepage_hero' && <small>Hero creatives are presented in a 16:9 frame on the homepage and Shop Brands. Keep important text and faces away from the outer edges.</small>}
                           <label className='glory-creative-safety-declaration'>
                             <input
@@ -1981,55 +2024,42 @@ const SellerDashboardPage = ({ onboarding }) => {
                     </fieldset>
                   )}
                   <Link to='/paid-promotion-terms' target='_blank' rel='noopener noreferrer'>Read the advertising policy</Link>
-                  {promotionNeedsPayment && (sellerPayments.promotionBillingEnabled ? (
+                  {!bookedCampaign && promotionNeedsPayment && (sellerPayments.promotionBillingEnabled ? (
                     <label className='glory-promotion-consent'>
                       <input type='checkbox' checked={promotionTermsAccepted} onChange={event => setAcceptedPromotionTerms(event.target.checked ? promotionTermsKey : '')} />
                       I accept the advertising terms for this one-time booking.
                     </label>
                   ) : <p role='status'>Advertising checkout is currently unavailable.</p>)}
-                  <button
+                  {!bookedCampaign && <button
                     type='button'
                     onClick={handleHomepagePromotion}
                     disabled={
                       paymentAction !== ''
                       || !sellerCanSubmitProducts
+                      || videoUploading
                       || !selectedPromotionListingId
                       || (promotionNeedsPayment && (!sellerPayments.promotionBillingEnabled || !promotionTermsAccepted))
                       || ['pending_review', 'pending_payment', 'scheduled', 'active'].includes(selectedVideoPromotion?.status)
-                      || ((!homepagePromotionPlan.requiresCreative || selectedVideoPromotion?.status === 'approved_for_payment') && !selectedPromotionStartDate)
-                      || (homepagePromotionPlan.requiresCreative
+                      || (promotionNeedsPayment && !selectedPromotionStartDate)
+                      || (campaignUsesCreative
                         && !selectedVideoPromotion
                         && (!videoCreative.mediaUrl || !videoCreative.safetyDeclaration || videoCreative.headline.trim().length < 4 || videoCreative.copy.trim().length < 12))
                     }
                     className='glory-btn'
                   >
                     <FiTrendingUp size={15} /> {paymentAction.startsWith('promotion') ? 'Working...' : promotionActionLabel}
-                  </button>
+                  </button>}
                 </>
               ) : (
                 <p>Homepage advertising will appear here once Glory&apos;s promotion plans are available.</p>
               )}
+              {paidCampaigns.map(campaign => <CampaignImageEditor key={campaign._id} campaign={campaign} onSubmitted={refreshPromotions} />)}
             </article>
 
           </div>
         </section>
 
-        <section className='glory-dashboard-panel'>
-          <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
-            <div>
-              <span>Safe selling checklist</span>
-              <small>Protect your account and keep your listings accurate.</small>
-            </div>
-            <FiShield size={19} />
-          </div>
-          <div className='glory-empty-state glory-seller-orders-empty'>
-            <FiShield size={36} />
-            <strong>List accurately and report concerns to Glory.</strong>
-            <span>Use clear packaging photos and accurate product details. Contact Glory support for help with a listing or purchase.</span>
-          </div>
-        </section>
-
-        <section className='glory-dashboard-panel'>
+        <section id='seller-listings' className='glory-dashboard-panel'>
           <div className='glory-dashboard-panel-header'>
             My Listings ({products.length})
           </div>
@@ -2062,7 +2092,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                       <tr key={product._id}>
                         <td>
                           <div className='glory-dashboard-product-cell'>
-                            <img src={product.image} alt={product.name} />
+                            <ListingThumbnail product={product} />
                             <div>
                               <strong>{product.name}</strong>
                               <span>{product.brand} - {product.category}</span>

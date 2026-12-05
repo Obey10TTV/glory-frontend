@@ -8,10 +8,16 @@
 .glory-storefront-banner.theme-ivory:not(.is-premium) { background: #f7f0e0; color: #352a24; }
 .glory-storefront-banner.theme-plum:not(.is-premium) { background: #38242e; color: #fff7fa; }
 
+.glory-storefront-banner.has-cover { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
 .glory-storefront-banner.is-premium {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   background: #38242e;
   color: #fff7fa;
+}
+
+@media (max-width: 670px) {
+  .glory-storefront-banner.has-cover { grid-template-columns: minmax(0, 1fr); }
 }
 
 .glory-storefront-intro { padding: clamp(28px, 6vw, 96px); }

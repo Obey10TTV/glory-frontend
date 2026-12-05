@@ -301,6 +301,7 @@
   inset: 0;
   padding: clamp(10px, 2vw, 24px);
 }
+.glory-brands-ad-track .glory-sponsored-card-media img.glory-featured-brand-creative { padding: 0; object-fit: cover; }
 
 .glory-brands-ad-track .glory-sponsored-card-content { padding: clamp(13px, 2vw, 24px); }
 .glory-brands-ad-track .glory-sponsored-card-content strong { font-size: clamp(1.125rem, 2.5vw, 1.6rem); }

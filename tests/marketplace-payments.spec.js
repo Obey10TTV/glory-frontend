@@ -54,7 +54,8 @@ const approvedListing = {
   brand: 'Ava Beauty',
   category: 'Skincare',
   productType: 'Serum',
-  image: 'https://images.pexels.com/photos/4041392/pexels-photo-4041392.jpeg',
+  image: '/images/products/illustrations/vitamin-c-brightening-serum.webp',
+  marketCode: 'GB',
   price: 24,
   countInStock: 8,
   approvalStatus: 'approved',
@@ -109,6 +110,92 @@ test.beforeEach(async ({ page }) => {
       marketing: false,
     }))
   })
+})
+
+test('seller can select every plan card and checkout receives the selected plan', async ({ page }) => {
+  await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), seller)
+  await installApiMocks(page, seller)
+  await page.route('**/api/marketplace/seller/status', route => route.fulfill({ json: { ...sellerAccessStatus, billingEnabled: true } }))
+  let selectedPlan
+  await page.route('**/api/stripe/seller/subscription', route => {
+    selectedPlan = route.request().postDataJSON().planCode
+    return route.fulfill({ status: 503, json: { message: 'Test billing unavailable' } })
+  })
+  await page.goto('/seller')
+  for (const name of ['Studio', 'Scale', 'Brand Partner', 'Starter', 'Studio']) {
+    await page.getByRole('heading', { name, exact: true }).click()
+    await expect(page.getByRole('radio', { name, exact: true })).toBeChecked()
+  }
+  await page.getByRole('button', { name: 'Continue with Studio' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Test billing unavailable' })).toBeVisible()
+  expect(selectedPlan).toBe('studio')
+})
+
+test('seller previews and saves a storefront banner and submits an ad replacement', async ({ page }) => {
+  const image = approvedListing.image
+  const photo = { name: 'banner.png', mimeType: 'image/png', buffer: Buffer.from('demo fixture') }
+  const media = { url: image, mediaType: 'image', receipt: 'demo-receipt' }
+  await page.addInitScript(profile => localStorage.setItem('gloryUser', JSON.stringify(profile)), seller)
+  await installApiMocks(page, seller)
+  await page.route('**/api/marketplace/seller/status', route => route.fulfill({ json: {
+    ...sellerAccessStatus, storefrontImageEnabled: true, promotionPlans: [homepagePromotionPlan],
+  } }))
+  await page.route('**/api/upload/seller-banner/*', route => route.fulfill({ json: media }))
+  await page.route('**/api/users/seller-profile', async route => {
+    expect(route.request().postDataJSON().storefrontImage).toEqual(media)
+    await route.fulfill({ json: { ...seller, sellerProfile: { ...seller.sellerProfile, storefrontImageUrl: image } } })
+  })
+  await page.goto('/seller/storefront-builder')
+  await page.getByLabel('Upload banner image').setInputFiles(photo)
+  await expect(page.getByRole('img', { name: 'Storefront banner preview' })).toHaveJSProperty('complete', true)
+  await page.getByRole('button', { name: 'Save storefront' }).click()
+  await expect(page.getByText('Storefront saved. Public directory listing is off.')).toBeVisible()
+
+  await page.route('**/api/promotions/mine', route => route.fulfill({ json: [{
+    _id: 'paid-example', listing: approvedListing, planCode: homepagePromotionPlan.code,
+    label: homepagePromotionPlan.label, placement: homepagePromotionPlan.placement,
+    status: 'active', endsAt: new Date(Date.now() + 86400000).toISOString(), creativeType: 'listing',
+  }] }))
+  let replacement
+  await page.route('**/api/promotions/paid-example/creative', route => {
+    replacement = route.request().postDataJSON()
+    return route.fulfill({ json: { message: 'Submitted' } })
+  })
+  await page.goto('/seller')
+  await page.getByLabel('Replace campaign creative').setInputFiles(photo, { timeout: 12000 })
+  await expect(page.getByRole('img', { name: 'Campaign image preview' })).toBeVisible()
+  await page.getByRole('checkbox', { name: /I have permission/ }).check()
+  await page.getByRole('button', { name: 'Submit replacement' }).click()
+  await expect(page.getByText(/Replacement in review/)).toBeVisible()
+  expect(replacement).toEqual({ ...media, safetyDeclaration: true })
+})
+
+test('business evidence groups uploads and shows a typed National Insurance field for individual UK sellers', async ({ page }) => {
+  const profile = { ...seller, sellerProfile: {
+    ...seller.sellerProfile, marketCode: 'GB', businessType: 'sole_trader', verificationStatus: 'incomplete',
+  } }
+  await page.addInitScript(data => localStorage.setItem('gloryUser', JSON.stringify(data)), profile)
+  await installApiMocks(page, profile)
+  await page.route('**/api/users/seller/uk-tax-number', async route => {
+    if (route.request().method() === 'PUT') {
+      expect(route.request().postDataJSON().nationalInsuranceNumber).toBe('AB123456C')
+      return route.fulfill({ json: { enabled: true, saved: true } })
+    }
+    return route.fulfill({ json: { enabled: true, saved: false } })
+  })
+  await page.goto('/seller/onboarding')
+  await expect(page.getByLabel('Business evidence document kind')).toBeVisible()
+  await page.locator('summary').filter({ hasText: 'Proof of operating address' }).click()
+  await expect(page.getByLabel('Business evidence document kind')).toBeHidden()
+  await expect(page.getByLabel('Proof of operating address document kind')).toBeVisible()
+  await page.locator('summary').filter({ hasText: 'National Insurance number' }).click()
+  const number = page.getByLabel('National Insurance number')
+  await expect(number).toBeEnabled()
+  await expect(number).toHaveAttribute('type', 'password')
+  await number.fill('AB123456C')
+  await page.getByRole('button', { name: 'Save number' }).click()
+  await expect(page.getByText('National Insurance number saved securely.')).toBeVisible()
+  await expect(number).toHaveValue('')
 })
 
 test('registration discloses the activation fee and payment unlocks the first listing', async ({ page }) => {

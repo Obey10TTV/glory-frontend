@@ -184,6 +184,7 @@ export const getMyPromotions = () => API.get('/promotions/mine')
 export const initializeHomepagePromotion = (data) => API.post('/stripe/seller/promotions/homepage', data)
 export const verifyHomepagePromotion = (sessionId) => API.get(`/stripe/seller/promotions/homepage/verify/${sessionId}`)
 export const submitHomepageVideoDraft = (data) => API.post('/promotions/video-drafts', data)
+export const replaceCampaignCreative = (id, data) => API.put(`/promotions/${encodeURIComponent(id)}/creative`, data)
 
 // REGIONAL MARKETPLACE
 export const getMarketplaceConfig = (market) => API.get('/marketplace/config', { params: { market } })
@@ -197,8 +198,11 @@ export const startSkinGuideClinicianChat = () => API.post('/skin-guide/clinician
 export const uploadImage = (data) => API.post('/upload', data)
 export const reprocessProductImage = (data) => API.post('/upload/reprocess-product-image', data)
 export const uploadSellerDocument = (data) => API.post('/upload/seller-document', data)
+export const getUkSellerTaxStatus = () => API.get('/users/seller/uk-tax-number')
+export const saveUkSellerTaxNumber = (nationalInsuranceNumber) => API.put('/users/seller/uk-tax-number', { nationalInsuranceNumber })
 export const uploadPromotionMedia = (data) => API.post('/upload/promotion-media', data)
 export const uploadPromotionHeroMedia = (data) => API.post('/upload/promotion-hero-media', data)
+export const uploadSellerBanner = (scope, data) => API.post(`/upload/seller-banner/${encodeURIComponent(scope)}`, data)
 
 // PAYMENTS
 export const initializeStripePayment = (data) => API.post('/stripe/initialize', data)

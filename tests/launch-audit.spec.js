@@ -1014,7 +1014,7 @@ test('unverified seller is gated while verified seller sees plans and cancelled 
   await page.getByRole('checkbox', { name: /I have read the privacy notice/ }).check()
   const identityButton = page.getByRole('button', { name: 'Start secure identity check' })
   await expect(identityButton).toBeEnabled()
-  await expect(identityButton).toHaveCSS('border-radius', '0px')
+  await expect(identityButton).toHaveCSS('border-radius', '7px')
   await expect(identityButton).toHaveCSS('padding-left', '18px')
   await expect(page.getByRole('button', { name: 'Business evidence' })).toBeDisabled()
   await page.route('**/api/stripe/seller/identity/session', route => route.fulfill({

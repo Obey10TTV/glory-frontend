@@ -3,7 +3,7 @@
   min-height: 50vh;
 }
 
-.glory-storefront-builder h1 { margin: 12px 0 24px; font-size: clamp(1.75rem, 4vw, 3rem); }
+.glory-storefront-builder h1 { margin: 12px 0 24px; font-size: clamp(1.65rem, 3vw, 2.3rem); line-height: 1.2; }
 
 .glory-storefront-builder-layout {
   display: grid;
@@ -15,7 +15,7 @@
 .glory-storefront-builder-form, .glory-storefront-builder-preview {
   padding: clamp(16px, 3vw, 28px);
   border: 1px solid #e4d9db;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fff;
 }
 
@@ -86,14 +86,21 @@
 .glory-storefront-publish { display: flex; align-items: center; gap: 9px; min-height: 44px; }
 .glory-storefront-publish input { accent-color: #8f3d60; }
 .glory-storefront-publish-help { margin: 0 0 8px; font-size: .875rem; color: #61515a; }
-.glory-storefront-builder-form > button { min-height: 46px; }
-.glory-storefront-builder-preview .glory-storefront-banner { border-radius: 8px; }
+.glory-storefront-builder-form > button { min-height: 46px; border-radius: 4px; }
+.glory-storefront-builder-preview .glory-storefront-banner { border-radius: 4px; overflow: hidden; }
 .glory-storefront-builder-preview .glory-storefront-intro { padding: clamp(24px, 5vw, 64px); }
 .glory-storefront-builder-preview h3 {
   margin: 0 0 10px;
-  font: 700 clamp(1.9rem, 5vw, 4rem)/1 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.55rem, 3vw, 2.4rem);
+  line-height: 1.18;
   overflow-wrap: anywhere;
 }
+
+.glory-storefront-image-upload { display: grid; gap: 8px; }
+.glory-storefront-image-upload label { display: grid; gap: 6px; }
+.glory-storefront-image-upload input { width: 100%; }
+.glory-storefront-image-upload p { margin: 0; color: #61515a; font-size: .875rem; line-height: 1.45; }
+.glory-storefront-image-upload button { justify-self: start; }
 
 .glory-storefront-builder-preview-top {
   display: flex;
