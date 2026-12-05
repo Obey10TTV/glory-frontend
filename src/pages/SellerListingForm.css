@@ -1,0 +1,150 @@
+.glory-listing-dialog {
+  --listing-inset: clamp(12px, 4vw, 32px);
+  --listing-padding: clamp(16px, 3vw, 28px);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(820px, calc(100% - 2 * var(--listing-inset)));
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--listing-inset));
+  max-height: calc(100dvh - 2 * var(--listing-inset));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 16px 56px #0003;
+}
+
+.glory-listing-dialog[open] { display: flex; flex-direction: column; }
+.glory-listing-dialog::backdrop { background: #1118; }
+
+.glory-listing-dialog .glory-modal-header {
+  flex: 0 0 auto;
+  align-items: center;
+  margin: 0;
+  padding: 14px var(--listing-padding);
+  border-bottom: 1px solid #ddd;
+}
+
+.glory-listing-dialog .glory-modal-header h2 {
+  margin: 0 0 3px;
+  font: 700 clamp(1.125rem, 3vw, 1.5rem)/1.25 'DM Sans', sans-serif;
+}
+
+.glory-listing-dialog .glory-modal-header span { display: block; color: #414141; font-size: .875rem; }
+.glory-listing-dialog .glory-modal-header button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  background: #fff;
+  color: #111;
+}
+
+.glory-listing-dialog .glory-product-form {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: var(--listing-padding);
+  gap: 24px;
+}
+
+.glory-listing-section { display: grid; min-width: 0; gap: 16px; }
+.glory-listing-section + .glory-listing-section { border-top: 1px solid #ddd; padding-top: 24px; }
+.glory-listing-section h3 { margin: 0; font: 700 1.125rem/1.35 'DM Sans', sans-serif; }
+.glory-listing-dialog .glory-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.glory-listing-dialog .glory-form-grid > * { min-width: 0; }
+
+.glory-listing-dialog :is(label:not(:has(input)), #listing-gallery-title) {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 650;
+  font-size: .9rem;
+}
+
+.glory-listing-dialog :is(input:not([type=file], [type=checkbox]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #aaa;
+  border-radius: 7px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+}
+
+.glory-listing-dialog input[readonly] { background: #f5f5f5; }
+.glory-listing-dialog select {
+  appearance: none;
+  padding-inline-end: 38px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+
+@media (forced-colors: active) {
+  .glory-listing-dialog select { appearance: auto; background-image: none; }
+}
+.glory-listing-dialog textarea { resize: vertical; }
+.glory-listing-dialog :is(input, textarea)::placeholder { color: #595959; }
+.glory-listing-dialog .glory-form-help {
+  margin: 5px 0 0;
+  color: #444;
+  font-size: .875rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.glory-listing-dialog .glory-upload-box { min-height: 112px; border-radius: 7px; }
+.glory-listing-dialog .glory-upload-box > div { color: #333; }
+.glory-listing-dialog .glory-upload-box img { object-fit: contain; padding: 6px; }
+.glory-listing-dialog .glory-gallery-uploader { margin-top: 10px; gap: 10px; }
+.glory-listing-dialog .glory-gallery-uploader > label span { font-size: .75rem; color: #111; }
+
+.glory-listing-dialog :is(.glory-listing-evidence-form, .glory-listing-payment-picker, .glory-variant-builder) {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: #fff;
+}
+
+.glory-listing-dialog .glory-listing-evidence-form > p { margin: 0; color: #444; font-size: .875rem; }
+.glory-listing-dialog :is(.glory-listing-evidence-check, .glory-listing-payment-picker label) { font-size: .9rem; }
+.glory-listing-dialog .glory-listing-evidence-check input { margin-top: 2px; }
+.glory-listing-dialog .glory-image-processing-heading > div { min-width: 0; overflow-wrap: anywhere; }
+.glory-listing-dialog .glory-image-processing-heading { flex-wrap: wrap; }
+.glory-listing-dialog .glory-variant-builder-heading { flex-wrap: wrap; align-items: center; }
+.glory-listing-dialog .glory-variant-builder-heading span { color: #444; font-size: .875rem; }
+
+.glory-listing-footer { flex: 0 0 auto; padding: 12px var(--listing-padding); border-top: 1px solid #ddd; }
+.glory-listing-modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.glory-listing-modal-actions button { min-height: 44px; padding: 8px 14px; border-radius: 7px; font-weight: 700; }
+.glory-listing-dialog :is(button, input, select, textarea, .glory-product-form):focus-visible,
+.glory-listing-dialog :is(.glory-upload-box, .glory-gallery-uploader > label):has(input:focus-visible) {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glory-seller-workspace .glory-listing-dialog button:enabled:hover {
+    background-color: #c97a9a !important;
+    border-color: #c97a9a;
+    color: #111 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .glory-listing-dialog .glory-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .glory-listing-dialog .glory-product-form { scrollbar-gutter: auto; }
+}
+
+@media (max-width: 360px) {
+  .glory-listing-modal-actions > .glory-btn { flex: 1; }
+}

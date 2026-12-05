@@ -9,6 +9,7 @@ import CampaignImageEditor, { CampaignMediaPreview, campaignMediaTypes, uploadCa
 import { useUser } from '../context/UserContext'
 import { hasSellerIdentity } from '../utils/sellerOnboarding'
 import './SellerWorkspace.css'
+import './SellerListingForm.css'
 import {
   createProduct,
   getPromotionAvailability,
@@ -208,6 +209,8 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [showProductForm, setShowProductForm] = useState(false)
+  const productDialogRef = useRef(null)
+  const listingTriggerRef = useRef(null)
   const [editingProduct, setEditingProduct] = useState(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -564,7 +567,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     setEditingProduct(null)
   }
 
-  const openNewProductForm = () => {
+  const openNewProductForm = event => {
     const profileVerified = sellerProfile.verificationStatus === 'verified'
     const accountSecured = Boolean(user?.twoFactorEnabled)
     const activationComplete = !sellerPayments.activation.required
@@ -574,12 +577,14 @@ const SellerDashboardPage = ({ onboarding }) => {
       return
     }
     resetProductForm()
+    listingTriggerRef.current = event.currentTarget
     setBrand(sellerProfile.brandName || sellerProfile.storeName || '')
     setError('')
     setShowProductForm(true)
   }
 
-  const openEditProductForm = (product) => {
+  const openEditProductForm = (product, trigger) => {
+    listingTriggerRef.current = trigger
     setEditingProduct(product)
     setName(product.name || '')
     setPrice(String(product.price || ''))
@@ -629,6 +634,8 @@ const SellerDashboardPage = ({ onboarding }) => {
   }
 
   const closeProductForm = () => {
+    productDialogRef.current?.close()
+    listingTriggerRef.current?.focus({ preventScroll: true })
     setShowProductForm(false)
     resetProductForm()
   }
@@ -678,6 +685,18 @@ const SellerDashboardPage = ({ onboarding }) => {
   }
 
   const { processingStatus, processedImageUrl, cardImageUrl } = imageProcessing
+  useEffect(() => {
+    const dialog = productDialogRef.current
+    if (!showProductForm || !dialog) return undefined
+    const previousOverflow = document.body.style.overflow
+    dialog.showModal()
+    document.body.style.overflow = 'hidden'
+    return () => {
+      dialog.close()
+      document.body.style.overflow = previousOverflow
+    }
+  }, [showProductForm, onboarding])
+
   useEffect(() => {
     if (!showProductForm || processingStatus !== 'processing' || !processedImageUrl) return undefined
     let active = true
@@ -2119,7 +2138,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                         </td>
                         <td>
                           <div className='glory-table-actions'>
-                            <button onClick={() => openEditProductForm(product)} className='neutral' aria-label={`Edit ${product.name}`}>
+                            <button onClick={event => openEditProductForm(product, event.currentTarget)} className='neutral' aria-label={`Edit ${product.name}`}>
                               <FiEdit3 size={15} />
                             </button>
                             <button onClick={() => handleDeleteProduct(product._id)} className='danger' aria-label={`Delete ${product.name}`}>
@@ -2145,27 +2164,27 @@ const SellerDashboardPage = ({ onboarding }) => {
       </div>
 
       {showProductForm && (
-        <div className='glory-modal-backdrop'>
-          <div className='glory-product-modal'>
-            <div className='glory-modal-header'>
-              <div>
-                <strong>{editingProduct ? 'Edit Listing' : 'Create Listing'}</strong>
-                <span>
-                  {editingProduct
-                    ? 'Saving changes sends this listing back to review.'
-                    : 'Listings are reviewed before they appear in the storefront.'}
-                </span>
-              </div>
-              <button onClick={closeProductForm} aria-label='Close product form'>
-                <FiX size={20} />
-              </button>
+        <dialog ref={productDialogRef} className='glory-listing-dialog' aria-labelledby='listing-dialog-title'
+          onCancel={event => { event.preventDefault(); if (!submitting) closeProductForm() }}>
+          <div className='glory-modal-header'>
+            <div>
+              <h2 id='listing-dialog-title'>{editingProduct ? 'Edit listing' : 'Create listing'}</h2>
+              <span>
+                {editingProduct
+                  ? 'Saving changes sends this listing back to review.'
+                  : 'Listings are reviewed before they appear in the storefront.'}
+              </span>
             </div>
+            <button type='button' onClick={closeProductForm} disabled={submitting} aria-label='Close product form'>
+              <FiX size={20} />
+            </button>
+          </div>
 
-            {error && <Message type='error' text={error} />}
-
-            <div className='glory-product-form'>
+          <div className='glory-product-form' tabIndex={0} role='region' aria-label='Listing form fields'>
+            <section className='glory-listing-section' aria-labelledby='listing-photos'>
+              <h3 id='listing-photos'>Product photos</h3>
               <div>
-                <label style={labelStyle}>Primary Listing Image</label>
+                <label htmlFor='listing-primary-image'>Main product photo</label>
                 <div className='glory-upload-box'>
                   {image ? (
                     <img src={image} alt='Product preview' />
@@ -2175,7 +2194,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                       <span>{uploading ? 'Uploading...' : 'Click to upload listing image'}</span>
                     </div>
                   )}
-                  <input type='file' accept='image/*' onChange={handleImageUpload} />
+                  <input id='listing-primary-image' type='file' accept='image/*' onChange={handleImageUpload} />
                 </div>
                 {image && (
                   <section className='glory-image-processing-panel' aria-label='Glory product image optimisation'>
@@ -2257,9 +2276,9 @@ const SellerDashboardPage = ({ onboarding }) => {
               </div>
 
               <div role='group' aria-labelledby='listing-gallery-title' aria-describedby='listing-gallery-help listing-photo-count'>
-                <strong id='listing-gallery-title' style={labelStyle}>Gallery photos</strong>
+                <strong id='listing-gallery-title'>Gallery photos</strong>
                 <p id='listing-gallery-help' className='glory-form-help'>
-                  Upload at least three photos of the exact product: a main front photo, a back photo, and a side photo. A fourth close-up of the label is recommended.
+                  Add a front, back and side photo of the exact product. A close-up of the label also helps.
                 </p>
                 <p className='glory-form-help'>Glory removes backgrounds from listing photos where possible and keeps the original as a fallback.</p>
                 <p id='listing-photo-count' className='glory-form-help' role='status'>
@@ -2299,18 +2318,184 @@ const SellerDashboardPage = ({ onboarding }) => {
                   )}
                 </div>
               </div>
+            </section>
 
-              <fieldset className='glory-listing-evidence-form'>
-                <legend>Evidence for Glory review</legend>
+            <section className='glory-listing-section' aria-labelledby='listing-details'>
+              <h3 id='listing-details'>Product details</h3>
+              <div className='glory-form-grid'>
+                <div>
+                  <label htmlFor='listing-field-title'>Listing Title</label>
+                  <input id='listing-field-title' value={name} onChange={event => setName(event.target.value)} placeholder='e.g. Vitamin C Serum' />
+                </div>
+                <div>
+                  <label htmlFor='listing-field-brand'>Brand</label>
+                  <input id='listing-field-brand' value={brand} readOnly placeholder='Set your brand in Store Setup' />
+                  <div className='glory-form-help'>Managed from Store Setup so buyers always see the verified seller brand.</div>
+                </div>
+              </div>
+
+              <div className='glory-form-grid'>
+                <div>
+                  <label htmlFor='listing-field-category'>Category</label>
+                  <select id='listing-field-category' value={category} onChange={event => {
+                    setCategory(event.target.value)
+                    setProductType('')
+                  }}>
+                    <option value=''>Select category</option>
+                    {categories.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor='listing-field-type'>Product Type</label>
+                  <select id='listing-field-type' value={productType} onChange={event => setProductType(event.target.value)} disabled={!category}>
+                    <option value=''>{category ? 'Select product type' : 'Select category first'}</option>
+                    {productType && !productTypesForCategory(category).includes(productType) && (
+                      <option value={productType}>{productType} (update type)</option>
+                    )}
+                    {productTypesForCategory(category).map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className='glory-form-grid'>
+                <div>
+                  <label htmlFor='listing-field-price'>Price ({sellerCurrency})</label>
+                  <input id='listing-field-price' value={price} onChange={event => setPrice(event.target.value)} placeholder='e.g. 18' type='number' min='0' step='0.01' />
+                  <div className='glory-form-help'>You set the final selling price. Glory does not change it.</div>
+                </div>
+                <div>
+                  <label htmlFor='listing-field-stock'>Stock Quantity</label>
+                  <input id='listing-field-stock' value={countInStock} onChange={event => setCountInStock(event.target.value)} placeholder='e.g. 50' type='number' min='0' />
+                </div>
+              </div>
+
+              {currentPriceGuidance && (
+                <div className={`glory-price-guidance ${Number(price) > currentPriceGuidance[1] * 2 ? 'is-warning' : ''}`}>
+                  <FiDollarSign size={17} />
+                  <span>
+                    <strong>Pricing reference</strong>
+                    Comparable {category.toLowerCase()} listings in {sellerPayments.marketName} often sit around {formatCurrency(currentPriceGuidance[0], sellerCurrency)} - {formatCurrency(currentPriceGuidance[1], sellerCurrency)}. You set the real price; Glory only flags unusual values for an extra check.
+                  </span>
+                </div>
+              )}
+
+              <fieldset className='glory-payment-method-picker glory-listing-payment-picker'>
+                <legend>Payment available for this product</legend>
+                <p>Only selected methods appear to buyers on this listing. Glory does not receive or split this product payment.</p>
+                <div>
+                  {(sellerPayments.sellerAcceptedPaymentMethods || []).map(method => (
+                    <label key={method.code}>
+                      <input
+                        type='checkbox'
+                        checked={listingPaymentMethods.includes(method.code)}
+                        onChange={() => toggleListingPaymentMethod(method.code)}
+                      />
+                      <span><strong>{method.label}</strong><small>{method.description}</small></span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className='glory-form-grid'>
+                <div>
+                  <label htmlFor='listing-field-compare-price'>Compare-at Price (Optional)</label>
+                  <input id='listing-field-compare-price' value={compareAtPrice} onChange={event => setCompareAtPrice(event.target.value)} placeholder='e.g. 24' type='number' min='0' step='0.01' />
+                  <div className='glory-form-help'>Only use this when the regular price is genuinely higher.</div>
+                </div>
+                <div>
+                  <label htmlFor='listing-field-sku'>SKU (Optional)</label>
+                  <input id='listing-field-sku' value={sku} onChange={event => setSku(event.target.value)} placeholder='e.g. GLW-SERUM-30' maxLength={64} />
+                </div>
+              </div>
+
+              <div className='glory-form-grid'>
+                <div>
+                  <label htmlFor='listing-field-barcode'>Barcode / UPC (Optional)</label>
+                  <input id='listing-field-barcode' value={barcode} onChange={event => setBarcode(event.target.value)} placeholder='Product barcode' maxLength={64} />
+                </div>
+                <div>
+                  <label htmlFor='listing-field-low-stock'>Low-stock Alert</label>
+                  <input id='listing-field-low-stock' value={lowStockThreshold} onChange={event => setLowStockThreshold(event.target.value)} type='number' min='0' max='1000' />
+                  <div className='glory-form-help'>Glory alerts you when total stock reaches this number.</div>
+                </div>
+              </div>
+
+              <div className='glory-form-grid'>
+                <div>
+                  <label htmlFor='listing-field-origin'>Country of Origin</label>
+                  <input id='listing-field-origin' value={countryOfOrigin} onChange={event => setCountryOfOrigin(event.target.value)} placeholder='e.g. United Kingdom, France, Canada' maxLength={100} />
+                </div>
+                <div>
+                  <label htmlFor='listing-field-size'>Size / Volume (Optional)</label>
+                  <input id='listing-field-size' value={size} onChange={event => setSize(event.target.value)} placeholder='e.g. 30 ml, 250 g, One size' maxLength={80} />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor='listing-field-description'>Description</label>
+                <textarea id='listing-field-description'
+                  value={description}
+                  onChange={event => setDescription(event.target.value)}
+                  placeholder='Describe texture, size, shade, ingredients, usage or what makes it special.'
+                  rows={4}
+
+                />
+              </div>
+
+              <div>
+                <label htmlFor='listing-field-ingredients'>Ingredients (Optional)</label>
+                <textarea id='listing-field-ingredients'
+                  value={ingredients}
+                  onChange={event => setIngredients(event.target.value)}
+                  placeholder='List ingredients exactly as they appear on the product packaging.'
+                  rows={3}
+                  maxLength={2000}
+
+                />
+              </div>
+
+              <div>
+                <label htmlFor='listing-field-directions'>How to Use (Optional)</label>
+                <textarea id='listing-field-directions'
+                  value={howToUse}
+                  onChange={event => setHowToUse(event.target.value)}
+                  placeholder='Give clear, safe usage instructions for the customer.'
+                  rows={3}
+                  maxLength={1200}
+
+                />
+              </div>
+
+              <div>
+                <label htmlFor='listing-field-benefits'>Key Benefits (One per line)</label>
+                <textarea id='listing-field-benefits'
+                  value={keyBenefits}
+                  onChange={event => setKeyBenefits(event.target.value)}
+                  placeholder={'Hydrates without residue\nSupports the skin barrier\nSuitable for sensitive skin'}
+                  rows={4}
+                  maxLength={960}
+
+                />
+                <div className='glory-form-help'>Add up to eight specific, supportable benefits. Avoid medical claims.</div>
+              </div>
+            </section>
+
+            <section className='glory-listing-section' aria-labelledby='listing-evidence'>
+              <h3 id='listing-evidence'>Evidence for Glory review</h3>
+              <div className='glory-listing-evidence-form'>
                 <p>These private fields support the listing review. Never put invoice numbers or identity documents in public images.</p>
                 <div className='glory-form-grid'>
                   <div>
-                    <label style={labelStyle} htmlFor='listing-condition'>Product condition</label>
+                    <label htmlFor='listing-condition'>Product condition</label>
                     <select
                       id='listing-condition'
                       value={listingEvidence.condition}
                       onChange={event => setListingEvidence(current => ({ ...current, condition: event.target.value }))}
-                      style={inputStyle}
+
                     >
                       <option value='new_sealed'>New and sealed</option>
                       <option value='new_unsealed'>New, unsealed</option>
@@ -2318,51 +2503,51 @@ const SellerDashboardPage = ({ onboarding }) => {
                     </select>
                   </div>
                   <div>
-                    <label style={labelStyle} htmlFor='listing-batch-code'>Batch or lot code</label>
+                    <label htmlFor='listing-batch-code'>Batch or lot code</label>
                     <input
                       id='listing-batch-code'
                       value={listingEvidence.batchCode}
                       onChange={event => setListingEvidence(current => ({ ...current, batchCode: event.target.value }))}
                       placeholder='Exactly as shown on the packaging'
                       maxLength={80}
-                      style={inputStyle}
+
                     />
                   </div>
                 </div>
                 <div className='glory-form-grid'>
                   <div>
-                    <label style={labelStyle} htmlFor='listing-expiry'>Expiry or PAO</label>
+                    <label htmlFor='listing-expiry'>Expiry or PAO</label>
                     <input
                       id='listing-expiry'
                       value={listingEvidence.expiryOrPao}
                       onChange={event => setListingEvidence(current => ({ ...current, expiryOrPao: event.target.value }))}
                       placeholder='e.g. 12M after opening or 2027-05'
                       maxLength={80}
-                      style={inputStyle}
+
                     />
                     <div className='glory-form-help'>Required for cosmetics; use the expiry date or period-after-opening mark.</div>
                   </div>
                   <div>
-                    <label style={labelStyle} htmlFor='listing-invoice-reference'>Supplier invoice reference (private)</label>
+                    <label htmlFor='listing-invoice-reference'>Supplier invoice reference (private)</label>
                     <input
                       id='listing-invoice-reference'
                       value={listingEvidence.supplierInvoiceReference}
                       onChange={event => setListingEvidence(current => ({ ...current, supplierInvoiceReference: event.target.value }))}
                       placeholder='Optional internal reference'
                       maxLength={160}
-                      style={inputStyle}
+
                     />
                   </div>
                 </div>
                 <div>
-                  <label style={labelStyle} htmlFor='listing-responsible-person'>Responsible Person or brand</label>
+                  <label htmlFor='listing-responsible-person'>Responsible Person or brand</label>
                   <input
                     id='listing-responsible-person'
                     value={listingEvidence.responsiblePersonName}
                     onChange={event => setListingEvidence(current => ({ ...current, responsiblePersonName: event.target.value }))}
                     placeholder='Name printed on the product packaging'
                     maxLength={160}
-                    style={inputStyle}
+
                     />
                 </div>
                 <label className='glory-listing-evidence-check'>
@@ -2399,173 +2584,15 @@ const SellerDashboardPage = ({ onboarding }) => {
                   />
                   <span>I confirm this listing is accurate, the item is lawful to sell, and I can provide more evidence if Glory asks.</span>
                 </label>
-              </fieldset>
-
-              <div className='glory-form-grid'>
-                <div>
-                  <label style={labelStyle}>Listing Title</label>
-                  <input value={name} onChange={event => setName(event.target.value)} placeholder='e.g. Vitamin C Serum' style={inputStyle} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Brand</label>
-                  <input value={brand} readOnly placeholder='Set your brand in Store Setup' style={inputStyle} />
-                  <div className='glory-form-help'>Managed from Store Setup so buyers always see the verified seller brand.</div>
-                </div>
               </div>
+            </section>
 
-              <div className='glory-form-grid'>
-                <div>
-                  <label style={labelStyle}>Price ({sellerCurrency})</label>
-                  <input value={price} onChange={event => setPrice(event.target.value)} placeholder='e.g. 18' type='number' min='0' step='0.01' style={inputStyle} />
-                  <div className='glory-form-help'>You set the final selling price. Glory does not change it.</div>
-                </div>
-                <div>
-                  <label style={labelStyle}>Stock Quantity</label>
-                  <input value={countInStock} onChange={event => setCountInStock(event.target.value)} placeholder='e.g. 50' type='number' min='0' style={inputStyle} />
-                </div>
-              </div>
-
-              {currentPriceGuidance && (
-                <div className={`glory-price-guidance ${Number(price) > currentPriceGuidance[1] * 2 ? 'is-warning' : ''}`}>
-                  <FiDollarSign size={17} />
-                  <span>
-                    <strong>Pricing reference</strong>
-                    Comparable {category.toLowerCase()} listings in {sellerPayments.marketName} often sit around {formatCurrency(currentPriceGuidance[0], sellerCurrency)} - {formatCurrency(currentPriceGuidance[1], sellerCurrency)}. You set the real price; Glory only flags unusual values for an extra check.
-                  </span>
-                </div>
-              )}
-
-              <fieldset className='glory-payment-method-picker glory-listing-payment-picker'>
-                <legend>Payment available for this product</legend>
-                <p>Only selected methods appear to buyers on this listing. Glory does not receive or split this product payment.</p>
-                <div>
-                  {(sellerPayments.sellerAcceptedPaymentMethods || []).map(method => (
-                    <label key={method.code}>
-                      <input
-                        type='checkbox'
-                        checked={listingPaymentMethods.includes(method.code)}
-                        onChange={() => toggleListingPaymentMethod(method.code)}
-                      />
-                      <span><strong>{method.label}</strong><small>{method.description}</small></span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className='glory-form-grid'>
-                <div>
-                  <label style={labelStyle}>Compare-at Price (Optional)</label>
-                  <input value={compareAtPrice} onChange={event => setCompareAtPrice(event.target.value)} placeholder='e.g. 24' type='number' min='0' step='0.01' style={inputStyle} />
-                  <div className='glory-form-help'>Only use this when the regular price is genuinely higher.</div>
-                </div>
-                <div>
-                  <label style={labelStyle}>SKU (Optional)</label>
-                  <input value={sku} onChange={event => setSku(event.target.value)} placeholder='e.g. GLW-SERUM-30' maxLength={64} style={inputStyle} />
-                </div>
-              </div>
-
-              <div className='glory-form-grid'>
-                <div>
-                  <label style={labelStyle}>Product Type</label>
-                  <select value={productType} onChange={event => setProductType(event.target.value)} disabled={!category} style={inputStyle}>
-                    <option value=''>{category ? 'Select product type' : 'Select category first'}</option>
-                    {productType && !productTypesForCategory(category).includes(productType) && (
-                      <option value={productType}>{productType} (update type)</option>
-                    )}
-                    {productTypesForCategory(category).map(type => (
-                      <option key={type} value={type}>{type}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label style={labelStyle}>Country of Origin</label>
-                  <input value={countryOfOrigin} onChange={event => setCountryOfOrigin(event.target.value)} placeholder='e.g. United Kingdom, France, Canada' maxLength={100} style={inputStyle} />
-                </div>
-              </div>
-
-              <div className='glory-form-grid'>
-                <div>
-                  <label style={labelStyle}>Barcode / UPC (Optional)</label>
-                  <input value={barcode} onChange={event => setBarcode(event.target.value)} placeholder='Product barcode' maxLength={64} style={inputStyle} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Low-stock Alert</label>
-                  <input value={lowStockThreshold} onChange={event => setLowStockThreshold(event.target.value)} type='number' min='0' max='1000' style={inputStyle} />
-                  <div className='glory-form-help'>Glory alerts you when total stock reaches this number.</div>
-                </div>
-              </div>
-
-              <div className='glory-form-grid'>
-                <div>
-                  <label style={labelStyle}>Category</label>
-                  <select value={category} onChange={event => {
-                    setCategory(event.target.value)
-                    setProductType('')
-                  }} style={inputStyle}>
-                    <option value=''>Select category</option>
-                    {categories.map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label style={labelStyle}>Size / Volume (Optional)</label>
-                  <input value={size} onChange={event => setSize(event.target.value)} placeholder='e.g. 30 ml, 250 g, One size' maxLength={80} style={inputStyle} />
-                </div>
-              </div>
-
-              <div>
-                <label style={labelStyle}>Description</label>
-                <textarea
-                  value={description}
-                  onChange={event => setDescription(event.target.value)}
-                  placeholder='Describe texture, size, shade, ingredients, usage or what makes it special.'
-                  rows={4}
-                  style={{ ...inputStyle, resize: 'none' }}
-                />
-              </div>
-
-              <div>
-                <label style={labelStyle}>Ingredients (Optional)</label>
-                <textarea
-                  value={ingredients}
-                  onChange={event => setIngredients(event.target.value)}
-                  placeholder='List ingredients exactly as they appear on the product packaging.'
-                  rows={3}
-                  maxLength={2000}
-                  style={{ ...inputStyle, resize: 'vertical' }}
-                />
-              </div>
-
-              <div>
-                <label style={labelStyle}>How to Use (Optional)</label>
-                <textarea
-                  value={howToUse}
-                  onChange={event => setHowToUse(event.target.value)}
-                  placeholder='Give clear, safe usage instructions for the customer.'
-                  rows={3}
-                  maxLength={1200}
-                  style={{ ...inputStyle, resize: 'vertical' }}
-                />
-              </div>
-
-              <div>
-                <label style={labelStyle}>Key Benefits (One per line)</label>
-                <textarea
-                  value={keyBenefits}
-                  onChange={event => setKeyBenefits(event.target.value)}
-                  placeholder={'Hydrates without residue\nSupports the skin barrier\nSuitable for sensitive skin'}
-                  rows={4}
-                  maxLength={960}
-                  style={{ ...inputStyle, resize: 'vertical' }}
-                />
-                <div className='glory-form-help'>Add up to eight specific, supportable benefits. Avoid medical claims.</div>
-              </div>
-
+            <section className='glory-listing-section' aria-labelledby='listing-variants'>
+              <h3 id='listing-variants'>Product options (optional)</h3>
               <div className='glory-variant-builder'>
                 <div className='glory-variant-builder-heading'>
                   <div>
-                    <strong>Product options (Optional)</strong>
+
                     <span>Add shades, sizes, or scents with their own price and stock.</span>
                   </div>
                   <button
@@ -2588,20 +2615,19 @@ const SellerDashboardPage = ({ onboarding }) => {
                   </div>
                 ))}
               </div>
+            </section>
 
-              <button
-                onClick={handleSaveProduct}
-                disabled={submitting || uploading}
-                className='glory-btn'
-                style={{ width: '100%', opacity: submitting || uploading ? 0.7 : 1 }}
-              >
-                {submitting
-                  ? 'Saving...'
-                  : editingProduct ? 'Save and Resubmit Listing' : 'Submit Listing for Review'}
+          </div>
+          <div className='glory-listing-footer'>
+            {error && <Message type='error' text={error} />}
+            <div className='glory-listing-modal-actions'>
+              <button type='button' className='glory-secondary-button' onClick={closeProductForm} disabled={submitting}>Cancel</button>
+              <button type='button' onClick={handleSaveProduct} disabled={submitting || uploading} className='glory-btn'>
+                {submitting ? 'Saving…' : editingProduct ? 'Save and Resubmit Listing' : 'Submit Listing for Review'}
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       <Footer />

@@ -1248,28 +1248,6 @@ select:focus-visible,
   padding: 0 22px;
 }
 
-.glory-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(17, 17, 17, 0.52);
-}
-
-.glory-product-modal {
-  width: min(100%, 640px);
-  max-height: min(90dvh, 760px);
-  overflow-y: auto;
-  background: #fff;
-  border-radius: 22px;
-  border: 1px solid var(--glory-line);
-  box-shadow: var(--glory-shadow);
-  padding: clamp(22px, 4vw, 32px);
-}
-
 .glory-modal-header {
   display: flex;
   align-items: flex-start;
@@ -3942,17 +3920,6 @@ select:focus-visible,
 
   .glory-dashboard-table {
     min-width: 840px;
-  }
-
-  .glory-modal-backdrop {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .glory-product-modal {
-    width: 100%;
-    max-height: 90dvh;
-    border-radius: 22px 22px 0 0;
   }
 
   .glory-mobile-only {
