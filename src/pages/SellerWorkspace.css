@@ -107,9 +107,6 @@
 .glory-uk-seller-tax p { margin: 0; font-size: .9rem; line-height: 1.45; }
 .glory-uk-seller-tax > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .glory-uk-seller-tax input { width: min(100%, 240px); min-height: 44px; border: 1px solid #888; padding: 8px 12px; font: inherit; }
-.glory-seller-section-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-bottom: 14px; }
-.glory-seller-section-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--seller-ink); text-decoration: underline; text-underline-offset: 4px; }
-.glory-seller-workspace :is(#seller-listings, #seller-plans, #homepage-advertising, #seller-store-setup) { scroll-margin-top: 110px; }
 .glory-evidence-list { display: grid; gap: 6px; }
 .glory-evidence-list > details { border: 1px solid var(--seller-line); border-radius: 7px; background: #fff; }
 .glory-evidence-list summary {
@@ -145,17 +142,13 @@
   background: #fff;
   color: var(--seller-ink);
 }
-.glory-commerce-grid > .glory-promotion-card:only-child { grid-column: 1 / -1; }
 .glory-safe-selling-details { margin-bottom: 14px; color: var(--seller-copy); }
 .glory-safe-selling-details summary { cursor: pointer; font-weight: 650; }
 .glory-seller-workspace :is(.glory-dashboard-container, .glory-seller-onboarding) .glory-btn::before,
 .glory-seller-workspace :is(.glory-dashboard-container, .glory-seller-onboarding) .glory-btn::after { content: none; }
 .glory-seller-workspace .glory-dashboard-secondary-actions { justify-content: flex-end; }
 .glory-seller-workspace :is(.glory-form-grid, .glory-dashboard-header, .glory-commerce-grid, .glory-seller-plan-grid) > * { min-width: 0; }
-.glory-seller-workspace #seller-store-setup summary { cursor: pointer; }
-.glory-seller-workspace #seller-store-setup summary::-webkit-details-marker { display: none; }
 .glory-seller-settings-status { display: flex; align-items: center; gap: 12px; }
-#seller-store-setup[open] .glory-seller-settings-arrow { transform: rotate(180deg); }
 
 .glory-seller-onboarding {
   width: min(100%, 940px);

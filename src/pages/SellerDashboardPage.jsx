@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
@@ -9,6 +9,7 @@ import CampaignImageEditor, { CampaignMediaPreview, campaignMediaTypes, uploadCa
 import { useUser } from '../context/UserContext'
 import { hasSellerIdentity } from '../utils/sellerOnboarding'
 import './SellerWorkspace.css'
+import './SellerAccountLayout.css'
 import './SellerListingForm.css'
 import {
   createProduct,
@@ -38,6 +39,7 @@ import {
 import {
   FiCheckCircle,
   FiChevronDown,
+  FiChevronRight,
   FiClock,
   FiDollarSign,
   FiEdit3,
@@ -46,9 +48,11 @@ import {
   FiPackage,
   FiPlus,
   FiSave,
+  FiSettings,
   FiShield,
   FiTrendingUp,
   FiTrash2,
+  FiUser,
   FiX,
   FiXCircle
 } from 'react-icons/fi'
@@ -197,8 +201,18 @@ const getPriceGuidance = (category, currency) => {
   return base.map(value => Math.round(value * multiplier))
 }
 
+const dashboardSections = [
+  { key: 'listings', id: 'seller-listings', label: 'Listings', icon: FiPackage },
+  { key: 'plans', id: 'seller-plans', label: 'Seller plans', icon: FiDollarSign },
+  { key: 'advertising', id: 'homepage-advertising', label: 'Advertising', icon: FiTrendingUp },
+  { key: 'settings', id: 'seller-store-setup', label: 'Store settings', icon: FiSettings },
+]
+
+const checkoutSection = { activation: 'listings', membership: 'plans', promotion: 'advertising' }
+
 const SellerDashboardPage = ({ onboarding }) => {
   const navigate = useNavigate()
+  const { hash } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const { user, login } = useUser()
   const userId = user?._id
@@ -223,6 +237,12 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [promotions, setPromotions] = useState([])
   const [selectedPromotionListingId, setSelectedPromotionListingId] = useState('')
   const requestedCampaign = searchParams.get('campaign')
+  const checkoutReturn = Object.keys(checkoutSection).find(flow => searchParams.has(flow))
+  const requestedSection = searchParams.get('section')
+  const activeSection = checkoutSection[checkoutReturn]
+    || dashboardSections.find(section => section.key === requestedSection)?.key
+    || (requestedCampaign ? 'advertising' : dashboardSections.find(section => hash === '#' + section.id)?.key)
+    || 'listings'
   const [selectedPromotionPlanCode, setSelectedPromotionPlanCode] = useState(() => requestedCampaign || '')
   const [promotionStartDates, setPromotionStartDates] = useState([])
   const [selectedPromotionStartDate, setSelectedPromotionStartDate] = useState('')
@@ -266,12 +286,6 @@ const SellerDashboardPage = ({ onboarding }) => {
   const categories = Object.keys(categoryProductTypes)
   const galleryPhotos = [...new Set(images.filter(photo => photo && photo !== image))]
   const productPhotoCount = galleryPhotos.length + Number(Boolean(image))
-
-  useEffect(() => {
-    if (!onboarding && requestedCampaign && !loading) {
-      document.getElementById('homepage-advertising')?.scrollIntoView({ block: 'start' })
-    }
-  }, [onboarding, requestedCampaign, loading])
 
   const normalizeSellerProfile = (profile = {}) => ({
     ...emptySellerProfile,
@@ -485,7 +499,7 @@ const SellerDashboardPage = ({ onboarding }) => {
         if (!active) return
         await refreshSellerPaymentStatus()
         setSuccess(`${data.planCode || 'Paid'} seller plan activated.`)
-        setSearchParams({}, { replace: true })
+        setSearchParams({ section: 'plans' }, { replace: true })
       })
       .catch((err) => {
         if (active) setError(err.response?.data?.message || 'Could not verify the seller plan payment')
@@ -517,7 +531,7 @@ const SellerDashboardPage = ({ onboarding }) => {
         } else {
           setError('Your payment was received, but this promotion needs a Trust & Safety review before it can appear.')
         }
-        setSearchParams({}, { replace: true })
+        setSearchParams({ section: 'advertising' }, { replace: true })
       })
       .catch((err) => {
         if (active) setError(err.response?.data?.message || 'Could not verify the promotion payment')
@@ -537,7 +551,7 @@ const SellerDashboardPage = ({ onboarding }) => {
       .find(flow => searchParams.get(flow) === 'cancelled')
     if (!cancelledFlow) return
     setError('Checkout was cancelled. Nothing was charged and your current seller access has not changed.')
-    setSearchParams({}, { replace: true })
+    setSearchParams({ section: checkoutSection[cancelledFlow] }, { replace: true })
   }, [userIsSeller, searchParams, setSearchParams])
 
   const resetProductForm = () => {
@@ -1672,496 +1686,519 @@ const SellerDashboardPage = ({ onboarding }) => {
   }
 
   return (
-    <div className='glory-page glory-seller-workspace'>
+    <div className='glory-page glory-account-page glory-seller-workspace glory-seller-account'>
       <Navbar />
 
-      <div className='glory-container glory-dashboard-container'>
+      <main className='glory-account-container glory-dashboard-container glory-seller-account-container'>
         <div className='glory-dashboard-header'>
           <div>
             <h1>Seller Dashboard</h1>
             <p>Welcome back, {user?.name}. Set up your store, submit listings and keep stock up to date.</p>
           </div>
           <div className='glory-dashboard-secondary-actions'>
-            <Link to='/seller/storefront-builder' className='glory-secondary-button'>Build your storefront</Link>
-            <button
-              onClick={openNewProductForm}
-              className='glory-btn glory-dashboard-primary-action'
-              disabled={!sellerCanSubmitProducts}
-              title={sellerCanSubmitProducts ? 'Add a listing' : 'Finish seller setup and activation first'}
-            >
-              <FiPlus size={16} /> Add Listing
-            </button>
+            {activeSection === 'settings' && <Link to='/seller/storefront-builder' className='glory-secondary-button'>Build your storefront</Link>}
+            {activeSection === 'listings' && (
+              <button
+                onClick={openNewProductForm}
+                className='glory-btn glory-dashboard-primary-action'
+                disabled={!sellerCanSubmitProducts}
+                title={sellerCanSubmitProducts ? 'Add a listing' : 'Finish seller setup and activation first'}
+              >
+                <FiPlus size={16} /> Add Listing
+              </button>
+            )}
           </div>
         </div>
 
-        {error && !showProductForm && <Message type='error' text={error} />}
-        {success && <Message type='success' text={success} />}
-
-        <nav className='glory-seller-section-links' aria-label='Seller dashboard sections'>
-          <a href='#seller-listings'>Listings</a>
-          <a href='#seller-plans'>Seller plans</a>
-          <a href='#homepage-advertising'>Advertising</a>
-          <a href='#seller-store-setup'>Store settings</a>
-        </nav>
-
-        <div className='glory-dashboard-stats'>
-          {[
-            { label: 'Total Listings', value: products.length, icon: <FiPackage size={22} /> },
-            { label: 'Approved Live', value: approvedProducts.length, icon: <FiCheckCircle size={22} />, approved: true },
-            { label: 'Pending Review', value: pendingProducts.length, icon: <FiClock size={22} /> },
-            { label: 'Inventory Value', value: formatCurrency(inventoryValue, sellerCurrency), icon: <FiPackage size={22} /> }
-          ].map(stat => (
-            <div key={stat.label} className='glory-dashboard-stat'>
-              <div className={stat.approved ? 'is-approved' : undefined}>{stat.icon}</div>
-              <strong>{stat.value}</strong>
-              <span>{stat.label}</span>
-            </div>
-          ))}
-        </div>
-
-        {!sellerCanSubmitProducts && (
-          <div className='glory-dashboard-callout glory-dashboard-security-gate'>
-            <span className='glory-dashboard-security-icon'><FiShield size={21} /></span>
-            <div>
-              <strong>{sellerProfile.verificationStatus === 'verified' && twoFactorEnabled && !activationReady ? 'Activate selling before uploading products.' : 'Finish seller security before listing products.'}</strong>
-              <span>
-                Glory requires a hosted identity check, approved store evidence, verified email and 2FA before listing submissions open.
-                {!activationReady && sellerPayments.activation.feePence > 0 && ` A one-time activation fee of ${activationPrice} is due before your first upload.`}
+        <div className='glory-account-layout'>
+          <aside className='glory-account-sidebar'>
+            <div className='glory-seller-account-identity'>
+              <span className='glory-seller-account-avatar' aria-hidden='true'>
+                {(sellerProfile.brandName || user?.name || 'G').charAt(0).toUpperCase()}
               </span>
-            </div>
-            <div className='glory-dashboard-security-actions'>
-              {sellerProfile.verificationStatus !== 'verified' && (
-                <button
-                  type='button'
-                  onClick={() => document.getElementById('seller-store-setup')?.scrollIntoView({ behavior: 'smooth' })}
-                >
-                  Review store setup
-                </button>
-              )}
-              {!twoFactorEnabled && (
-                <button type='button' onClick={() => navigate('/account')}>
-                  Set up 2FA
-                </button>
-              )}
-              {sellerProfile.verificationStatus === 'verified' && twoFactorEnabled && !activationReady && (
-                sellerPayments.activation.paymentAvailable
-                  ? <button type='button' onClick={handleSellerActivation} disabled={paymentAction !== ''}>Pay {activationPrice} and activate selling</button>
-                  : <span>Seller activation checkout is currently unavailable.</span>
-              )}
-            </div>
-          </div>
-        )}
-
-        <details id='seller-store-setup' className='glory-dashboard-panel glory-seller-profile-panel'>
-          <summary className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
-            <div>
-              <span>Store Setup</span>
-              <small>Manage your store details and business evidence.</small>
-            </div>
-            <div className='glory-seller-settings-status'>
-              <span className={`glory-status-chip${sellerMeta.confirmed ? ' is-confirmed' : ''}`}>
-                {sellerMeta.icon} {sellerMeta.label}
-              </span>
-              <FiChevronDown className='glory-seller-settings-arrow' size={18} aria-hidden='true' />
-            </div>
-          </summary>
-
-          <div className='glory-seller-profile-body'>
-            <details className='glory-safe-selling-details'>
-              <summary>Safe selling checklist</summary>
-              <p>Use clear packaging photos and accurate product details. <Link to='/contact'>Contact Glory support</Link> for help with a listing or purchase.</p>
-            </details>
-            {sellerProfile.verificationStatus === 'rejected' && sellerProfile.verificationNote && (
-              <div className='glory-dashboard-callout danger'>
-                <strong>Verification needs changes.</strong>
-                <span>{sellerProfile.verificationNote}</span>
+              <div>
+                <strong>{sellerProfile.brandName || user?.name || 'My store'}</strong>
+                {sellerPayments.marketName && <small>{sellerPayments.marketName}</small>}
               </div>
-            )}
-
-            {storeFields}
-            {businessEvidence}
-
-            <div className='glory-profile-actions'>
-              <button
-                onClick={() => handleSaveSellerProfile(false)}
-                disabled={profileSubmitting}
-                className='glory-secondary-button'
-              >
-                <FiSave size={15} /> Save Draft
-              </button>
-              <button
-                onClick={() => handleSaveSellerProfile(true)}
-                disabled={profileSubmitting || sellerProfile.verificationStatus === 'verified'}
-                className='glory-btn'
-              >
-                <FiShield size={15} /> Submit for Verification
-              </button>
             </div>
-          </div>
-        </details>
+            <nav className='glory-seller-account-nav' aria-label='Seller dashboard sections'>
+              {dashboardSections.map(({ key, label, icon: Icon }) => (
+                <Link key={key} to={`/seller?section=${key}`} aria-current={activeSection === key ? 'page' : undefined}>
+                  <Icon size={16} aria-hidden='true' /> {label}
+                  <FiChevronRight size={14} aria-hidden='true' />
+                </Link>
+              ))}
+              <Link to='/account' className='glory-seller-account-back'>
+                <FiUser size={16} aria-hidden='true' /> My Account
+                <FiChevronRight size={14} aria-hidden='true' />
+              </Link>
+            </nav>
+          </aside>
+          <div className='glory-account-main'>
+            {error && !showProductForm && <Message type='error' text={error} />}
+            {success && <Message type='success' text={success} />}
 
-        <section id='seller-plans' className='glory-dashboard-panel glory-commerce-panel'>
-          <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
-            <div>
-              <span>Grow on Glory</span>
-              <small>Choose catalogue capacity, then buy visibility only when it supports your campaign.</small>
-            </div>
-            <FiTrendingUp size={19} />
-          </div>
-
-          {sellerPayments.membership.requestedPlanCode !== 'starter' &&
-            ['active', 'past_due'].includes(sellerPayments.membership.status) && (
-              <div className='glory-dashboard-panel-header'>
-                {sellerPayments.membership.cancelAtPeriodEnd ? (
-                  <p>Your paid plan is scheduled to end{sellerPayments.membership.currentPeriodEnd
-                    ? ` on ${new Date(sellerPayments.membership.currentPeriodEnd).toLocaleDateString()}`
-                    : ' at the end of your billing period'}.</p>
-                ) : (
-                  <button type='button' className='glory-secondary-button' onClick={() => handleBillingPortal('cancel')} disabled={paymentAction !== ''}>
-                    {paymentAction === 'membership-cancel' ? 'Opening cancellation…' : 'Cancel paid plan'}
-                  </button>
-                )}
-              </div>
-            )}
-
-          <fieldset className='glory-seller-plan-grid'>
-            <legend className='sr-only'>Seller plans</legend>
-            {sellerPlans.map(plan => {
-              const isCurrent = activeSellerPlanCode === plan.code
-              const isSelected = chosenSellerPlan?.code === plan.code
-              return (
-                <label key={plan.code} className={`glory-seller-plan${isSelected ? ' is-selected' : ''}`}>
-                  <input type='radio' name='seller-plan' value={plan.code} checked={isSelected}
-                    aria-label={plan.label} disabled={paymentAction !== ''}
-                    onChange={() => { setChosenPlanCode(plan.code); setPlanError('') }} />
-                  <div className='glory-seller-plan-heading'>
-                    <h3>{plan.label}</h3>
-                    {isCurrent && <em>Current</em>}
-                  </div>
-                  <div className='glory-seller-plan-price'>
-                    <strong>{plan.feeMinor ? formatMinorCurrency(plan.feeMinor, plan.currency) : 'Free'}</strong>
-                    {plan.interval && <span>/ month</span>}
-                  </div>
-                  <p>{plan.description}</p>
-                  <ul>
-                    {plan.features.map(feature => <li key={feature}><FiCheckCircle size={14} /> {feature}</li>)}
-                  </ul>
-                </label>
-              )
-            })}
-          </fieldset>
-          {chosenSellerPlan && (
-            <div className='glory-plan-actions'>
-              {planError && <p role='alert'>{planError}</p>}
-              {activeSellerPlanCode !== 'starter' ? (
-                <button className='glory-btn' type='button' disabled={paymentAction !== ''} onClick={() => handleBillingPortal()}>
-                  {paymentAction === 'membership-portal' ? 'Opening billing…' : 'Manage plan in billing'}
-                </button>
-              ) : chosenSellerPlan.code !== 'starter' && (
-                <>
-                  <button className='glory-btn' type='button'
-                    disabled={paymentAction !== '' || !sellerPayments.billingEnabled || sellerProfile.verificationStatus !== 'verified' || !twoFactorEnabled}
-                    onClick={() => handleSellerSubscription(chosenSellerPlan.code)}>
-                    {paymentAction.startsWith('membership-') ? 'Opening checkout…' : `Continue with ${chosenSellerPlan.label}`}
-                  </button>
-                  {!sellerPayments.billingEnabled && <p role='status'>Seller plan checkout is currently unavailable in this marketplace.</p>}
-                </>
-              )}
-            </div>
-          )}
-
-          <div className='glory-commerce-grid'>
-            {sellerPayments.activation.required && (
-              <article className='glory-commerce-card'>
-                <div className='glory-commerce-card-heading'>
-                  <span><FiDollarSign size={18} /></span>
-                  <div><strong>Seller activation</strong><small>One-time platform access</small></div>
+            {activeSection === 'listings' && <div className='glory-dashboard-stats'>
+              {[
+                { label: 'Total Listings', value: products.length, icon: <FiPackage size={22} /> },
+                { label: 'Approved Live', value: approvedProducts.length, icon: <FiCheckCircle size={22} />, approved: true },
+                { label: 'Pending Review', value: pendingProducts.length, icon: <FiClock size={22} /> },
+                { label: 'Inventory Value', value: formatCurrency(inventoryValue, sellerCurrency), icon: <FiPackage size={22} /> }
+              ].map(stat => (
+                <div key={stat.label} className='glory-dashboard-stat'>
+                  <div className={stat.approved ? 'is-approved' : undefined}>{stat.icon}</div>
+                  <strong>{stat.value}</strong>
+                  <span>{stat.label}</span>
                 </div>
-                {!activationReady && <div className='glory-commerce-amount'>{activationPrice}</div>}
-                <p>{activationReady ? 'Your selling access is active.' : 'Pay once after verification to unlock product uploads.'} Starter has no monthly subscription fee.</p>
-                {!activationReady && !sellerPayments.activation.paymentAvailable && <p role='status'>Seller activation checkout is currently unavailable.</p>}
-                {!activationReady && sellerPayments.activation.paymentAvailable && (
-                  <button type='button' onClick={handleSellerActivation} disabled={paymentAction !== '' || sellerProfile.verificationStatus !== 'verified' || !twoFactorEnabled} className='glory-btn'>
-                    {paymentAction.startsWith('activation') ? 'Checking payment...' : 'Pay activation fee'}
-                  </button>
-                )}
-              </article>
-            )}
+              ))}
+            </div>}
 
-            <article id='homepage-advertising' className='glory-commerce-card glory-promotion-card'>
-              <div className='glory-commerce-card-heading'>
-                <span><FiTrendingUp size={18} /></span>
+            {activeSection === 'listings' && !sellerCanSubmitProducts && (
+              <div className='glory-dashboard-callout glory-dashboard-security-gate'>
+                <span className='glory-dashboard-security-icon'><FiShield size={21} /></span>
                 <div>
-                  <strong>Homepage advertising</strong>
-                  <small>Hero slides, storefront cards and reviewed video campaigns</small>
+                  <strong>{sellerProfile.verificationStatus === 'verified' && twoFactorEnabled && !activationReady ? 'Activate selling before uploading products.' : 'Finish seller security before listing products.'}</strong>
+                  <span>
+                    Glory requires a hosted identity check, approved store evidence, verified email and 2FA before listing submissions open.
+                    {!activationReady && sellerPayments.activation.feePence > 0 && ` A one-time activation fee of ${activationPrice} is due before your first upload.`}
+                  </span>
+                </div>
+                <div className='glory-dashboard-security-actions'>
+                  {sellerProfile.verificationStatus !== 'verified' && (
+                    <button
+                      type='button'
+                      onClick={() => navigate('/seller?section=settings')}
+                    >
+                      Review store setup
+                    </button>
+                  )}
+                  {!twoFactorEnabled && (
+                    <button type='button' onClick={() => navigate('/account')}>
+                      Set up 2FA
+                    </button>
+                  )}
+                  {sellerProfile.verificationStatus === 'verified' && twoFactorEnabled && !activationReady && (
+                    sellerPayments.activation.paymentAvailable
+                      ? <button type='button' onClick={handleSellerActivation} disabled={paymentAction !== ''}>Pay {activationPrice} and activate selling</button>
+                      : <span>Seller activation checkout is currently unavailable.</span>
+                  )}
                 </div>
               </div>
-              {homepagePromotionPlan ? (
-                <>
-                  <div className='glory-commerce-amount'>
-                    {formatMinorCurrency(promotionPriceMinor, homepagePromotionPlan.currency)}
-                    {promotionDiscountBps > 0 && <small>{promotionDiscountBps / 100}% plan discount</small>}
+            )}
+
+            {activeSection === 'settings' && <section id='seller-store-setup' className='glory-dashboard-panel glory-seller-profile-panel'>
+              <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
+                <div>
+                  <span>Store Setup</span>
+                  <small>Manage your store details and business evidence.</small>
+                </div>
+                <div className='glory-seller-settings-status'>
+                  <span className={`glory-status-chip${sellerMeta.confirmed ? ' is-confirmed' : ''}`}>
+                    {sellerMeta.icon} {sellerMeta.label}
+                  </span>
+                </div>
+              </div>
+
+              <div className='glory-seller-profile-body'>
+                <details className='glory-safe-selling-details'>
+                  <summary>Safe selling checklist</summary>
+                  <p>Use clear packaging photos and accurate product details. <Link to='/contact'>Contact Glory support</Link> for help with a listing or purchase.</p>
+                </details>
+                {sellerProfile.verificationStatus === 'rejected' && sellerProfile.verificationNote && (
+                  <div className='glory-dashboard-callout danger'>
+                    <strong>Verification needs changes.</strong>
+                    <span>{sellerProfile.verificationNote}</span>
                   </div>
-                  <p>
-                    {homepagePromotionPlan.requiresCreative
-                      ? homepagePromotionPlan.placement === 'homepage_hero'
-                        ? `Upload one 16:9 image or silent video for a labelled slide in the homepage hero carousel and a card on Shop Brands for ${homepagePromotionPlan.durationDays} days.`
-                        : `Submit a video for review, then run it as a clearly labelled Sponsored campaign for ${homepagePromotionPlan.durationDays} days.`
-                      : `Feature one approved listing in the sponsored row below the homepage hero and on Shop Brands for ${homepagePromotionPlan.durationDays} days.`}
-                    {' '}Paid placement never changes your verification status or organic ranking.
-                  </p>
-                  {activeHomepagePromotion && (
-                    <span className='glory-commerce-status is-paid'>
-                      {Date.parse(activeHomepagePromotion.endsAt) - Date.now() <= 48 * 60 * 60 * 1000 ? 'Ending soon · ' : 'Live until '}
-                      {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(activeHomepagePromotion.endsAt))}
-                    </span>
-                  )}
-                  {scheduledHomepagePromotion && (
-                    <span className='glory-commerce-status is-pending'>
-                      Booked for {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(scheduledHomepagePromotion.startsAt))}
-                    </span>
-                  )}
-                  <label className='glory-promotion-listing-select'>
-                    <span>Campaign</span>
-                    <select value={selectedPromotionPlanCode} disabled={videoUploading || paymentAction === 'promotion'} onChange={event => {
-                      setSelectedPromotionPlanCode(event.target.value)
-                      setCustomAdImage(false)
-                      setVideoCreative(emptyCreative)
-                    }}>
-                      {promotionPlans.map(plan => <option key={plan.code} value={plan.code}>{plan.tier ? `${plan.tier.charAt(0).toUpperCase()}${plan.tier.slice(1)} · ` : ''}{plan.label} · {plan.durationDays} days</option>)}
-                    </select>
-                  </label>
-                  {promotableProducts.length > 0 ? (
-                    <div className='glory-promotion-options'>
-                      <label className='glory-promotion-listing-select'>
-                        <span>Start date</span>
-                        <select
-                          value={selectedPromotionStartDate}
-                          onChange={(event) => setSelectedPromotionStartDate(event.target.value)}
-                          disabled={promotionAvailabilityLoading || promotionStartDates.length === 0}
-                        >
-                          {promotionAvailabilityLoading && <option value=''>Checking availability...</option>}
-                          {!promotionAvailabilityLoading && promotionStartDates.length === 0 && <option value=''>No dates currently available</option>}
-                          {promotionStartDates.map((date) => (
-                            <option key={date} value={date}>
-                              {new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${date}T12:00:00Z`))}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className='glory-promotion-listing-select'>
-                        <span>Approved listing</span>
-                        <select value={selectedPromotionListingId} onChange={(event) => setSelectedPromotionListingId(event.target.value)}>
-                          {promotableProducts.map((product) => <option key={product._id} value={product._id}>{product.name}</option>)}
-                        </select>
-                      </label>
-                    </div>
-                  ) : (
-                    <small className='glory-dashboard-note'>You can compare campaigns now. Add an approved, in-stock listing before booking.</small>
-                  )}
-                  {homepagePromotionPlan.placement === 'homepage_featured' && !selectedVideoPromotion && !bookedCampaign && promotableProducts.length > 0 && (
-                    <label className='glory-promotion-consent'>
-                      <input type='checkbox' checked={customAdImage} onChange={event => {
-                        setCustomAdImage(event.target.checked)
-                        setVideoCreative(emptyCreative)
-                      }} disabled={videoUploading} />
-                      Use my own ad image
-                    </label>
-                  )}
-                  {campaignUsesCreative && !bookedCampaign && promotableProducts.length > 0 && (
-                    <fieldset className='glory-video-campaign-form'>
-                      <legend>Campaign creative</legend>
-                      {selectedVideoPromotion && (
-                        <>
-                          <div className={`glory-commerce-status is-${selectedVideoPromotion.creativeReviewStatus}`}>
-                            Creative {selectedVideoPromotion.creativeReviewStatus.replaceAll('_', ' ')}
-                            {selectedVideoPromotion.status === 'approved_for_payment' && ' - ready for payment'}
-                          </div>
-                          {selectedVideoPromotion.sellerFeedback && (
-                            <small className='glory-dashboard-note'>{selectedVideoPromotion.sellerFeedback}</small>
-                          )}
-                        </>
-                      )}
-                      {!selectedVideoPromotion && (
-                        <>
-                          <label>
-                            <span>Campaign headline</span>
-                            <input
-                              value={videoCreative.headline}
-                              onChange={event => setVideoCreative(current => ({ ...current, headline: event.target.value }))}
-                              maxLength={100}
-                              placeholder='A clear promise for this product'
-                            />
-                          </label>
-                          <label>
-                            <span>Campaign copy</span>
-                            <textarea
-                              value={videoCreative.copy}
-                              onChange={event => setVideoCreative(current => ({ ...current, copy: event.target.value }))}
-                              maxLength={220}
-                              rows={3}
-                              placeholder='Describe the product truthfully and tell shoppers what they will discover.'
-                            />
-                          </label>
-                          <label>
-                            <span>Button label</span>
-                            <input
-                              value={videoCreative.ctaLabel}
-                              onChange={event => setVideoCreative(current => ({ ...current, ctaLabel: event.target.value }))}
-                              maxLength={40}
-                            />
-                          </label>
-                          <label className='glory-video-upload'>
-                            <FiImage size={18} aria-hidden='true' />
-                            <span>{videoUploading
-                              ? 'Uploading securely...'
-                              : videoCreative.mediaUrl
-                                ? 'Replace campaign creative'
-                                : homepagePromotionPlan.placement === 'homepage_hero'
-                                  ? 'Upload 16:9 image or video (10 sec max)'
-                                  : homepagePromotionPlan.placement === 'homepage_featured' ? 'Upload a 16:9 ad image' : 'Upload MP4 or WebM video (10 sec max)'}</span>
-                            <input
-                              type='file'
-                              accept={campaignMediaTypes(homepagePromotionPlan.placement)}
-                              disabled={videoUploading}
-                              onChange={handlePromotionMediaUpload}
-                            />
-                          </label>
-                          {videoCreative.mediaUrl && <CampaignMediaPreview placement={homepagePromotionPlan.placement} url={videoCreative.mediaUrl} type={videoCreative.mediaType} />}
-                          {homepagePromotionPlan.placement === 'homepage_hero' && <small>Hero creatives are presented in a 16:9 frame on the homepage and Shop Brands. Keep important text and faces away from the outer edges.</small>}
-                          <label className='glory-creative-safety-declaration'>
-                            <input
-                              type='checkbox'
-                              checked={videoCreative.safetyDeclaration}
-                              onChange={event => setVideoCreative(current => ({ ...current, safetyDeclaration: event.target.checked }))}
-                            />
-                            <span>I confirm this creative contains no nudity, illegal content, prohibited products, deceptive claims or material I do not have permission to use.</span>
-                          </label>
-                          <small>Maximum 10 seconds for video. Every creative is manually reviewed before payment and can be rejected without going live.</small>
-                        </>
-                      )}
-                    </fieldset>
-                  )}
-                  <Link to='/paid-promotion-terms' target='_blank' rel='noopener noreferrer'>Read the advertising policy</Link>
-                  {!bookedCampaign && promotionNeedsPayment && (sellerPayments.promotionBillingEnabled ? (
-                    <label className='glory-promotion-consent'>
-                      <input type='checkbox' checked={promotionTermsAccepted} onChange={event => setAcceptedPromotionTerms(event.target.checked ? promotionTermsKey : '')} />
-                      I accept the advertising terms for this one-time booking.
-                    </label>
-                  ) : <p role='status'>Advertising checkout is currently unavailable.</p>)}
-                  {!bookedCampaign && <button
-                    type='button'
-                    onClick={handleHomepagePromotion}
-                    disabled={
-                      paymentAction !== ''
-                      || !sellerCanSubmitProducts
-                      || videoUploading
-                      || !selectedPromotionListingId
-                      || (promotionNeedsPayment && (!sellerPayments.promotionBillingEnabled || !promotionTermsAccepted))
-                      || ['pending_review', 'pending_payment', 'scheduled', 'active'].includes(selectedVideoPromotion?.status)
-                      || (promotionNeedsPayment && !selectedPromotionStartDate)
-                      || (campaignUsesCreative
-                        && !selectedVideoPromotion
-                        && (!videoCreative.mediaUrl || !videoCreative.safetyDeclaration || videoCreative.headline.trim().length < 4 || videoCreative.copy.trim().length < 12))
-                    }
+                )}
+
+                {storeFields}
+                {businessEvidence}
+
+                <div className='glory-profile-actions'>
+                  <button
+                    onClick={() => handleSaveSellerProfile(false)}
+                    disabled={profileSubmitting}
+                    className='glory-secondary-button'
+                  >
+                    <FiSave size={15} /> Save Draft
+                  </button>
+                  <button
+                    onClick={() => handleSaveSellerProfile(true)}
+                    disabled={profileSubmitting || sellerProfile.verificationStatus === 'verified'}
                     className='glory-btn'
                   >
-                    <FiTrendingUp size={15} /> {paymentAction.startsWith('promotion') ? 'Working...' : promotionActionLabel}
-                  </button>}
-                </>
-              ) : (
-                <p>Homepage advertising will appear here once Glory&apos;s promotion plans are available.</p>
+                    <FiShield size={15} /> Submit for Verification
+                  </button>
+                </div>
+              </div>
+            </section>}
+
+            {activeSection === 'plans' && <section id='seller-plans' className='glory-dashboard-panel glory-commerce-panel'>
+              <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
+                <div>
+                  <span>Grow on Glory</span>
+                  <small>Compare listing limits and manage your seller subscription.</small>
+                </div>
+                <FiTrendingUp size={19} />
+              </div>
+
+              {sellerPayments.membership.requestedPlanCode !== 'starter' &&
+                ['active', 'past_due'].includes(sellerPayments.membership.status) && (
+                  <div className='glory-dashboard-panel-header'>
+                    {sellerPayments.membership.cancelAtPeriodEnd ? (
+                      <p>Your paid plan is scheduled to end{sellerPayments.membership.currentPeriodEnd
+                        ? ` on ${new Date(sellerPayments.membership.currentPeriodEnd).toLocaleDateString()}`
+                        : ' at the end of your billing period'}.</p>
+                    ) : (
+                      <button type='button' className='glory-secondary-button' onClick={() => handleBillingPortal('cancel')} disabled={paymentAction !== ''}>
+                        {paymentAction === 'membership-cancel' ? 'Opening cancellation…' : 'Cancel paid plan'}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+              <fieldset className='glory-seller-plan-grid'>
+                <legend className='sr-only'>Seller plans</legend>
+                {sellerPlans.map(plan => {
+                  const isCurrent = activeSellerPlanCode === plan.code
+                  const isSelected = chosenSellerPlan?.code === plan.code
+                  return (
+                    <label key={plan.code} className={`glory-seller-plan${isSelected ? ' is-selected' : ''}`}>
+                      <input type='radio' name='seller-plan' value={plan.code} checked={isSelected}
+                        aria-label={plan.label} disabled={paymentAction !== ''}
+                        onChange={() => { setChosenPlanCode(plan.code); setPlanError('') }} />
+                      <div className='glory-seller-plan-heading'>
+                        <h3>{plan.label}</h3>
+                        {isCurrent && <em>Current</em>}
+                      </div>
+                      <div className='glory-seller-plan-price'>
+                        <strong>{plan.feeMinor ? formatMinorCurrency(plan.feeMinor, plan.currency) : 'Free'}</strong>
+                        {plan.interval && <span>/ month</span>}
+                      </div>
+                      <p>{plan.description}</p>
+                      <ul>
+                        {plan.features.map(feature => <li key={feature}><FiCheckCircle size={14} /> {feature}</li>)}
+                      </ul>
+                    </label>
+                  )
+                })}
+              </fieldset>
+              {chosenSellerPlan && (
+                <div className='glory-plan-actions'>
+                  {planError && <p role='alert'>{planError}</p>}
+                  {activeSellerPlanCode !== 'starter' ? (
+                    <button className='glory-btn' type='button' disabled={paymentAction !== ''} onClick={() => handleBillingPortal()}>
+                      {paymentAction === 'membership-portal' ? 'Opening billing…' : 'Manage plan in billing'}
+                    </button>
+                  ) : chosenSellerPlan.code !== 'starter' && (
+                    <>
+                      <button className='glory-btn' type='button'
+                        disabled={paymentAction !== '' || !sellerPayments.billingEnabled || sellerProfile.verificationStatus !== 'verified' || !twoFactorEnabled}
+                        onClick={() => handleSellerSubscription(chosenSellerPlan.code)}>
+                        {paymentAction.startsWith('membership-') ? 'Opening checkout…' : `Continue with ${chosenSellerPlan.label}`}
+                      </button>
+                      {!sellerPayments.billingEnabled && <p role='status'>Seller plan checkout is currently unavailable in this marketplace.</p>}
+                    </>
+                  )}
+                </div>
               )}
-              {paidCampaigns.map(campaign => <CampaignImageEditor key={campaign._id} campaign={campaign} onSubmitted={refreshPromotions} />)}
-            </article>
 
-          </div>
-        </section>
+              <div className='glory-commerce-grid'>
+                {sellerPayments.activation.required && (
+                  <article className='glory-commerce-card'>
+                    <div className='glory-commerce-card-heading'>
+                      <span><FiDollarSign size={18} /></span>
+                      <div><strong>Seller activation</strong><small>One-time platform access</small></div>
+                    </div>
+                    {!activationReady && <div className='glory-commerce-amount'>{activationPrice}</div>}
+                    <p>{activationReady ? 'Your selling access is active.' : 'Pay once after verification to unlock product uploads.'} Starter has no monthly subscription fee.</p>
+                    {!activationReady && !sellerPayments.activation.paymentAvailable && <p role='status'>Seller activation checkout is currently unavailable.</p>}
+                    {!activationReady && sellerPayments.activation.paymentAvailable && (
+                      <button type='button' onClick={handleSellerActivation} disabled={paymentAction !== '' || sellerProfile.verificationStatus !== 'verified' || !twoFactorEnabled} className='glory-btn'>
+                        {paymentAction.startsWith('activation') ? 'Checking payment...' : 'Pay activation fee'}
+                      </button>
+                    )}
+                  </article>
+                )}
 
-        <section id='seller-listings' className='glory-dashboard-panel'>
-          <div className='glory-dashboard-panel-header'>
-            My Listings ({products.length})
-          </div>
+              </div>
+            </section>}
 
-          {loading ? <Loader /> : products.length === 0 ? (
-            <div className='glory-empty-state'>
-              <FiPackage size={42} />
-              <strong>No listings yet</strong>
-              <span>Upload your first listing and the Glory team will review the evidence before it goes live.</span>
-              <button onClick={openNewProductForm} className='glory-btn' disabled={!sellerCanSubmitProducts}>
-                <FiPlus size={16} /> Add Your First Listing
-              </button>
-            </div>
-          ) : (
-            <div className='glory-table-wrap'>
-              <table className='glory-dashboard-table'>
-                <thead>
-                  <tr>
-                    {['Listing', 'Price', 'Stock', 'Status', 'Notes', 'Actions'].map(header => (
-                      <th key={header}>{header}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {products.map(product => {
-                    const meta = product.planVisibilityStatus === 'paused'
-                      ? { label: 'Plan paused', icon: <FiClock size={14} />, note: 'Upgrade your plan or remove another listing to make this public.' }
-                      : statusMeta(product.approvalStatus)
-                    return (
-                      <tr key={product._id}>
-                        <td>
-                          <div className='glory-dashboard-product-cell'>
-                            <ListingThumbnail product={product} />
-                            <div>
-                              <strong>{product.name}</strong>
-                              <span>{product.brand} - {product.category}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td><strong>{formatCurrency(product.price, product.currency || sellerCurrency)}</strong></td>
-                        <td>
-                          <span className={product.countInStock <= (product.lowStockThreshold ?? 5) ? 'glory-low-stock' : ''}>
-                            {product.countInStock}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`glory-status-chip${meta.confirmed ? ' is-confirmed' : ''}`}>
-                            {meta.icon} {meta.label}
-                          </span>
-                        </td>
-                        <td>
-                          <span className='glory-dashboard-note'>
-                            {product.approvalStatus === 'rejected' && product.rejectionReason
-                              ? product.rejectionReason
-                              : meta.note}
-                          </span>
-                        </td>
-                        <td>
-                          <div className='glory-table-actions'>
-                            <button onClick={event => openEditProductForm(product, event.currentTarget)} className='neutral' aria-label={`Edit ${product.name}`}>
-                              <FiEdit3 size={15} />
-                            </button>
-                            <button onClick={() => handleDeleteProduct(product._id)} className='danger' aria-label={`Delete ${product.name}`}>
-                              <FiTrash2 size={15} />
-                            </button>
-                          </div>
-                        </td>
+            {activeSection === 'advertising' && (
+              <section id='homepage-advertising' className='glory-dashboard-panel glory-commerce-card glory-promotion-card'>
+                  <div className='glory-commerce-card-heading'>
+                    <span><FiTrendingUp size={18} /></span>
+                    <div>
+                      <strong>Homepage advertising</strong>
+                      <small>Hero slides, storefront cards and reviewed video campaigns</small>
+                    </div>
+                  </div>
+                  {homepagePromotionPlan ? (
+                    <>
+                      <div className='glory-commerce-amount'>
+                        {formatMinorCurrency(promotionPriceMinor, homepagePromotionPlan.currency)}
+                        {promotionDiscountBps > 0 && <small>{promotionDiscountBps / 100}% plan discount</small>}
+                      </div>
+                      <p>
+                        {homepagePromotionPlan.requiresCreative
+                          ? homepagePromotionPlan.placement === 'homepage_hero'
+                            ? `Upload one 16:9 image or silent video for a labelled slide in the homepage hero carousel and a card on Shop Brands for ${homepagePromotionPlan.durationDays} days.`
+                            : `Submit a video for review, then run it as a clearly labelled Sponsored campaign for ${homepagePromotionPlan.durationDays} days.`
+                          : `Feature one approved listing in the sponsored row below the homepage hero and on Shop Brands for ${homepagePromotionPlan.durationDays} days.`}
+                        {' '}Paid placement never changes your verification status or organic ranking.
+                      </p>
+                      {activeHomepagePromotion && (
+                        <span className='glory-commerce-status is-paid'>
+                          {Date.parse(activeHomepagePromotion.endsAt) - Date.now() <= 48 * 60 * 60 * 1000 ? 'Ending soon · ' : 'Live until '}
+                          {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(activeHomepagePromotion.endsAt))}
+                        </span>
+                      )}
+                      {scheduledHomepagePromotion && (
+                        <span className='glory-commerce-status is-pending'>
+                          Booked for {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(scheduledHomepagePromotion.startsAt))}
+                        </span>
+                      )}
+                      <label className='glory-promotion-listing-select'>
+                        <span>Campaign</span>
+                        <select value={selectedPromotionPlanCode} disabled={videoUploading || paymentAction === 'promotion'} onChange={event => {
+                          setSelectedPromotionPlanCode(event.target.value)
+                          setCustomAdImage(false)
+                          setVideoCreative(emptyCreative)
+                        }}>
+                          {promotionPlans.map(plan => <option key={plan.code} value={plan.code}>{plan.tier ? `${plan.tier.charAt(0).toUpperCase()}${plan.tier.slice(1)} · ` : ''}{plan.label} · {plan.durationDays} days</option>)}
+                        </select>
+                      </label>
+                      {promotableProducts.length > 0 ? (
+                        <div className='glory-promotion-options'>
+                          <label className='glory-promotion-listing-select'>
+                            <span>Start date</span>
+                            <select
+                              value={selectedPromotionStartDate}
+                              onChange={(event) => setSelectedPromotionStartDate(event.target.value)}
+                              disabled={promotionAvailabilityLoading || promotionStartDates.length === 0}
+                            >
+                              {promotionAvailabilityLoading && <option value=''>Checking availability...</option>}
+                              {!promotionAvailabilityLoading && promotionStartDates.length === 0 && <option value=''>No dates currently available</option>}
+                              {promotionStartDates.map((date) => (
+                                <option key={date} value={date}>
+                                  {new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${date}T12:00:00Z`))}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className='glory-promotion-listing-select'>
+                            <span>Approved listing</span>
+                            <select value={selectedPromotionListingId} onChange={(event) => setSelectedPromotionListingId(event.target.value)}>
+                              {promotableProducts.map((product) => <option key={product._id} value={product._id}>{product.name}</option>)}
+                            </select>
+                          </label>
+                        </div>
+                      ) : (
+                        <small className='glory-dashboard-note'>You can compare campaigns now. Add an approved, in-stock listing before booking.</small>
+                      )}
+                      {homepagePromotionPlan.placement === 'homepage_featured' && !selectedVideoPromotion && !bookedCampaign && promotableProducts.length > 0 && (
+                        <label className='glory-promotion-consent'>
+                          <input type='checkbox' checked={customAdImage} onChange={event => {
+                            setCustomAdImage(event.target.checked)
+                            setVideoCreative(emptyCreative)
+                          }} disabled={videoUploading} />
+                          Use my own ad image
+                        </label>
+                      )}
+                      {campaignUsesCreative && !bookedCampaign && promotableProducts.length > 0 && (
+                        <fieldset className='glory-video-campaign-form'>
+                          <legend>Campaign creative</legend>
+                          {selectedVideoPromotion && (
+                            <>
+                              <div className={`glory-commerce-status is-${selectedVideoPromotion.creativeReviewStatus}`}>
+                                Creative {selectedVideoPromotion.creativeReviewStatus.replaceAll('_', ' ')}
+                                {selectedVideoPromotion.status === 'approved_for_payment' && ' - ready for payment'}
+                              </div>
+                              {selectedVideoPromotion.sellerFeedback && (
+                                <small className='glory-dashboard-note'>{selectedVideoPromotion.sellerFeedback}</small>
+                              )}
+                            </>
+                          )}
+                          {!selectedVideoPromotion && (
+                            <>
+                              <label>
+                                <span>Campaign headline</span>
+                                <input
+                                  value={videoCreative.headline}
+                                  onChange={event => setVideoCreative(current => ({ ...current, headline: event.target.value }))}
+                                  maxLength={100}
+                                  placeholder='A clear promise for this product'
+                                />
+                              </label>
+                              <label>
+                                <span>Campaign copy</span>
+                                <textarea
+                                  value={videoCreative.copy}
+                                  onChange={event => setVideoCreative(current => ({ ...current, copy: event.target.value }))}
+                                  maxLength={220}
+                                  rows={3}
+                                  placeholder='Describe the product truthfully and tell shoppers what they will discover.'
+                                />
+                              </label>
+                              <label>
+                                <span>Button label</span>
+                                <input
+                                  value={videoCreative.ctaLabel}
+                                  onChange={event => setVideoCreative(current => ({ ...current, ctaLabel: event.target.value }))}
+                                  maxLength={40}
+                                />
+                              </label>
+                              <label className='glory-video-upload'>
+                                <FiImage size={18} aria-hidden='true' />
+                                <span>{videoUploading
+                                  ? 'Uploading securely...'
+                                  : videoCreative.mediaUrl
+                                    ? 'Replace campaign creative'
+                                    : homepagePromotionPlan.placement === 'homepage_hero'
+                                      ? 'Upload 16:9 image or video (10 sec max)'
+                                      : homepagePromotionPlan.placement === 'homepage_featured' ? 'Upload a 16:9 ad image' : 'Upload MP4 or WebM video (10 sec max)'}</span>
+                                <input
+                                  type='file'
+                                  accept={campaignMediaTypes(homepagePromotionPlan.placement)}
+                                  disabled={videoUploading}
+                                  onChange={handlePromotionMediaUpload}
+                                />
+                              </label>
+                              {videoCreative.mediaUrl && <CampaignMediaPreview placement={homepagePromotionPlan.placement} url={videoCreative.mediaUrl} type={videoCreative.mediaType} />}
+                              {homepagePromotionPlan.placement === 'homepage_hero' && <small>Hero creatives are presented in a 16:9 frame on the homepage and Shop Brands. Keep important text and faces away from the outer edges.</small>}
+                              <label className='glory-creative-safety-declaration'>
+                                <input
+                                  type='checkbox'
+                                  checked={videoCreative.safetyDeclaration}
+                                  onChange={event => setVideoCreative(current => ({ ...current, safetyDeclaration: event.target.checked }))}
+                                />
+                                <span>I confirm this creative contains no nudity, illegal content, prohibited products, deceptive claims or material I do not have permission to use.</span>
+                              </label>
+                              <small>Maximum 10 seconds for video. Every creative is manually reviewed before payment and can be rejected without going live.</small>
+                            </>
+                          )}
+                        </fieldset>
+                      )}
+                      <Link to='/paid-promotion-terms' target='_blank' rel='noopener noreferrer'>Read the advertising policy</Link>
+                      {!bookedCampaign && promotionNeedsPayment && (sellerPayments.promotionBillingEnabled ? (
+                        <label className='glory-promotion-consent'>
+                          <input type='checkbox' checked={promotionTermsAccepted} onChange={event => setAcceptedPromotionTerms(event.target.checked ? promotionTermsKey : '')} />
+                          I accept the advertising terms for this one-time booking.
+                        </label>
+                      ) : <p role='status'>Advertising checkout is currently unavailable.</p>)}
+                      {!bookedCampaign && <button
+                        type='button'
+                        onClick={handleHomepagePromotion}
+                        disabled={
+                          paymentAction !== ''
+                          || !sellerCanSubmitProducts
+                          || videoUploading
+                          || !selectedPromotionListingId
+                          || (promotionNeedsPayment && (!sellerPayments.promotionBillingEnabled || !promotionTermsAccepted))
+                          || ['pending_review', 'pending_payment', 'scheduled', 'active'].includes(selectedVideoPromotion?.status)
+                          || (promotionNeedsPayment && !selectedPromotionStartDate)
+                          || (campaignUsesCreative
+                            && !selectedVideoPromotion
+                            && (!videoCreative.mediaUrl || !videoCreative.safetyDeclaration || videoCreative.headline.trim().length < 4 || videoCreative.copy.trim().length < 12))
+                        }
+                        className='glory-btn'
+                      >
+                        <FiTrendingUp size={15} /> {paymentAction.startsWith('promotion') ? 'Working...' : promotionActionLabel}
+                      </button>}
+                    </>
+                  ) : (
+                    <p>Homepage advertising will appear here once Glory&apos;s promotion plans are available.</p>
+                  )}
+                  {paidCampaigns.map(campaign => <CampaignImageEditor key={campaign._id} campaign={campaign} onSubmitted={refreshPromotions} />)}
+              </section>
+            )}
+
+            {activeSection === 'listings' && <section id='seller-listings' className='glory-dashboard-panel'>
+              <div className='glory-dashboard-panel-header'>
+                My Listings ({products.length})
+              </div>
+
+              {loading ? <Loader /> : products.length === 0 ? (
+                <div className='glory-empty-state'>
+                  <FiPackage size={42} />
+                  <strong>No listings yet</strong>
+                  <span>Upload your first listing and the Glory team will review the evidence before it goes live.</span>
+                  <button onClick={openNewProductForm} className='glory-btn' disabled={!sellerCanSubmitProducts}>
+                    <FiPlus size={16} /> Add Your First Listing
+                  </button>
+                </div>
+              ) : (
+                <div className='glory-table-wrap'>
+                  <table className='glory-dashboard-table'>
+                    <thead>
+                      <tr>
+                        {['Listing', 'Price', 'Stock', 'Status', 'Notes', 'Actions'].map(header => (
+                          <th key={header}>{header}</th>
+                        ))}
                       </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                    </thead>
+                    <tbody>
+                      {products.map(product => {
+                        const meta = product.planVisibilityStatus === 'paused'
+                          ? { label: 'Plan paused', icon: <FiClock size={14} />, note: 'Upgrade your plan or remove another listing to make this public.' }
+                          : statusMeta(product.approvalStatus)
+                        return (
+                          <tr key={product._id}>
+                            <td>
+                              <div className='glory-dashboard-product-cell'>
+                                <ListingThumbnail product={product} />
+                                <div>
+                                  <strong>{product.name}</strong>
+                                  <span>{product.brand} - {product.category}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td><strong>{formatCurrency(product.price, product.currency || sellerCurrency)}</strong></td>
+                            <td>
+                              <span className={product.countInStock <= (product.lowStockThreshold ?? 5) ? 'glory-low-stock' : ''}>
+                                {product.countInStock}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={`glory-status-chip${meta.confirmed ? ' is-confirmed' : ''}`}>
+                                {meta.icon} {meta.label}
+                              </span>
+                            </td>
+                            <td>
+                              <span className='glory-dashboard-note'>
+                                {product.approvalStatus === 'rejected' && product.rejectionReason
+                                  ? product.rejectionReason
+                                  : meta.note}
+                              </span>
+                            </td>
+                            <td>
+                              <div className='glory-table-actions'>
+                                <button onClick={event => openEditProductForm(product, event.currentTarget)} className='neutral' aria-label={`Edit ${product.name}`}>
+                                  <FiEdit3 size={15} />
+                                </button>
+                                <button onClick={() => handleDeleteProduct(product._id)} className='danger' aria-label={`Delete ${product.name}`}>
+                                  <FiTrash2 size={15} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>}
 
-        {rejectedProducts.length > 0 && (
-          <div className='glory-dashboard-callout'>
-            <strong>{rejectedProducts.length} product{rejectedProducts.length === 1 ? '' : 's'} need attention.</strong>
-            <span>Edit and resubmit rejected products with clearer photos, descriptions or inventory details.</span>
+            {activeSection === 'listings' && rejectedProducts.length > 0 && (
+              <div className='glory-dashboard-callout'>
+                <strong>{rejectedProducts.length} product{rejectedProducts.length === 1 ? '' : 's'} need attention.</strong>
+                <span>Edit and resubmit rejected products with clearer photos, descriptions or inventory details.</span>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      </main>
 
       {showProductForm && (
         <dialog ref={productDialogRef} className='glory-listing-dialog' aria-labelledby='listing-dialog-title'
