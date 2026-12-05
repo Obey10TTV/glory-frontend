@@ -599,11 +599,12 @@ test('department dropdown photos share the Jewellery frame width', async ({ page
   await page.goto('/gb', { waitUntil: 'commit' })
   const nav = page.locator('.glory-navbar-desktop-links')
   const widths = []
-  for (const name of ['JEWELLERY', 'HAIRCARE', 'MAKEUP']) {
+  for (const name of ['JEWELLERY', 'HAIRCARE', 'MAKEUP', 'NAILS & FEET']) {
     await nav.getByRole('link', { name, exact: true }).hover()
     const image = nav.locator('.glory-department-photo img')
     await expect(image).toBeVisible()
     await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0)
+    if (name === 'NAILS & FEET') await expect(image).toHaveAttribute('src', '/images/editorial/nails-feet-spa.webp')
     const bounds = await image.boundingBox()
     widths.push(bounds.width)
     expect(bounds.height).toBeGreaterThan(125)
@@ -734,25 +735,71 @@ test('adding a product with options opens the listing to select the cart variant
   await expect(page.getByRole('link', { name: 'Open cart with 1 item' })).toBeVisible()
 })
 
-test('mobile category row keeps its position when a filter changes', async ({ page }) => {
+test('mobile product-type row keeps its position when a filter changes', async ({ page, baseURL }, testInfo) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   await installMocks(page)
   await page.setViewportSize({ width: 320, height: 844 })
-  await page.goto('/products')
-  const rail = page.getByRole('navigation', { name: 'Product categories' })
-  const tools = rail.getByRole('button', { name: 'Tools & Accessories', exact: true })
+  await page.goto('/products?category=Skincare', { waitUntil: 'commit' })
+  const rail = page.getByRole('navigation', { name: 'Skincare product types' })
+  const faceRazors = rail.getByRole('button', { name: 'Face razors', exact: true })
   await expect(page.locator('.glory-product-card')).toHaveCount(1)
-  await tools.scrollIntoViewIfNeeded()
-  await rail.evaluate(el => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 170))
+  await faceRazors.evaluate(button => {
+    const rail = button.closest('nav')
+    rail.scrollLeft += button.getBoundingClientRect().left - rail.getBoundingClientRect().left - 40
+    window.scrollTo({ top: window.scrollY + rail.getBoundingClientRect().top - 170, behavior: 'instant' })
+  })
   const bounds = el => ({ x: el.scrollLeft, top: el.getBoundingClientRect().top, width: el.clientWidth })
   const before = await rail.evaluate(bounds)
-  await tools.click()
-  await expect(tools).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('heading', { name: 'Tools & Accessories', exact: true })).toBeVisible()
+  if (testInfo.project.name.includes('webkit')) await faceRazors.tap()
+  else await faceRazors.click()
+  await expect(faceRazors).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { name: 'Face Razor', exact: true })).toBeVisible()
   await expect(page.locator('.glory-product-card')).toHaveCount(1)
   const after = await rail.evaluate(bounds)
   expect(before.width).toBe(320)
   expect(after.x).toBeCloseTo(before.x, 0)
   expect(Math.abs(after.top - before.top)).toBeLessThan(2)
+})
+
+test('department pages show their own product types and filter results in scope', async ({ page, baseURL }, testInfo) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await installMocks(page)
+  await page.setViewportSize(testInfo.project.name.includes('webkit')
+    ? { width: 390, height: 844 }
+    : { width: 1280, height: 850 })
+  let lastRequest
+  await page.route('**/api/products?**', route => {
+    lastRequest = new URL(route.request().url()).searchParams
+    const items = lastRequest.get('productType') === 'Cleanser'
+      ? [{ ...listing, category: 'Skincare', productType: 'Cleanser', name: 'Daily Face Cleanser' }]
+      : []
+    return route.fulfill({ json: { items, pagination: { total: items.length, page: 1, pages: 1 } } })
+  })
+  await page.goto('/products', { waitUntil: 'commit' })
+  const categories = page.getByRole('navigation', { name: 'Product categories', exact: true })
+  await expect(categories.getByRole('button', { name: 'All beauty' })).toHaveAttribute('aria-pressed', 'true')
+  await categories.getByRole('button', { name: 'Skincare', exact: true }).click()
+  const skincare = page.getByRole('navigation', { name: 'Skincare product types' })
+  await expect(skincare.getByRole('button', { name: 'All skincare' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(skincare.getByRole('button', { name: 'All beauty' })).toHaveCount(0)
+  await expect(skincare.getByRole('button', { name: 'Body Care' })).toHaveCount(0)
+  await skincare.getByRole('button', { name: 'Cleansers' }).click()
+  await expect(page.getByText('Daily Face Cleanser', { exact: true })).toBeVisible()
+  expect(lastRequest.get('category')).toBe('Skincare')
+  expect(lastRequest.get('productType')).toBe('Cleanser')
+  await skincare.getByRole('button', { name: 'All skincare' }).click()
+  await expect.poll(() => lastRequest?.get('productType')).toBeNull()
+  expect(lastRequest.get('category')).toBe('Skincare')
+
+  for (const [category, type] of [
+    ['Haircare', 'Shampoos'], ['Body Liquid', 'Body Oil'], ['Fragrance', 'Eau de Parfum'],
+    ['Jewellery', 'Rings'], ['Nails', 'Press-on nails'], ['Scented Candles', 'Wax Melt'],
+  ]) {
+    await page.goto('/products?category=' + encodeURIComponent(category), { waitUntil: 'commit' })
+    const rail = page.getByRole('navigation', { name: /product types/i })
+    await expect(rail.getByRole('button', { name: type, exact: true })).toBeAttached()
+    await expect(rail.getByRole('button', { name: 'All beauty' })).toHaveCount(0)
+  }
 })
 
 test('catalogue filters, search and product deep links stay functional', async ({ page }) => {
@@ -761,7 +808,7 @@ test('catalogue filters, search and product deep links stay functional', async (
   await page.goto('/products?category=Haircare&productType=Conditioner')
 
   await expect(page.getByRole('heading', { name: 'Conditioner' })).toBeVisible({ timeout: 15000 })
-  await expect(page.getByLabel('Product type')).toHaveValue('Conditioner')
+  await expect(page.getByRole('combobox', { name: 'Product type', exact: true })).toHaveValue('Conditioner')
   await expect(page.getByLabel('Brand').locator('option[value="Launch Beauty"]')).toHaveCount(1)
   await page.getByLabel('Search products and brands').fill('Daily Moisture')
   await page.getByRole('button', { name: 'Search', exact: true }).click()

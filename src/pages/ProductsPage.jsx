@@ -16,8 +16,18 @@ import { getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
 import { categoryProductTypes, jewelleryMaterialFilters, productTypesForCategory } from '../utils/catalogTaxonomy'
 import { formatCurrency } from '../utils/currency'
+import { departmentMenus } from '../data/departmentNavigation'
 
-const catalogueCategories = Object.keys(categoryProductTypes).sort()
+const candleCategory = 'Scented Candles'
+const candleProductTypes = ['Jar Candle', 'Pillar Candle', 'Wax Melt', 'Candle Gift Set', 'Other Home Fragrance']
+const catalogueCategories = [...Object.keys(categoryProductTypes), candleCategory].sort()
+const productTypeLabels = Object.fromEntries(Object.values(departmentMenus).map(menu => [
+  menu.category,
+  Object.fromEntries([
+    ...menu.groups.flatMap(group => group.links.filter(([, , category]) => !category)),
+    ...menu.pictures.filter(([, , , material]) => !material),
+  ].filter(([, value]) => value).map(([label, value]) => [value, label])),
+]))
 const getCategoryLabel = category => category === 'Nails' ? 'Nails & Feet Care' : category
 
 const priceBreaks = {
@@ -59,6 +69,7 @@ const ProductsPage = () => {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const categoryRail = useRef(null)
   const previousRailTop = useRef(null)
+  const previousRailCategory = useRef(null)
 
   const category = searchParams.get('category') || ''
   const productType = searchParams.get('productType') || ''
@@ -71,24 +82,42 @@ const ProductsPage = () => {
   const priceRanges = getPriceRanges(market)
 
   useLayoutEffect(() => {
+    const rail = categoryRail.current
     const previousTop = previousRailTop.current
+    const categoryChanged = previousRailCategory.current !== category
     previousRailTop.current = null
-    if (previousTop === null || !categoryRail.current) return
+    previousRailCategory.current = category
+    if (!rail) return
 
-    // Keep the tapped tab in place when the new title wraps on narrow screens.
-    const shift = categoryRail.current.getBoundingClientRect().top - previousTop
-    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' })
+    if (categoryChanged) rail.scrollLeft = 0
+    const activeTab = rail.querySelector('[aria-pressed="true"]')
+    if (activeTab) {
+      const railBounds = rail.getBoundingClientRect()
+      const tabBounds = activeTab.getBoundingClientRect()
+      if (tabBounds.left < railBounds.left) rail.scrollLeft += tabBounds.left - railBounds.left
+      if (tabBounds.right > railBounds.right) rail.scrollLeft += tabBounds.right - railBounds.right
+    }
+
+    if (previousTop !== null) {
+      if (categoryChanged) activeTab?.focus({ preventScroll: true })
+      const shift = rail.getBoundingClientRect().top - previousTop
+      if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' })
+    }
   }, [category, productType])
 
-  const selectCategory = (value) => {
-    if (value !== category || productType) {
-      previousRailTop.current = categoryRail.current.getBoundingClientRect().top
-    }
+  const selectRailOption = (value) => {
+    if (category ? value === productType : !value && !productType) return
+    previousRailTop.current = categoryRail.current.getBoundingClientRect().top
     const next = new URLSearchParams(searchParams)
-    if (value) next.set('category', value)
-    else next.delete('category')
-    next.delete('productType')
-    if (value !== 'Jewellery') next.delete('material')
+    if (category) {
+      if (value) next.set('productType', value)
+      else next.delete('productType')
+    } else {
+      if (value) next.set('category', value)
+      else next.delete('category')
+      next.delete('productType')
+      next.delete('material')
+    }
     next.delete('page')
     setSearchParams(next, { state: { preserveScroll: true } })
   }
@@ -159,26 +188,30 @@ const ProductsPage = () => {
   const clearFilters = () => {
     setSearchDraft('')
     setMobileFiltersOpen(false)
-    if (brandRoute) {
+    if (brandRoute && !category) {
       navigate('/products')
       return
     }
-    setSearchParams(new URLSearchParams())
+    setSearchParams(new URLSearchParams(category ? { category } : {}))
   }
 
   const activeFilterCount = [
-    category,
     productType,
     material,
     query,
-    brand,
+    brandRoute && category ? '' : brand,
     priceRange !== 'all' ? priceRange : '',
   ].filter(Boolean).length
 
   const categoryLabel = getCategoryLabel(category)
   const availableProductTypes = [...new Set([
-    ...productTypesForCategory(category), ...(productType ? [productType] : []),
-  ])].sort((a, b) => a.localeCompare(b))
+    ...(category === candleCategory ? candleProductTypes : productTypesForCategory(category)),
+    ...(productType ? [productType] : []),
+  ])]
+  const railValue = category ? productType : ''
+  const railOptions = category ? availableProductTypes : catalogueCategories
+  const allOption = category ? `All ${categoryLabel.toLowerCase()}` : 'All beauty'
+  const typeLabel = item => productTypeLabels[category]?.[item] || item
   const pageTitle = brand || productType || categoryLabel || 'All beauty'
 
   return (
@@ -222,14 +255,14 @@ const ProductsPage = () => {
         </div>
       </header>
 
-      <nav ref={categoryRail} className='glory-category-rail' aria-label='Product categories'>
+      <nav ref={categoryRail} className='glory-category-rail' aria-label={category ? `${categoryLabel} product types` : 'Product categories'}>
         <div className='glory-catalog-shell'>
-          <button type='button' aria-pressed={!category} className={!category ? 'active' : ''} onClick={() => selectCategory('')}>
-            All beauty
+          <button type='button' aria-pressed={!railValue} className={!railValue ? 'active' : ''} onClick={() => selectRailOption('')}>
+            {allOption}
           </button>
-          {catalogueCategories.map(item => (
-            <button type='button' key={item} aria-pressed={category === item} className={category === item ? 'active' : ''} onClick={() => selectCategory(item)}>
-              {item}
+          {railOptions.map(item => (
+            <button type='button' key={item} aria-pressed={railValue === item} className={railValue === item ? 'active' : ''} onClick={() => selectRailOption(item)}>
+              {category ? typeLabel(item) : getCategoryLabel(item)}
             </button>
           ))}
         </div>
@@ -290,9 +323,9 @@ const ProductsPage = () => {
           {category && (
             <label>
               <span>Product type</span>
-              <select value={productType} onChange={event => updateParam('productType', event.target.value)}>
-                <option value=''>All {categoryLabel.toLowerCase()}</option>
-                {availableProductTypes.map(item => <option key={item} value={item}>{item}</option>)}
+              <select aria-label='Product type' value={productType} onChange={event => updateParam('productType', event.target.value)}>
+                <option value=''>{allOption}</option>
+                {availableProductTypes.map(item => <option key={item} value={item}>{typeLabel(item)}</option>)}
               </select>
             </label>
           )}

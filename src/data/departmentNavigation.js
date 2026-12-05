@@ -93,7 +93,7 @@ export const departmentMenus = {
   },
   'NAILS & FEET': {
     category: 'Nails',
-    editorialImage: 'home/nails-and-feet.webp',
+    editorialImage: 'editorial/nails-feet-spa.webp',
     groups: [
       {
         title: 'Nail care',

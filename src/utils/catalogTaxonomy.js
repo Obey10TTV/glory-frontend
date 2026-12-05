@@ -1,6 +1,6 @@
 export const categoryProductTypes = Object.freeze({
   'Skincare': [
-    'Cleanser', 'Toner', 'Serum', 'Moisturiser', 'Face Mask', 'SPF', 'Exfoliant', 'Eye Care',
+    'Cleanser', 'Toner', 'Serum', 'Face Oil', 'Spot Treatment', 'Moisturiser', 'Face Mask', 'SPF', 'Exfoliant', 'Eye Care',
     'Lip Care', 'Under-Eye Patches', 'Pimple Patches', 'Face Razor', 'Other Skincare'
   ],
   'Haircare': [
@@ -26,7 +26,7 @@ export const categoryProductTypes = Object.freeze({
   ],
   'Lashes': [
     'Strip Lashes', 'Individual Lashes', 'Lash Extension', 'Lash Adhesive', 'Lash Care',
-    'Cluster Lashes', 'Other Lashes'
+    'Cluster Lashes', 'Magnetic Lashes', 'Other Lashes'
   ],
   'Body Care': [
     'Body Wash', 'Body Lotion', 'Body Butter', 'Body Cream', 'Body Scrub', 'Deodorant',
@@ -34,15 +34,15 @@ export const categoryProductTypes = Object.freeze({
     'Other Body Care'
   ],
   'Body Liquid': [
-    'Body Oil', 'Body Mist', 'Bath Oil', 'Shower Oil', 'Other Body Liquid'
+    'Body Wash', 'Shower Gel', 'Body Oil', 'Body Mist', 'Bath Oil', 'Shower Oil', 'Other Body Liquid'
   ],
   'Fragrance': [
-    'Eau de Parfum', 'Eau de Toilette', 'Perfume Oil', 'Fragrance Mist', 'Gift Set',
+    'Perfume', 'Eau de Parfum', 'Eau de Toilette', 'Perfume Oil', 'Fragrance Mist', 'Gift Set',
     'Other Fragrance'
   ],
   Jewellery: ['Ring', 'Necklace', 'Chain', 'Bangle', 'Bracelet', 'Earring', 'Pendant', 'Anklet'],
   'Tools & Accessories': [
-    'Brush', 'Comb', 'Applicator', 'Beauty Device', 'Storage', 'Hair Tool', 'Other Tool'
+    'Brush', 'Comb', 'Applicator', 'Beauty Device', 'Gua Sha & Face Rollers', 'Storage', 'Hair Tool', 'Other Tool'
   ]
 })
 
