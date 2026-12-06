@@ -324,7 +324,7 @@
   font-size: 0.875rem !important;
 }
 
-.glory-home-v3 :is(.glory-home-section-heading-v3, .glory-home-motion-copy, .glory-home-seller-v3, .glory-footer-invite) h2 {
+.glory-home-v3 :is(.glory-home-section-heading-v3, .glory-home-motion-copy, .glory-home-seller-v3) h2 {
   max-width: 28ch;
   font-family: 'Inter', sans-serif;
   font-size: clamp(1.5rem, 2.75vw, 2.375rem);

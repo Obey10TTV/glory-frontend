@@ -7950,8 +7950,7 @@ button {
 .glory-home-stage-copy h1,
 .glory-home-section-heading-v3 h2,
 .glory-home-motion-copy h2,
-.glory-home-seller-v3 h2,
-.glory-footer-invite h2 {
+.glory-home-seller-v3 h2 {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 700;
   letter-spacing: 0;
@@ -8952,9 +8951,13 @@ button {
 }
 
 .glory-footer-invite h2 {
+  max-width: 28ch;
   margin-top: 7px;
-  font-size: 42px;
-  line-height: 0.98;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.5rem, 2.75vw, 2.375rem);
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.16;
 }
 
 .glory-footer-invite-link {
@@ -9410,10 +9413,6 @@ button {
     align-items: flex-start;
     flex-direction: column;
     gap: 22px;
-  }
-
-  .glory-footer-invite h2 {
-    font-size: 38px;
   }
 
   .glory-footer-invite-link {
