@@ -68,7 +68,7 @@
 .glory-seller-workspace .glory-seller-plan:has(> input[value='starter']) .glory-seller-plan-heading h3 {
   font-family: 'DM Sans', sans-serif;
 }
-.glory-seller-workspace .glory-seller-plan-heading em {
+.glory-seller-workspace .glory-seller-plan-current {
   background: #fff;
   color: var(--seller-ink);
   border: 1px solid var(--seller-line);

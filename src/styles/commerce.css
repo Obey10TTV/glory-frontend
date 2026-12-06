@@ -320,13 +320,15 @@
   border-radius: 8px;
 }
 
-.glory-page :is(button, .glory-navbar-action, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):focus-visible {
+.glory-page :is(button, .glory-navbar-action, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):not(:where(
+  .glory-market-dialog button, .glory-currency-badge, .glory-drawer-location
+)):focus-visible {
   outline: 2px solid var(--glory-button-pink);
   outline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :is(.glory-home-departments .glory-home-department, .glory-market-live-grid button):hover {
+  .glory-home-departments .glory-home-department:hover {
     --glory-choice-secondary: #fff;
     background-color: var(--glory-button-pink);
     border-color: var(--glory-button-pink);
@@ -336,7 +338,8 @@
   .glory-page :is(button, .glory-order-primary, .glory-mega-shop):not(:where(
     .glory-navbar-action, .glory-department-trigger, .glory-mobile-department-trigger,
     .glory-admin-navigation button, .glory-admin-account button, .glory-category-rail button,
-    .glory-home-story, .glory-home-department, .glory-market-live-grid button,
+    .glory-home-story, .glory-home-department,
+    .glory-market-dialog button, .glory-currency-badge, .glory-drawer-location,
     .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
     .glory-opening-slide-controls button, .glory-password-reset-links button
   )):not(:disabled):not([aria-disabled='true']):hover {
@@ -360,7 +363,7 @@
   .glory-seller-workspace .glory-seller-document-upload:hover:not(:has(input:disabled)) span { color: #111; }
 }
 
-:is(.glory-home-departments .glory-home-department, .glory-market-live-grid button):is(:focus-visible, :active) {
+.glory-home-departments .glory-home-department:is(:focus-visible, :active) {
   --glory-choice-secondary: #fff;
   background-color: var(--glory-button-pink-pressed);
   color: #fff;
@@ -369,7 +372,8 @@
 .glory-page :is(button, .glory-order-primary):not(:where(
   .glory-navbar-action, .glory-department-trigger, .glory-mobile-department-trigger,
   .glory-admin-navigation button, .glory-admin-account button, .glory-category-rail button,
-  .glory-home-story, .glory-home-department, .glory-market-live-grid button,
+  .glory-home-story, .glory-home-department,
+  .glory-market-dialog button, .glory-currency-badge, .glory-drawer-location,
   .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
   .glory-opening-slide-controls button, .glory-password-reset-links button
 )):not(:disabled):not([aria-disabled='true']):active {

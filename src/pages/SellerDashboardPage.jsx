@@ -1537,7 +1537,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                     <option key={value} value={value}>{label}</option>
                   ))}
                 </select>
-                {document?.note && <em>{document.note}</em>}
+                {document?.note && <span className='glory-seller-document-note'>{document.note}</span>}
                 <label className='glory-seller-document-upload'>
                   <span>{document?.status === 'rejected' ? 'Upload replacement' : document ? 'Replace document' : 'Choose document'}</span>
                   <input
@@ -1934,7 +1934,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                         onChange={() => { setChosenPlanCode(plan.code); setPlanError('') }} />
                       <div className='glory-seller-plan-heading'>
                         <h3>{plan.label}</h3>
-                        {isCurrent && <em>Current</em>}
+                        {isCurrent && <span className='glory-seller-plan-current'>Current</span>}
                       </div>
                       <div className='glory-seller-plan-price'>
                         <strong>{plan.feeMinor ? formatMinorCurrency(plan.feeMinor, plan.currency) : 'Free'}</strong>

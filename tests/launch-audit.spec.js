@@ -891,10 +891,9 @@ test('hover keeps home card copy and country currencies readable', async ({ page
   await page.goto('/ca', { waitUntil: 'domcontentloaded' })
   test.skip(!(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)), 'Hover requires a mouse')
 
-  const category = page.locator('.glory-home-department').first()
+  const category = page.locator('.glory-home-category-track a').first()
   await category.hover()
-  await expect(category).toHaveCSS('background-color', 'rgb(158, 40, 87)')
-  await expect(category.locator('small')).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(category.locator('.glory-home-category-media')).toHaveCSS('outline-color', 'rgb(166, 58, 100)')
 
   const lightStory = page.locator('.glory-home-story.is-paper')
   await lightStory.hover()
@@ -902,13 +901,16 @@ test('hover keeps home card copy and country currencies readable', async ({ page
   await expect(lightStory.locator('small')).toHaveCSS('color', 'rgb(23, 21, 20)')
   await expect(lightStory.locator('b')).toHaveCSS('background-color', 'rgb(158, 40, 87)')
 
-  await page.getByRole('button', { name: /Change marketplace. Current marketplace Canada/ }).click()
+  const trigger = page.getByRole('button', { name: /Change marketplace. Current marketplace Canada/ })
+  await trigger.hover()
+  await expect(trigger).toHaveCSS('background-color', 'rgb(240, 239, 238)')
+  await trigger.click()
   const picker = page.getByRole('dialog', { name: 'Choose your marketplace' })
   for (const currency of ['GBP', 'USD', 'CAD']) {
     const country = picker.getByRole('button', { name: new RegExp(currency) })
     await country.hover()
-    await expect(country).toHaveCSS('background-color', 'rgb(158, 40, 87)')
-    await expect(country.locator('small')).toHaveCSS('color', 'rgb(255, 255, 255)')
+    await expect(country).toHaveCSS('background-color', 'rgb(240, 239, 238)')
+    await expect(country.locator('small')).toHaveCSS('color', 'rgb(107, 83, 93)')
   }
 })
 
