@@ -8,8 +8,29 @@
 }
 
 .glory-category-rail button {
+  isolation: isolate;
   font-size: 0.875rem;
   white-space: nowrap;
+}
+
+.glory-category-rail button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8px 4px;
+  border-radius: 4px;
+  pointer-events: none;
+  content: '';
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glory-category-rail button:hover::before { background-color: #f0efee; }
+}
+
+.glory-category-rail button:active::before { background-color: #e8e7e6; }
+
+.glory-page .glory-category-rail button:focus-visible {
+  outline: 2px solid #77736f;
+  outline-offset: -4px;
 }
 
 .glory-category-rail button::after { bottom: 0; }
@@ -314,7 +335,7 @@
 
   .glory-page :is(button, .glory-order-primary, .glory-mega-shop):not(:where(
     .glory-navbar-action, .glory-department-trigger, .glory-mobile-department-trigger,
-  .glory-admin-navigation button, .glory-admin-account button,
+    .glory-admin-navigation button, .glory-admin-account button, .glory-category-rail button,
     .glory-home-story, .glory-home-department, .glory-market-live-grid button,
     .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
     .glory-opening-slide-controls button, .glory-password-reset-links button
@@ -347,7 +368,7 @@
 
 .glory-page :is(button, .glory-order-primary):not(:where(
   .glory-navbar-action, .glory-department-trigger, .glory-mobile-department-trigger,
-  .glory-admin-navigation button, .glory-admin-account button,
+  .glory-admin-navigation button, .glory-admin-account button, .glory-category-rail button,
   .glory-home-story, .glory-home-department, .glory-market-live-grid button,
   .glory-listing-report, .glory-footer-cookie-settings, .glory-review-card-footer button,
   .glory-opening-slide-controls button, .glory-password-reset-links button
