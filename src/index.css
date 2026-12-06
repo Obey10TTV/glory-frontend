@@ -10727,7 +10727,7 @@ button {
 }
 
 .glory-about-global .glory-about-hero-layer { background: rgba(22, 18, 20, 0.64); }
-.glory-about-global .glory-about-hero-title { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; }
+.glory-about-global .glory-about-hero-title { font-weight: 700; }
 .glory-about-global .glory-about-card { border-radius: 6px; }
 
 .glory-about-regions {
@@ -10744,7 +10744,7 @@ button {
 .glory-about-trust h2 {
   margin: 0 0 18px;
   color: #1b1819;
-  font: 700 clamp(34px, 4.5vw, 56px)/1.05 'Cormorant Garamond', Georgia, serif;
+  font: 700 clamp(30px, 4vw, 42px)/1.16 'Inter', sans-serif;
   letter-spacing: 0;
 }
 .glory-about-regions-copy > p:last-child,
