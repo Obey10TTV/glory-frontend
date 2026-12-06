@@ -43,6 +43,10 @@ const LoginPage = () => {
 
   const finishLogin = (data) => {
     login(data)
+    if (data.verificationReviewerAccount) {
+      navigate('/admin/verification', { replace: true })
+      return
+    }
     const selection = readAdvertisingSelection(searchParams)
     const returnPath = typeof state?.from === 'string' && (
       state.from.startsWith('/payment/verify?') || /^\/seller\/(?:setup|onboarding)(?:\?|$)/.test(state.from)

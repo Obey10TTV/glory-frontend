@@ -220,6 +220,10 @@ export const openSellerBillingPortal = (action) => API.post('/stripe/seller/subs
 export const initializeSellerPayouts = () => API.post('/stripe/connect/onboard')
 
 // ADMIN
+export const getVerificationMarkets = signal => API.get('/admin/verification/access', { signal })
+export const getVerificationQueue = (market, params, signal) => API.get(
+  `/admin/verification/${encodeURIComponent(market)}/sellers`, { params, signal }
+)
 export const getAdminStats = () => API.get('/admin/stats')
 export const getAllUsers = () => API.get('/admin/users')
 export const getAllOrders = () => API.get('/admin/orders')
@@ -243,5 +247,11 @@ export const getAdminReviews = (params) => API.get('/reviews/admin', { params })
 export const updateAdminReview = (id, data) => API.put(`/reviews/admin/${id}`, data)
 export const getAdminPromotions = (params) => API.get('/admin/promotions', { params })
 export const reviewPromotionCreative = (id, data) => API.put(`/admin/promotions/${id}/creative-review`, data)
+
+export const getAdminAccessCapability = signal => API.get('/admin/access/capability', { signal })
+export const findAdminAccessAccount = email => API.post('/admin/access/account/lookup', { email })
+export const updateAdminAccess = (scope, grant, data) => grant
+  ? API.put('/admin/access/' + scope, data)
+  : API.delete('/admin/access/' + scope, { data })
 
 export default API

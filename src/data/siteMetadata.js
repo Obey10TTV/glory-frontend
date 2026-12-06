@@ -32,6 +32,8 @@ export const sitePages = {
   '/order-confirmation': privatePage('Order Confirmation', 'View the payment confirmation for your Glory order.'),
   '/account': privatePage('Your Account', 'Manage your Glory account.'),
   '/admin': privatePage('Admin Dashboard', 'Manage Glory marketplace operations.'),
+  '/admin/access': privatePage('Admin Access', 'Manage administrative roles for Glory.'),
+  '/admin/verification': privatePage('Verification Workspace', 'Access verification records for assigned Glory marketplaces.'),
   '/seller': privatePage('Seller Dashboard', 'Manage your products, storefront and promotions.'),
   '/seller/setup': privatePage('Seller Setup', 'Start selling from your existing Glory account.'),
   '/seller/onboarding': privatePage('Seller Onboarding', 'Complete seller verification for your Glory account.'),

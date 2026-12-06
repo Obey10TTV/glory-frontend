@@ -25,6 +25,8 @@
   margin-bottom: 28px;
 }
 
+.glory-admin-heading .glory-admin-access-link { margin-top: 12px; }
+
 .glory-admin-heading h1 {
   margin: 0;
   font: 750 clamp(1.65rem, 3vw, 2.25rem)/1.12 'Inter', sans-serif;

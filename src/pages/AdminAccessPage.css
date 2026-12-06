@@ -1,0 +1,15 @@
+.glory-admin-access { max-width: 920px; padding-block: 32px 60px; }
+.glory-admin-access > a { color: #842f55; text-decoration: underline; text-underline-offset: 3px; }
+.glory-admin-access h1 { margin: 16px 0 20px; }
+.glory-admin-access h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
+.glory-admin-access h3 { font-size: 1rem; }
+.glory-admin-access-panel { display: grid; gap: 12px; padding: clamp(16px, 4vw, 24px); margin-bottom: 16px; }
+.glory-admin-access-section { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid #e5e0e2; }
+.glory-admin-access-row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.glory-admin-access-row input { flex: 1 1 230px; min-width: 0; }
+.glory-admin-access-row label { display: grid; gap: 5px; }
+.glory-admin-access-row :is(input, select) { min-height: 44px; padding: 9px 12px; border-radius: 6px; border: 1px solid #c6bdc1; font: inherit; }
+.glory-admin-access :is(.glory-btn, .glory-secondary-button) { border-radius: 6px; padding-inline: 14px; }
+.glory-admin-access-section > button { justify-self: start; }
+.glory-admin-access-grants { display: grid; list-style: none; padding: 0; }
+.glory-admin-access-grants li { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 0; }

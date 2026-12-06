@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
@@ -10,6 +10,7 @@ import {
   backfillProductImages,
   deleteAdminProduct,
   deleteUser,
+  getAdminAccessCapability,
   getAdminAudit,
   getAdminListingReports,
   getAdminReviews,
@@ -101,6 +102,7 @@ const adminTabs = [
 const AdminDashboardPage = () => {
   const navigate = useNavigate()
   const { user } = useUser()
+  const [canManageAccess, setCanManageAccess] = useState(false)
   const [stats, setStats] = useState(null)
   const [users, setUsers] = useState([])
   const [orders, setOrders] = useState([])
@@ -143,6 +145,15 @@ const AdminDashboardPage = () => {
     if (!user.isAdmin) return navigate('/')
     fetchData()
   }, [user, navigate, fetchData])
+
+  useEffect(() => {
+    if (!user?.isAdmin) return undefined
+    const controller = new AbortController()
+    getAdminAccessCapability(controller.signal)
+      .then(({ data }) => setCanManageAccess(data.canManage === true))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [user?.isAdmin])
 
   const refreshAfter = async (message) => {
     setSuccess(message)
@@ -416,6 +427,7 @@ const AdminDashboardPage = () => {
         <header className='glory-admin-heading'>
           <div>
             <h1>Admin operations</h1>
+            {canManageAccess && <Link className='glory-secondary-button glory-admin-access-link' to='/admin/access'>Manage admin access</Link>}
           </div>
           <p className='glory-admin-pending'>
             <strong>{pendingProducts.length}</strong> listings pending <span aria-hidden='true'>·</span> <strong>{openReports.length}</strong> open reports
