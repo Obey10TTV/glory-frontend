@@ -593,6 +593,30 @@ test('rejected seller evidence opens the replacement step and blocks resubmissio
   await expect(page.getByRole('button', { name: 'Submit for verification' })).toBeDisabled()
 })
 
+test('about page uses the same department menu typography and spacing', async ({ page, baseURL }, testInfo) => {
+  const mobile = testInfo.project.name.includes('webkit')
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await installMocks(page)
+  await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1280, height: 850 })
+  await page.goto('/about', { waitUntil: 'commit' })
+
+  const panel = page.locator(mobile ? '.glory-mobile-department-panel' : '.glory-desktop-department-panel')
+  if (mobile) {
+    await page.getByRole('button', { name: 'Open navigation menu' }).click()
+    await page.getByRole('button', { name: 'Show haircare product types' }).click()
+  } else {
+    await page.locator('.glory-navbar').getByRole('link', { name: 'HAIRCARE', exact: true }).hover()
+  }
+
+  const shampoos = panel.getByRole('link', { name: 'Shampoos', exact: true })
+  const hairOils = panel.getByRole('link', { name: 'Hair oils', exact: true })
+  await expect(shampoos).toHaveCSS('font-size', '14px')
+  await expect(shampoos).toHaveCSS('padding-top', '7px')
+  await expect(hairOils).toHaveCSS('font-size', '14px')
+  await expect(hairOils).toHaveCSS('display', 'flex')
+  await expect(hairOils).toHaveCSS('align-items', 'center')
+})
+
 test('department dropdown photos share the Jewellery frame width', async ({ page }) => {
   await installMocks(page)
   await page.setViewportSize({ width: 1280, height: 850 })
