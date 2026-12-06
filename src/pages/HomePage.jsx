@@ -390,9 +390,7 @@ const HomePage = () => {
         <section className='glory-seller-band' aria-labelledby='glory-seller-band-title'>
           <div className='glory-home-shell-v3'>
             <div className='glory-seller-band-copy'>
-              <span className='glory-home-kicker'>For beauty brands</span>
               <h2 id='glory-seller-band-title'>Build your next chapter on Glory.</h2>
-              <p>Open your storefront, submit products for review and reach beauty shoppers in {market.name}.</p>
               <div className='glory-seller-band-actions'>
                 <Link to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
               </div>
