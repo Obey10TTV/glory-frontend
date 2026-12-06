@@ -763,7 +763,7 @@ const documentLabels = {
 
 const formatAdminLabel = value => value.replaceAll('_', ' ').replace(/^./, character => character.toUpperCase())
 
-const SellerDocuments = ({ account, documents, onOpen, onReview }) => {
+const SellerDocuments = ({ account, documents, canReview, onOpen, onReview }) => {
   const [reviewing, setReviewing] = useState('')
   const pending = documents.filter(document => document.status === 'pending').length
 
@@ -797,12 +797,12 @@ const SellerDocuments = ({ account, documents, onOpen, onReview }) => {
               </button>
               <span className='glory-admin-status' data-status={state}>{formatAdminLabel(state)}</span>
               <div className='glory-admin-document-actions'>
-                {state === 'pending' && (
+                {canReview && state === 'pending' && (
                   <button type='button' aria-label={`Approve ${name}`} disabled={Boolean(reviewing)} onClick={() => review(document, 'approved')}>
                     <FiCheckCircle aria-hidden='true' /> Approve
                   </button>
                 )}
-                {state !== 'rejected' && (
+                {canReview && state !== 'rejected' && (
                   <button type='button' aria-label={`Reject ${name}`} disabled={Boolean(reviewing)} onClick={() => review(document, 'rejected')}>
                     <FiXCircle aria-hidden='true' /> Reject
                   </button>
@@ -856,7 +856,7 @@ const AccountsList = ({ users, orders, products, currentUserId, onDelete, onMake
             )}
           </div>
           {sellerProfile?.documents?.length > 0 && (
-            <SellerDocuments account={account} documents={sellerProfile.documents} onOpen={onOpenDocument} onReview={onDocumentStatus} />
+            <SellerDocuments account={account} documents={sellerProfile.documents} canReview={account._id !== currentUserId} onOpen={onOpenDocument} onReview={onDocumentStatus} />
           )}
         </article>
       )
