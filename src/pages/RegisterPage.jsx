@@ -554,7 +554,6 @@ const AccountTypeButton = ({ active, icon, title, text, onClick }) => (
       <strong>{title}</strong>
       <small>{text}</small>
     </span>
-    <span className='glory-signup-account-indicator' aria-hidden='true'>{active && <FiCheck size={13} />}</span>
   </button>
 )
 
