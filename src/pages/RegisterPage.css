@@ -1,8 +1,39 @@
-.glory-register-page {
-  --signup-ink: #30232a;
-  --signup-muted: #665761;
-  --signup-accent: #8b3958;
-  --signup-border: #d2c5cb;
+.glory-auth-page.glory-register-page {
+  --signup-ink: #1d1d1c;
+  --signup-muted: #575754;
+  --signup-border: #d2d1cc;
+  display: flex;
+  align-items: center !important;
+  justify-content: center;
+  padding: 32px 16px;
+  background: #f5f4f0 !important;
+}
+
+.glory-register-page .glory-auth-card.glory-register-card {
+  width: 100%;
+  max-width: 420px !important;
+  min-height: 0;
+  padding: 30px clamp(18px, 6vw, 32px);
+  border: 1px solid #e1dfd8 !important;
+  border-radius: 12px !important;
+  background: #fff;
+  box-shadow: 0 12px 36px rgb(34 31 25 / 8%);
+}
+
+.glory-register-page :is(button, a):focus-visible {
+  outline: 2px solid var(--signup-ink);
+  outline-offset: 3px;
+}
+
+.glory-register-page .glory-btn {
+  border-radius: 8px;
+}
+
+.glory-register-page .glory-btn:enabled:hover {
+  background: #333331;
+  border-color: #333331;
+  color: #fff;
+  transform: none;
 }
 
 .glory-signup-steps {
@@ -19,7 +50,7 @@
   align-items: center;
   gap: 7px;
   padding: 0 0 9px;
-  border-bottom: 2px solid #e9e0e4;
+  border-bottom: 1px solid #e5e4df;
   color: var(--signup-muted);
   font-size: 13px;
   font-weight: 600;
@@ -27,7 +58,7 @@
 
 .glory-signup-steps li[aria-current='step'],
 .glory-signup-steps li.is-complete {
-  border-color: var(--signup-accent);
+  border-color: var(--signup-ink);
   color: var(--signup-ink);
 }
 
@@ -38,13 +69,13 @@
   height: 22px;
   place-items: center;
   border-radius: 50%;
-  background: #f3ecf0;
-  color: #5d4451;
+  background: #eeede8;
+  color: var(--signup-muted);
   font-size: 12px;
 }
 
 .glory-signup-steps li[aria-current='step'] > span {
-  background: var(--signup-accent);
+  background: var(--signup-ink);
   color: white;
 }
 
@@ -63,18 +94,17 @@
 
 .glory-signup-account-types {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .glory-signup-account-types .glory-register-account-type {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 62px;
-  padding: 9px 10px;
+  min-height: 48px;
+  padding: 8px 10px;
   border: 1px solid var(--signup-border);
-  border-radius: 10px;
+  border-radius: 7px;
   background: white;
   color: var(--signup-ink);
   text-align: left;
@@ -82,15 +112,32 @@
 
 .glory-signup-account-types .glory-register-account-type:hover,
 .glory-signup-account-types .glory-register-account-type[aria-pressed='true'] {
-  border-color: var(--signup-accent);
-  background: #faf0f4;
+  border-color: var(--signup-ink);
+  background: #f1f0ec;
 }
 
 .glory-signup-account-icon {
   display: grid;
   flex: 0 0 25px;
   place-items: center;
-  color: var(--signup-accent);
+  color: var(--signup-ink);
+}
+
+.glory-signup-account-indicator {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: auto;
+  flex: none;
+  border: 1px solid var(--signup-border);
+  border-radius: 50%;
+}
+
+.glory-register-account-type[aria-pressed='true'] .glory-signup-account-indicator {
+  background: var(--signup-ink);
+  border-color: var(--signup-ink);
+  color: #fff;
 }
 
 .glory-register-account-type strong,
@@ -121,19 +168,19 @@
   padding: 10px 13px;
   border: 1px solid var(--signup-border);
   border-radius: 9px;
-  background: #fdfbfc;
+  background: #fff;
   color: var(--signup-ink);
   font: inherit;
   font-size: 16px;
   line-height: 1.3;
 }
 
-.glory-signup-input::placeholder { color: #796a72; }
+.glory-signup-input::placeholder { color: #696965; }
 
 .glory-register-page .glory-signup-input:focus {
-  outline: 2px solid var(--signup-accent);
+  outline: 2px solid var(--signup-ink);
   outline-offset: 1px;
-  border-color: var(--signup-accent);
+  border-color: var(--signup-ink);
   background: #fff;
 }
 
@@ -153,10 +200,10 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #634754;
+  color: var(--signup-muted);
 }
 
-.glory-signup-password > button:hover { color: var(--signup-accent); }
+.glory-signup-password > button:hover { color: var(--signup-ink); }
 
 .glory-signup-help {
   margin: 0;
@@ -195,13 +242,14 @@
   font-weight: 650;
 }
 
-.glory-signup-back:hover { background: #faf0f4; }
+.glory-signup-back:hover { background: #f1f0ec; }
 .glory-signup-controls .glory-signup-submit { flex: 1; }
 
 .glory-signup-footer {
   margin: 18px 0 0;
-  padding-top: 13px;
-  border-top: 1px solid #e9e0e4;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #fcf3f6;
   color: var(--signup-muted);
   text-align: center;
   font-size: 13px;
@@ -209,7 +257,7 @@
 
 .glory-signup-footer a,
 .glory-signup-email-note a {
-  color: var(--signup-accent);
+  color: var(--signup-ink);
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -223,8 +271,4 @@
 .glory-signup-identity {
   display: grid;
   gap: 12px;
-}
-
-@media (min-width: 700px) {
-  .glory-signup-identity { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

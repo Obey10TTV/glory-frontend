@@ -181,7 +181,7 @@ export const NIGERIA_MARKET = {
   currency: 'NGN', currencyName: 'Nigerian naira', flag: '🇳🇬', billingProvider: 'none',
   announcement: 'HOW FAR, NAIJA? WELCOME TO GLORY',
   deliveryCopy: 'Delivery availability varies by listing',
-  openingArt: 'nigeria/hero',
+  openingArt: 'nigeria/hero-naija',
   hero: { media: '/images/home/nigeria/edit-ritual.webp' }
 }
 

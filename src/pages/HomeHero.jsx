@@ -25,6 +25,7 @@ export default function HomeHero({ market, campaigns = noCampaigns }) {
             <img src={'/images/home/' + art + '.webp'} alt='' width={market.code === 'NG' ? 1760 : 1672} height={market.code === 'NG' ? 880 : 941} fetchPriority='high' />
           </picture>
           <div className='glory-opening-copy'>
+            {market.code === 'NG' && <span className='glory-nigeria-hero-label'>Naija</span>}
             <h1 id='glory-opening-title'>GLORY.</h1>
             <div className='glory-opening-actions'>
               <Link to='/brands'>Shop Brands</Link>

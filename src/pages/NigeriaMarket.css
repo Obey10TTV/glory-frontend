@@ -15,6 +15,18 @@
   background: linear-gradient(180deg, #10172512 25%, #101725b8 100%);
 }
 
+.glory-home-v3[data-market='ng'] .glory-nigeria-hero-label {
+  display: inline-block;
+  margin-bottom: clamp(12px, 2vw, 24px);
+  color: #fff1cb;
+  font: normal 700 clamp(1.6rem, 3.2vw, 3.25rem) / 1 'Bodoni Moda', Georgia, serif;
+  text-decoration-line: underline;
+  text-decoration-style: double;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.13em;
+  text-shadow: 0 1px 6px #15180ddd;
+}
+
 .glory-home-v3[data-market='ng'] .glory-opening-actions a:first-child {
   background: var(--nigeria-peach);
   border-color: var(--nigeria-peach);

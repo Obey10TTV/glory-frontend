@@ -265,8 +265,8 @@ const RegisterPage = () => {
     || (pendingVerification?.type === '2fa' && /^[A-F0-9]{6}-[A-F0-9]{6}$/.test(otp))
 
   return (
-    <main className='glory-auth-page glory-register-page' style={pageStyle}>
-      <div className='glory-auth-card glory-register-card' style={cardStyle}>
+    <main className='glory-auth-page glory-register-page'>
+      <div className='glory-auth-card glory-register-card'>
         <div style={{ textAlign: 'center', marginBottom: '8px' }}>
           <Link to='/' className='glory-auth-wordmark'>
             GLORY.
@@ -554,6 +554,7 @@ const AccountTypeButton = ({ active, icon, title, text, onClick }) => (
       <strong>{title}</strong>
       <small>{text}</small>
     </span>
+    <span className='glory-signup-account-indicator' aria-hidden='true'>{active && <FiCheck size={13} />}</span>
   </button>
 )
 
@@ -593,23 +594,6 @@ const Divider = ({ text, extraStyle = {} }) => (
     <div style={{ flex: 1, height: '0.5px', background: '#eee' }} />
   </div>
 )
-
-const pageStyle = {
-  minHeight: '100dvh',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: '40px 20px'
-}
-
-const cardStyle = {
-  background: '#fff',
-  borderRadius: '12px',
-  padding: '32px clamp(20px, 5vw, 36px)',
-  width: '100%',
-  maxWidth: '440px',
-  border: '1px solid #e8dfdb'
-}
 
 const subtitleStyle = {
   textAlign: 'center',
