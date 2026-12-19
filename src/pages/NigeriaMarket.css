@@ -1,0 +1,189 @@
+.glory-home-v3[data-market='ng'],
+.glory-brands-page[data-market='ng'] {
+  --nigeria-ink: #162542;
+  --nigeria-blue: #213c72;
+  --nigeria-paper: #fbf6ed;
+  --nigeria-peach: #f3c4a2;
+  --nigeria-gutter: clamp(16px, 4vw, 64px);
+}
+
+.glory-home-v3[data-market='ng'] .glory-opening-hero {
+  background: var(--nigeria-ink);
+}
+
+.glory-home-v3[data-market='ng'] .glory-opening-hero::before {
+  background: linear-gradient(180deg, #10172512 25%, #101725b8 100%);
+}
+
+.glory-home-v3[data-market='ng'] .glory-opening-actions a:first-child {
+  background: var(--nigeria-peach);
+  border-color: var(--nigeria-peach);
+  color: var(--nigeria-ink);
+}
+
+.glory-home-v3[data-market='ng'] .glory-opening-actions a:nth-child(2) {
+  background: var(--nigeria-ink);
+}
+
+.glory-home-v3[data-market='ng'] .glory-opening-actions a:is(:hover, :focus-visible) {
+  background: #f9dfc8;
+  border-color: #f9dfc8;
+  color: var(--nigeria-ink);
+}
+
+.glory-home-v3 .glory-home-categories.is-nigeria {
+  padding-block: clamp(24px, 5vw, 72px);
+  background: var(--nigeria-paper);
+}
+
+.glory-home-categories.is-nigeria .glory-home-category-track {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.8vw, 26px);
+  padding-inline: var(--nigeria-gutter);
+}
+
+.glory-home-categories.is-nigeria .glory-home-category-track a:nth-child(-n+2) {
+  grid-column: span 2;
+}
+
+.glory-home-categories.is-nigeria .glory-home-category-media {
+  border-radius: 4px;
+  aspect-ratio: 4 / 3;
+}
+
+.glory-home-categories.is-nigeria .glory-home-category-track a:nth-child(-n+2) .glory-home-category-media {
+  aspect-ratio: 16 / 8;
+}
+
+.glory-home-categories.is-nigeria .glory-home-category-name {
+  color: var(--nigeria-ink);
+  min-height: 44px;
+  padding: 6px 2px;
+}
+
+.glory-home-categories.is-nigeria a:hover .glory-home-category-name,
+.glory-nigeria-brand-categories a:hover span {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.glory-home-v3[data-market='ng'] .glory-home-new-in { background: #eaf0fa; }
+.glory-home-v3[data-market='ng'] .glory-home-stories { background: #fff; }
+
+.glory-home-v3[data-market='ng'] .glory-home-motion-copy,
+.glory-home-v3[data-market='ng'] .glory-seller-band {
+  background: var(--nigeria-blue);
+  color: #fff;
+}
+
+.glory-home-v3[data-market='ng'] .glory-seller-band-copy h2 {
+  color: #fff;
+}
+
+.glory-home-v3[data-market='ng'] .glory-seller-band-actions a {
+  color: var(--nigeria-ink);
+  background: var(--nigeria-peach);
+  border-color: var(--nigeria-peach);
+}
+
+.glory-home-v3[data-market='ng'] .glory-seller-band-actions a:is(:hover, :focus-visible) {
+  color: var(--nigeria-ink);
+  background: #f9dfc8;
+  border-color: #f9dfc8;
+}
+
+.glory-nigeria-brands {
+  padding: clamp(20px, 3vw, 48px) var(--nigeria-gutter);
+  color: var(--nigeria-ink);
+  background: var(--nigeria-paper);
+}
+
+.glory-nigeria-brands h1 {
+  margin: 0 0 16px;
+  font: 750 clamp(1.35rem, 2.75vw, 2.2rem) / 1.15 var(--glory-font-body, sans-serif);
+}
+
+.glory-nigeria-brand-categories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 24px);
+}
+
+.glory-nigeria-brand-categories a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.glory-nigeria-brand-categories img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.glory-nigeria-brand-categories span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 2px;
+  font-weight: 700;
+}
+
+.glory-nigeria-brand-categories svg {
+  flex: none;
+}
+
+@media (max-width: 680px) {
+  .glory-home-categories.is-nigeria .glory-home-category-track,
+  .glory-nigeria-brand-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .glory-home-categories.is-nigeria .glory-home-category-track a:nth-child(2) {
+    grid-column: auto;
+  }
+
+  .glory-home-categories.is-nigeria .glory-home-category-track a:nth-child(2) .glory-home-category-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .glory-home-categories.is-nigeria .glory-home-category-track a:last-child {
+    grid-column: span 2;
+  }
+
+  .glory-home-categories.is-nigeria .glory-home-category-track a:last-child .glory-home-category-media {
+    aspect-ratio: 16 / 7;
+  }
+}
+
+
+.glory-catalog-v2[data-market='ng'] .glory-catalog-hero { background: #eaf0fa; }
+.glory-catalog-v2[data-market='ng'] .glory-catalog-label { color: #213c72; }
+
+@media (max-width: 760px) {
+  .glory-home-v3[data-market='ng'] .glory-opening-hero {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .glory-home-v3[data-market='ng'] .glory-opening-hero::before {
+    display: none;
+  }
+
+  .glory-home-v3[data-market='ng'] .glory-opening-hero > picture {
+    position: static;
+    display: block;
+    z-index: auto;
+    height: auto;
+    aspect-ratio: 5 / 3;
+  }
+
+  .glory-home-v3[data-market='ng'] .glory-opening-copy {
+    padding: 18px 12px 24px;
+  }
+}
+

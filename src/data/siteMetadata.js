@@ -15,7 +15,7 @@ export const sitePages = {
   ...Object.fromEntries(Object.entries(infoPages).map(([slug, content]) => [
     '/' + slug, page(content.title.replace(/\.$/, ''), content.intro)
   ])),
-  '/': page('Independent Beauty Marketplace', 'Discover beauty products and independent sellers in the UK, US and Canada.'),
+  '/': page('Independent Beauty Marketplace', 'Discover beauty products and independent sellers across Glory’s local marketplaces.'),
   ...Object.fromEntries(Object.values(ACTIVE_MARKETS).map(market => ['/' + market.slug, homePage(market)])),
   '/products': page('Shop Beauty', 'Shop skincare, makeup, haircare, fragrance and beauty essentials from reviewed independent sellers.'),
   '/brands-coming-soon': privatePage('Storefront Coming Soon', 'Discover more Glory storefronts as they open.'),
@@ -71,7 +71,7 @@ export const storefrontMetadata = name => page(name, `Browse beauty products fro
 export function canonicalFor(pathname, search = '', origin = siteOrigin) {
   const url = new URL(pathname, origin)
   const market = new URLSearchParams(search).get('market')
-  if (pathname.startsWith('/storefront/') && Object.hasOwn(ACTIVE_MARKETS, market)) url.searchParams.set('market', market)
+  if (pathname.startsWith('/storefront/') && (market === 'NG' || Object.hasOwn(ACTIVE_MARKETS, market))) url.searchParams.set('market', market)
   return url.href
 }
 

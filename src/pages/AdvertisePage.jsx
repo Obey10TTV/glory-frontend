@@ -6,7 +6,7 @@ import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import { useMarket } from '../context/MarketContext'
 import { useUser } from '../context/UserContext'
-import { ACTIVE_MARKETS, getMarket } from '../data/markets'
+import { getMarket } from '../data/markets'
 import { advertisingBuilderPath } from '../utils/advertising'
 import { formatMinorCurrency } from '../utils/currency'
 import './AdvertisePage.css'
@@ -18,19 +18,20 @@ const groups = [
 ]
 
 export default function AdvertisePage() {
-  const { market: currentMarket } = useMarket()
+  const { market: currentMarket, markets } = useMarket()
   const { user } = useUser()
   const [params, setParams] = useSearchParams()
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const requestedCode = params.get('market')
-  const requestedMarket = Object.hasOwn(ACTIVE_MARKETS, requestedCode) ? ACTIVE_MARKETS[requestedCode] : currentMarket
+  const requestedMarket = markets.find(item => item.code === requestedCode) || currentMarket
   const market = user?.isSeller
     ? getMarket(user.sellerProfile?.marketCode)
     : requestedMarket
   const marketCode = market.code
+  const isNigeria = marketCode === 'NG'
   const pricing = result?.marketCode === marketCode ? result : null
-  const start = campaign => advertisingBuilderPath({ campaign, market: marketCode })
+  const start = campaign => isNigeria ? '/seller/storefront-builder' : advertisingBuilderPath({ campaign, market: marketCode })
 
   useEffect(() => {
     let active = true
@@ -47,34 +48,34 @@ export default function AdvertisePage() {
         <header className='glory-editorial-split'>
           <div className='glory-editorial-copy'>
             <h1 className='glory-advertise-title'>Advertise on Glory</h1>
-            <p>Give shoppers a direct route from the homepage and Shop Brands to your own Glory storefront.</p>
+            <p>{isNigeria ? 'Paid campaigns are unavailable in Nigeria. You can build a storefront and submit listings on the free Starter plan.' : 'Give shoppers a direct route from the homepage and Shop Brands to your own Glory storefront.'}</p>
             <Link className='glory-editorial-action' to={start('choose')}>Build your storefront <FiArrowRight aria-hidden='true' /></Link>
           </div>
-          <img className='glory-editorial-photo' src='/images/home/us-colour-panels-hero.webp' alt='' width='1920' height='819' />
+          <img className='glory-editorial-photo' src={isNigeria ? '/images/home/nigeria/seller.webp' : '/images/home/us-colour-panels-hero.webp'} alt='' width='1920' height='819' />
         </header>
 
         <section aria-labelledby='advertising-placements-title'>
           <div className='glory-advertise-placement-heading'>
             <div>
-              <h2 id='advertising-placements-title'>Choose a placement</h2>
-              <p>Prices are for one fixed-length campaign in your seller marketplace. Campaigns end automatically.</p>
+              <h2 id='advertising-placements-title'>{isNigeria ? 'Campaign availability' : 'Choose a placement'}</h2>
+              {!isNigeria && <p>Prices are for one fixed-length campaign in your seller marketplace. Campaigns end automatically.</p>}
             </div>
             {user?.isSeller
               ? <span>{market.name} · {market.currency}</span>
               : <label>Marketplace
                 <span className='glory-advertise-market-select'>
                   <select value={marketCode} onChange={event => setParams({ market: event.target.value }, { replace: true, state: { preserveScroll: true } })}>
-                    {Object.values(ACTIVE_MARKETS).map(item => <option key={item.code} value={item.code}>{item.name} · {item.currency}</option>)}
+                    {markets.map(item => <option key={item.code} value={item.code}>{item.name} · {item.currency}</option>)}
                   </select>
                   <FiChevronDown aria-hidden='true' size={17} />
                 </span>
               </label>}
           </div>
 
-          {!pricing && <p role='status'>Loading campaign prices…</p>}
+          {!isNigeria && !pricing && <p role='status'>Loading campaign prices…</p>}
           {pricing?.error && <p role='alert'>Campaign prices could not be loaded. <button type='button' onClick={() => { setResult(null); setAttempt(value => value + 1) }}>Try again</button></p>}
-          {pricing?.data && !pricing.data.promotionBillingEnabled && <p role='status'>You can set up your storefront and prepare a campaign. Checkout is currently unavailable in {market.name}.</p>}
-          <div className='glory-advertise-placement-grid'>
+          {!isNigeria && pricing?.data && !pricing.data.promotionBillingEnabled && <p role='status'>You can set up your storefront and prepare a campaign. Checkout is currently unavailable in {market.name}.</p>}
+          {!isNigeria && <div className='glory-advertise-placement-grid'>
             {groups.map(group => (
               <article key={group.placement} className='glory-advertise-placement'>
                 <h3>{group.label}</h3>
@@ -92,10 +93,10 @@ export default function AdvertisePage() {
                 </div>
               </article>
             ))}
-          </div>
+          </div>}
         </section>
 
-        <section className='glory-advertise-steps' aria-labelledby='advertising-steps-title'>
+        {!isNigeria && <section className='glory-advertise-steps' aria-labelledby='advertising-steps-title'>
           <h2 id='advertising-steps-title'>From signup to launch</h2>
           <ol>
             <li>Create a free seller account and save your storefront.</li>
@@ -103,7 +104,7 @@ export default function AdvertisePage() {
             <li>Pick an available start date. Glory reviews hero and video creative before requesting a one-time payment.</li>
           </ol>
           <Link to='/paid-promotion-terms'>Read the advertising policy</Link>
-        </section>
+        </section>}
       </main>
       <Footer />
     </div>

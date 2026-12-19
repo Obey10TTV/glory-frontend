@@ -1,5 +1,6 @@
 import './HomeSellerBand.css'
 import './HomePlacements.css'
+import './NigeriaMarket.css'
 import HomeHero from './HomeHero'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -87,9 +88,15 @@ const categoryTiles = {
   skincare: { name: 'Skincare', category: 'Skincare', image: '/images/home/uk-beauty-gallery/uk-skincare-ritual.webp' },
   nails: { name: 'Nails & Feet Care', category: 'Nails', image: '/images/editorial/nails-feet-spa.webp' },
   fragrance: { name: 'Fragrance', category: 'Fragrance', art: 'fragrance' },
+  makeup: { name: 'Makeup', category: 'Makeup' },
+  jewellery: { name: 'Jewellery', category: 'Jewellery' },
 }
 
+const nigeriaEditorial = '/images/home/nigeria/'
+const nigeriaCategoryArt = { haircare: 'hair', skincare: 'skin', nails: 'nails', fragrance: 'scent', makeup: 'makeup', jewellery: 'jewellery' }
+
 const categoryLayouts = {
+  NG: { layout: 'nigeria', order: ['haircare', 'skincare', 'nails', 'fragrance', 'makeup', 'jewellery'] },
   GB: { layout: 'gallery', order: ['skincare', 'nails', 'wigs', 'lashes', 'creams', 'haircare', 'fragrance'] },
   US: { layout: 'studio', order: ['haircare', 'nails', 'fragrance', 'lashes', 'skincare', 'creams', 'wigs'] },
   CA: { layout: 'seasonal', order: ['skincare', 'nails', 'haircare', 'wigs', 'fragrance', 'creams', 'lashes'] },
@@ -120,6 +127,11 @@ const editorialStories = [
     imagePosition: 'center 42%',
     tone: 'ink',
   },
+]
+
+const nigeriaStories = [
+  { title: 'Wash day to braid day', copy: 'Haircare for coils, braids and everything in between.', label: 'Haircare', category: 'Haircare', image: nigeriaEditorial + 'edit-hair.webp', tone: 'paper' },
+  { title: 'Smell good, feel good', copy: 'Find a scent for everyday and for stepping out.', label: 'Fragrance', category: 'Fragrance', image: nigeriaEditorial + 'edit-scent.webp', tone: 'ink' },
 ]
 
 const getProductTime = (product) => {
@@ -162,6 +174,7 @@ const HomePage = () => {
   const heroCampaigns = sponsoredCampaigns.filter(item => item.placement === 'homepage_hero' && item.creative?.mediaUrl)
   const rowCampaigns = sponsoredCampaigns.filter(item => item.placement === 'homepage_featured' || item.placement === 'homepage_video')
   const advertisingPath = `/advertise?market=${market.code}`
+  const isNigeria = market.code === 'NG'
 
   const loadProducts = useCallback(async () => {
     catalogueRequest.current?.abort()
@@ -253,7 +266,7 @@ const HomePage = () => {
       <main>
         <HomeHero key={market.code} market={market} campaigns={heroCampaigns} />
 
-        <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
+        {!isNigeria && <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
           {rowCampaigns.length ? (
             <div className='glory-home-shell-v3'>
               <div className='glory-home-section-heading-v3'>
@@ -272,7 +285,7 @@ const HomePage = () => {
               </div>
             </div>
           )}
-        </section>
+        </section>}
 
         <section className={`glory-home-section-v3 glory-home-categories is-${categoryLayout.layout}`} aria-labelledby='glory-departments-title'>
           <div className='glory-home-shell-v3'>
@@ -284,10 +297,10 @@ const HomePage = () => {
           <div className='glory-home-category-track' role='group' aria-label='Beauty categories' tabIndex={0} key={market.code}>
             {categoryLayout.order.map(category => {
               const tile = categoryTiles[category]
-              const image = tile.regionalImages?.[market.code] || tile.image
+              const image = isNigeria ? nigeriaEditorial + nigeriaCategoryArt[category] + '.webp' : tile.regionalImages?.[market.code] || tile.image
               return (
                 <Link key={category} data-category={category} to={categoryPath(tile)} aria-label={'Shop ' + tile.name}>
-                  <span className={'glory-home-category-media' + (tile.art ? ' is-' + tile.art : '')}>
+                  <span className={'glory-home-category-media' + (!isNigeria && tile.art ? ' is-' + tile.art : '')}>
                     {image && <img src={image} alt='' loading='lazy' />}
                   </span>
                   <span className='glory-home-category-name'>
@@ -322,8 +335,8 @@ const HomePage = () => {
           <div className='glory-home-shell-v3'>
             <div className='glory-home-section-heading-v3 is-compact'>
               <div>
-                <span className='glory-home-kicker'>Make it yours</span>
-                <h2 id='glory-stories-title'>Small rituals, big feeling.</h2>
+                {!isNigeria && <span className='glory-home-kicker'>Make it yours</span>}
+                <h2 id='glory-stories-title'>{isNigeria ? 'Soft life, your way.' : 'Small rituals, big feeling.'}</h2>
               </div>
               <button type='button' className='glory-home-text-link glory-home-story-all' onClick={() => navigate('/products')}>
                 Shop everything
@@ -331,7 +344,7 @@ const HomePage = () => {
               </button>
             </div>
             <div className='glory-home-story-grid'>
-              {editorialStories.map((story) => (
+              {(isNigeria ? nigeriaStories : editorialStories).map((story) => (
                 <button
                   key={story.title}
                   type='button'
@@ -356,13 +369,14 @@ const HomePage = () => {
 
         <section className='glory-home-motion' aria-labelledby='glory-motion-title'>
           <div className='glory-home-motion-frame'>
-            <SkincareFilm poster={market.hero.media} reducedMotion={reducedMotion} />
+            {isNigeria ? <div className='glory-home-motion-media'><img src={market.hero.media} alt='' loading='lazy' width='1200' height='800' /></div>
+              : <SkincareFilm poster={market.hero.media} reducedMotion={reducedMotion} />}
             <div className='glory-home-motion-copy'>
-              <span className='glory-home-kicker'>Glory in motion</span>
-              <h2 id='glory-motion-title'>Take your time with it.</h2>
-              <p>Beauty is personal. Discover products, people and routines with room to linger.</p>
-              <button type='button' onClick={() => navigate('/products')}>
-                Explore all beauty
+              {!isNigeria && <span className='glory-home-kicker'>Glory in motion</span>}
+              <h2 id='glory-motion-title'>{isNigeria ? 'Take it easy.' : 'Take your time with it.'}</h2>
+              <p>{isNigeria ? 'Find the skincare basics that work for your routine.' : 'Beauty is personal. Discover products, people and routines with room to linger.'}</p>
+              <button type='button' onClick={() => isNigeria ? shopCategory('Skincare') : navigate('/products')}>
+                {isNigeria ? 'Explore skincare' : 'Explore all beauty'}
                 <FiArrowRight size={17} aria-hidden='true' />
               </button>
             </div>
@@ -392,12 +406,12 @@ const HomePage = () => {
             <div className='glory-seller-band-copy'>
               <h2 id='glory-seller-band-title'>Build your next chapter on Glory.</h2>
               <div className='glory-seller-band-actions'>
-                <Link to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
+                <Link to={isNigeria ? '/sell-on-glory' : advertisingPath}>{isNigeria ? 'Start selling' : 'Advertise on Glory'} <FiArrowRight size={16} aria-hidden='true' /></Link>
               </div>
             </div>
           </div>
           <div className='glory-seller-band-photo'>
-            <img src='/images/editorial/seller-studio.webp' alt='' width='960' height='720' loading='lazy' />
+            <img src={isNigeria ? nigeriaEditorial + 'seller.webp' : '/images/editorial/seller-studio.webp'} alt='' width='960' height='720' loading='lazy' />
           </div>
         </section>
 

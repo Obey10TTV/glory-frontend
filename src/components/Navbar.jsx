@@ -15,6 +15,11 @@ import { formatCurrency } from '../utils/currency'
 import { getWishlistIds } from '../utils/wishlist'
 import { getProductCardImageUrl, getProductReferenceImage } from '../utils/productImage'
 
+const nigeriaMenuPhotos = {
+  SKINCARE: 'skin', HAIRCARE: 'hair', MAKEUP: 'makeup', 'NAILS & FEET': 'nails',
+  LASHES: 'makeup', JEWELLERY: 'jewellery', 'BODY CARE': 'edit-ritual',
+}
+
 const Navbar = () => {
   const { user, logout } = useUser()
   const { totalItems } = useCart()
@@ -523,7 +528,7 @@ const Navbar = () => {
                           onClick={() => setActiveDrop(null)}
                         >
                           <div className='glory-department-photo'>
-                            <img src={'/images/' + menu.editorialImage} alt='' />
+                            <img src={market.code === 'NG' && nigeriaMenuPhotos[item] ? '/images/home/nigeria/' + nigeriaMenuPhotos[item] + '.webp' : market.code === 'NG' && nigeriaMenuPhotos[item] ? '/images/home/nigeria/' + nigeriaMenuPhotos[item] + '.webp' : '/images/' + menu.editorialImage} alt='' />
                           </div>
                           <span>New arrivals <FiArrowRight size={16} aria-hidden='true' /></span>
                         </Link>

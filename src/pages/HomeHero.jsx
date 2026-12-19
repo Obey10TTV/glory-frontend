@@ -22,7 +22,7 @@ export default function HomeHero({ market, campaigns = noCampaigns }) {
         <section className='glory-home-stage glory-opening-hero' aria-labelledby='glory-opening-title'>
           <picture>
             <source media='(max-width: 760px)' srcSet={'/images/home/' + art + '-mobile.webp'} />
-            <img src={'/images/home/' + art + '.webp'} alt='' width='1672' height='941' fetchPriority='high' />
+            <img src={'/images/home/' + art + '.webp'} alt='' width={market.code === 'NG' ? 1760 : 1672} height={market.code === 'NG' ? 880 : 941} fetchPriority='high' />
           </picture>
           <div className='glory-opening-copy'>
             <h1 id='glory-opening-title'>GLORY.</h1>

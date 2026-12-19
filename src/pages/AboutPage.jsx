@@ -4,7 +4,6 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import MarketFlag from '../components/MarketFlag'
 import { useMarket } from '../context/MarketContext'
-import { ACTIVE_MARKETS } from '../data/markets'
 
 const values = [
   {
@@ -26,7 +25,7 @@ const values = [
 
 const AboutPage = () => {
   const navigate = useNavigate()
-  const { market } = useMarket()
+  const { market, markets } = useMarket()
 
   return (
     <div className='glory-about-page glory-about-global'>
@@ -80,12 +79,11 @@ const AboutPage = () => {
             <p className='glory-about-eyebrow'>One marketplace, local context</p>
             <h2 id='glory-regions-title'>Built once. Shaped for each market.</h2>
             <p>
-              The United Kingdom, the United States and Canada share one trusted Glory account system.
-              Products, pricing, seller services and campaigns are presented in the selected market&apos;s currency.
+              Use one Glory account across our marketplaces. Each country has its own catalogue, currency and seller services.
             </p>
           </div>
           <div className='glory-about-region-list'>
-            {Object.values(ACTIVE_MARKETS).map((item) => (
+            {markets.map((item) => (
               <button
                 type='button'
                 key={item.code}

@@ -179,10 +179,10 @@ export const ACTIVE_MARKETS = {
 export const NIGERIA_MARKET = {
   code: 'NG', slug: 'ng', name: 'Nigeria', shortName: 'Nigeria', locale: 'en-NG',
   currency: 'NGN', currencyName: 'Nigerian naira', flag: '🇳🇬', billingProvider: 'none',
-  announcement: "NIGERIA'S BEAUTY MARKETPLACE",
+  announcement: 'HOW FAR, NAIJA? WELCOME TO GLORY',
   deliveryCopy: 'Delivery availability varies by listing',
-  openingArt: 'glory-opening-diptych',
-  hero: { media: '/images/home/glory-opening-diptych.webp' }
+  openingArt: 'nigeria/hero',
+  hero: { media: '/images/home/nigeria/edit-ritual.webp' }
 }
 
 export const COMING_SOON_MARKETS = [

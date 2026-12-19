@@ -10,6 +10,7 @@ import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { getProductCardImageUrls } from '../utils/productImage'
 import { sellerStorefrontPath } from '../utils/sellerStorefront'
 import './BrandsPage.css'
+import './NigeriaMarket.css'
 
 const previewBrands = [
   { name: 'Ann', product: 'Rosé French Tip Press-On Nails' },
@@ -20,6 +21,13 @@ const previewBrands = [
   { name: 'Jules', product: 'Studio Brush Set' },
   { name: 'Nia', product: 'Soft Wave Clip-In Extensions' },
   { name: 'Rowan', product: 'Cedar Grove Eau de Parfum' },
+]
+
+const nigeriaBrandCategories = [
+  { label: 'Haircare', category: 'Haircare', photo: 'brand-hair' },
+  { label: 'Skincare', category: 'Skincare', photo: 'brand-skin' },
+  { label: 'Nails & Feet', category: 'Nails', photo: 'brand-nails' },
+  { label: 'Fragrance', category: 'Fragrance', photo: 'brand-scent' },
 ]
 
 function PreviewBrandCard({ brand, index }) {
@@ -154,6 +162,7 @@ function SponsoredBrandCarousel({ children }) {
 
 export default function BrandsPage() {
   const { market } = useMarket()
+  const isNigeria = market.code === 'NG'
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const [search, setSearch] = useState('')
@@ -188,10 +197,22 @@ export default function BrandsPage() {
   }, [market.code, attempt])
 
   return (
-    <div className='glory-page glory-brands-page'>
+    <div className='glory-page glory-brands-page' data-market={market.code.toLowerCase()}>
       <Navbar />
       <main>
-        <section className='glory-brands-feature-section' aria-labelledby='brands-hero-title'>
+        {isNigeria ? (
+          <section className='glory-nigeria-brands' aria-labelledby='brands-hero-title'>
+            <h1 id='brands-hero-title'>Shop Nigerian brands</h1>
+            <div className='glory-nigeria-brand-categories'>
+              {nigeriaBrandCategories.map(({ label, category, photo }) => (
+                <Link key={category} to={'/products?' + new URLSearchParams({ category })}>
+                  <img src={'/images/home/nigeria/' + photo + '.webp'} width='640' height='800' alt='' />
+                  <span>{label}<FiArrowRight size={16} aria-hidden='true' /></span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : <section className='glory-brands-feature-section' aria-labelledby='brands-hero-title'>
           <h1 id='brands-hero-title' className='sr-only'>Shop Brands</h1>
           <div className='glory-brands-feature-track' role='group' aria-label='Featured storefronts' tabIndex={0}>
             {previewBrands.map((brand, index) => {
@@ -201,7 +222,7 @@ export default function BrandsPage() {
                 : <PreviewBrandCard key={brand.name} brand={brand} index={index} />
             })}
           </div>
-        </section>
+        </section>}
 
         <section className='glory-brands-section' id='brand-directory' aria-labelledby='brand-directory-title'>
           <div className='glory-brands-directory-heading'>

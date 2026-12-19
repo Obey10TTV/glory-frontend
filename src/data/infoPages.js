@@ -73,7 +73,7 @@ export const infoPages = {
     primaryAction: { label: 'Shop products', to: '/products' },
     secondaryAction: { label: 'Marketplace safety', to: '/marketplace-safety' },
     cards: [
-      { title: 'Local marketplaces', text: 'Choose the United Kingdom, the United States or Canada to browse listings in the local currency.' },
+      { title: 'Local marketplaces', text: 'Choose Nigeria, the United Kingdom, the United States or Canada to browse listings in the local currency.' },
     ],
     sections: [
       {
@@ -90,8 +90,9 @@ export const infoPages = {
     primaryAction: { label: 'Contact support', to: '/contact' },
     secondaryAction: { label: 'Become a seller', to: '/register?type=seller' },
     sections: [
-      { title: 'Where is Glory available?', body: 'Glory is being built for the United Kingdom, the United States and Canada, with more regional marketplaces planned. Select a market to see its listings and currency.' },
+      { title: 'Where is Glory available?', body: 'Glory is available in Nigeria, the United Kingdom, the United States and Canada. Choose a country to browse its listings and prices.' },
       { title: 'Who am I buying from?', body: 'Independent sellers list the products. You can browse, add products to your cart and review them at checkout. Online payments are currently unavailable.' },
+      { title: 'How does Glory Nigeria work?', body: 'Choose Nigeria to browse local sellers and prices in naira. Sellers can apply for a free Starter account and submit products for review. Checkout and paid advertising are currently unavailable in Nigeria.', links: [{ label: 'Open Glory Nigeria', to: '/ng' }, { label: 'Seller agreement', to: '/seller-agreement' }] },
       { title: 'How can I check a product before buying?', body: 'Review the product photos, shade or size, ingredients and warnings shown on the listing. Glory reviews seller and listing evidence. If something looks inaccurate, use Report listing.', links: [{ label: 'Marketplace safety', to: '/marketplace-safety' }] },
       { title: 'What if an item is missing, damaged or different from the photo?', body: 'For an earlier purchase, contact Glory support and keep the listing, records and packaging. Seller policies cannot take away rights the law gives you. If the listing looks misleading or unsafe, report it to Glory.', links: [{ label: 'Delivery information', to: '/shipping' }, { label: 'Returns and refunds', to: '/returns' }] },
       { title: 'How do I report a scam, unsafe item or counterfeit?', body: 'Use Report listing on the product page, or contact Glory support about suspected payment fraud. If money is missing or a payment was disputed, contact your bank or payment provider through its official channel. Glory can review the case and take action on a listing. Your payment provider handles payment disputes.' },
@@ -246,14 +247,14 @@ export const infoPages = {
     group: 'Sell on Glory',
     eyebrow: 'Agreement',
     title: 'Seller agreement',
-    intro: 'This page outlines the working seller expectations for Glory. Final legal terms will be reviewed before launch.',
+    intro: 'These rules apply when you set up a seller account or list products on Glory.',
     primaryAction: { label: 'Seller FAQ', to: '/seller-faq' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
     sections: [
       { title: 'Seller responsibilities', body: 'Sellers are responsible for accurate listings, lawful and safe products, fulfilment of any orders they accept and accurate information when dealing with Glory support.' },
       { title: 'Beauty product standards', body: 'Glory accepts skincare, haircare, makeup, body care, personal fragrance, nail and lash products, and beauty tools and accessories. Describe ingredients, shades, sizes, packaging and safety warnings accurately. Keep batch or lot information and supplier evidence where applicable.' },
       { title: 'Prohibited products and claims', body: 'Do not list counterfeit, recalled, expired, tampered-with or unlawfully supplied products. Do not make misleading medical, ingredient, safety or results claims. Contact Glory promptly if a listed product becomes subject to a safety warning or recall.' },
-      { title: 'Legal review', body: 'The final seller agreement should be reviewed by legal counsel before public launch and seller onboarding.' },
+      { title: 'Selling in Nigeria', body: 'Submit accurate information about where you operate in Nigeria and price your listings in Nigerian naira. Cosmetics must have the applicable NAFDAC registration before you list or advertise them. Keep the registration and supplier records available for Glory to review. Tell Glory if a product is recalled or its registration is suspended or cancelled.' },
     ],
   },
   'seller-pricing': {
@@ -312,6 +313,7 @@ export const infoPages = {
       { title: 'What photos should I upload?', body: 'Use a clear primary photo of the exact item, size and shade. Glory prepares a background-free version for product cards where possible. Include original angles in the gallery so buyers can check the label and packaging. Leave stock photos and generated substitutes out of the listing.' },
       { title: 'How do I get approved?', body: 'Verify your email, enable two-factor authentication, and complete the hosted ID check. In seller setup, upload business evidence and proof of where you operate in your chosen marketplace. If you’re registered for tax or VAT, include your registration evidence. Cover personal tax identifiers before uploading. Glory reviews your application before opening the seller dashboard.' },
       { title: 'Can shoppers pay for products on Glory?', body: 'Online product payments are currently unavailable. Direct buyer-to-seller contact is unavailable on Glory. For suspected payment fraud involving an earlier purchase, contact your payment provider and report the concern to Glory.', links: [{ label: 'Contact Glory', to: '/contact' }] },
+      { title: 'How much does it cost to list in Nigeria?', body: 'The Starter plan is free, with up to five active listings after seller and product review. Nigeria currently has no activation fee, paid seller plans or paid placements.' },
       { title: 'What do paid plans and promotions include?', body: 'Paid seller plans can increase catalogue capacity. Paid placements are labelled Sponsored and go through review. When paid billing is available, review the price and renewal terms at checkout and use Cancel paid plan in the seller dashboard to manage cancellation.', links: [{ label: 'Seller plans', to: '/seller-pricing' }, { label: 'Paid visibility terms', to: '/paid-promotion-terms' }] },
       { title: 'What if I stop selling?', body: 'You can delete your account in Account privacy by confirming an email code. Resolve active seller plans, payments or campaigns with Glory support before closing your account.', links: [{ label: 'Privacy policy', to: '/privacy' }] },
     ],
@@ -345,19 +347,20 @@ export const infoPages = {
       { title: 'Service providers', body: 'Vercel hosts the storefront, Railway runs the API, and MongoDB Atlas stores marketplace records and private seller business evidence. Cloudinary hosts media and older seller verification files. Resend can deliver verification and account emails. Stripe processes seller-plan and promotion payments and provides hosted identity verification. If you choose a WhatsApp hand-off where available, your conversation takes place on WhatsApp.' },
       { title: 'Fraud reports and account closure', body: 'When a payment or listing is reported, authorised Trust & Safety staff may retain the account reference, verification status, listing details, relevant conversation messages and information supplied in the report to investigate. Glory assesses what evidence is still needed for active disputes, fraud investigations or legal obligations.' },
       { title: 'Retention and account deletion', body: 'Delete your account in Account privacy using the code sent to your account email. Account deletion removes sign-in access and takes seller listings out of public view. Glory may retain transaction and safety records, backups, or provider-held data where needed. Contact Glory support about specific uploads.' },
-      { title: 'Your privacy choices', body: 'Contact Glory to ask for access, corrections, or deletion, or to raise a privacy concern. Other rights, including objections, restrictions, and portability, may apply depending on your location and the information involved. You can also contact your local privacy regulator, such as the Information Commissioner’s Office in the UK.' },
+      { title: 'Your privacy choices', body: 'Contact Glory to ask for access, corrections, or deletion, or to raise a privacy concern. Other rights, including objections, restrictions, and portability, may apply depending on your location and the information involved. You can also contact your local privacy regulator, including the Nigeria Data Protection Commission or the Information Commissioner’s Office in the UK.' },
     ],
   },
   terms: {
     group: 'Policy',
     eyebrow: 'Terms',
     title: 'Terms and conditions.',
-    intro: 'Glory is a beauty marketplace where shoppers discover products and connect with independent sellers.',
+    intro: 'Glory is a beauty marketplace where shoppers discover products from independent sellers.',
     primaryAction: { label: 'Privacy policy', to: '/privacy' },
     secondaryAction: { label: 'Contact support', to: '/contact' },
     sections: [
       { title: 'Marketplace use', body: 'Users should provide accurate account information, follow marketplace rules and use Glory for lawful shopping and selling activity.' },
       { title: 'Buying through an independent seller', body: 'Glory hosts independent seller listings and marketplace reporting. Online payments are currently unavailable. Contact Glory support for help with a previous purchase.' },
+      { title: 'Glory Nigeria', body: 'Glory Nigeria hosts approved listings from independent sellers and displays listing prices in naira. The Starter seller plan is free. Glory does not collect buyer payments or deliver products in Nigeria. Paid plans, paid placements and checkout are unavailable in the Nigerian marketplace.', links: [{ label: 'Browse Glory Nigeria', to: '/ng' }, { label: 'Nigeria seller rules', to: '/seller-agreement' }] },
       { title: 'Product safety and reviews', body: 'Report unsafe products, misleading listings or suspicious reviews through Glory. Buyers can leave reviews after a confirmed marketplace interaction. Glory reviews reports and can remove listings or reviews that break marketplace rules.' },
       { title: 'Seller fees', body: 'Glory may charge sellers a one-time activation fee before their first product upload and separately charge for optional subscriptions and ad placements. Checkout shows the fees and billing terms before payment.' },
     ],

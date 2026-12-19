@@ -1,3 +1,4 @@
+import './NigeriaMarket.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import {
@@ -215,7 +216,7 @@ const ProductsPage = () => {
   const pageTitle = brand || productType || categoryLabel || 'All beauty'
 
   return (
-    <div className='glory-page glory-catalog-page glory-catalog-v2'>
+    <div className='glory-page glory-catalog-page glory-catalog-v2' data-market={market.code.toLowerCase()}>
       <Navbar />
 
       <header className='glory-catalog-hero'>

@@ -12,6 +12,7 @@ import { formatMinorCurrency } from '../utils/currency'
 
 const SellerPricingPage = () => {
   const { market } = useMarket()
+  const isNigeria = market.code === 'NG'
   const [config, setConfig] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -51,11 +52,11 @@ const SellerPricingPage = () => {
       <main>
         <DocumentHeader
           title={'Seller pricing'}
-          intro={'See the activation fee, catalogue plans and advertising prices for ' + market.name + '.'}
+          intro={isNigeria ? 'Start listing in Nigeria with the free Starter plan.' : 'See the activation fee, catalogue plans and advertising prices for ' + market.name + '.'}
         />
         <section className='glory-pricing-overview glory-pricing-shell' aria-label='Seller activation'>
           <SellerActivationNotice config={config} market={market} />
-          <Link to='/paid-promotion-terms'>Read the paid promotion terms</Link>
+          {!isNigeria && <Link to='/paid-promotion-terms'>Read the paid promotion terms</Link>}
         </section>
 
         <section className='glory-pricing-plans' aria-labelledby='seller-plan-title'>
@@ -64,7 +65,7 @@ const SellerPricingPage = () => {
               <div>
                 <h2 id='seller-plan-title'>Catalogue plans</h2>
               </div>
-              <p>{renewalCopy} Secure Glory service payments are handled by Stripe.</p>
+              <p>{isNigeria ? 'Up to five active listings after seller and product review. Paid services are unavailable.' : renewalCopy + ' Secure Glory service payments are handled by Stripe.'}</p>
             </div>
 
             {loading && <div className='glory-pricing-state'><Loader /></div>}
@@ -100,7 +101,7 @@ const SellerPricingPage = () => {
           </div>
         </section>
 
-        {!loading && config && (
+        {!isNigeria && !loading && config && (
           <section className='glory-pricing-visibility' aria-labelledby='visibility-title'>
             <div className='glory-pricing-shell'>
               <div className='glory-pricing-heading'>
@@ -129,7 +130,7 @@ const SellerPricingPage = () => {
             </article>
             <article>
               <h2>Starter plan</h2>
-              <p>Starter has no monthly fee. Any one-time seller activation fee is separate.</p>
+              <p>{isNigeria ? 'Starter has no activation fee or monthly fee in Nigeria.' : 'Starter has no monthly fee. Any one-time seller activation fee is separate.'}</p>
             </article>
           </div>
         </section>
