@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { getVerificationMarkets, getVerificationQueue } from '../api'
+import { getRegionalOperations, getVerificationMarkets, getVerificationQueue } from '../api'
 import { useUser } from '../context/UserContext'
 import { ACTIVE_MARKETS } from '../data/markets'
 
@@ -25,11 +25,20 @@ export default function VerificationReviewPage() {
         setAccess(data)
         setMarket(data.markets[0] || '')
       })
-      .catch(error => {
-        if (!controller.signal.aborted) setAccess({ error: error.response?.data?.message || 'Unable to load verification access.' })
+      .catch(async error => {
+        if (controller.signal.aborted) return
+        if (error.response?.status === 403) {
+          const operations = await getRegionalOperations(controller.signal).catch(() => null)
+          if (controller.signal.aborted) return
+          if (operations?.data.markets?.length || operations?.data.sellerMarkets?.length) {
+            navigate('/admin/regional-operations', { replace: true })
+            return
+          }
+        }
+        setAccess({ error: error.response?.data?.message || 'Unable to load verification access.' })
       })
     return () => controller.abort()
-  }, [])
+  }, [navigate])
 
   useEffect(() => {
     if (!market) return undefined

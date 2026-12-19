@@ -220,6 +220,23 @@ export const openSellerBillingPortal = (action) => API.post('/stripe/seller/subs
 export const initializeSellerPayouts = () => API.post('/stripe/connect/onboard')
 
 // ADMIN
+const regionalSellerPath = (market, seller, document) => {
+  const root = `/admin/regional-operations/${encodeURIComponent(market)}/sellers`
+  return seller ? `${root}/${encodeURIComponent(seller)}/documents/${encodeURIComponent(document)}` : root
+}
+export const getRegionalSellerQueue = (market, before, signal) => API.get(regionalSellerPath(market), {
+  params: before ? { before } : {}, signal
+})
+export const downloadRegionalSellerEvidence = (market, seller, document) => API.get(
+  regionalSellerPath(market, seller, document), { responseType: 'blob' }
+)
+export const reviewRegionalSellerEvidence = (market, seller, document, data) => API.put(
+  regionalSellerPath(market, seller, document), data
+)
+export const getRegionalOperations = signal => API.get('/admin/regional-operations', { signal })
+export const updateRegionalRequirement = (market, key, data) => API.put(
+  `/admin/regional-operations/${encodeURIComponent(market)}/requirements/${encodeURIComponent(key)}`, data
+)
 export const getVerificationMarkets = signal => API.get('/admin/verification/access', { signal })
 export const getVerificationQueue = (market, params, signal) => API.get(
   `/admin/verification/${encodeURIComponent(market)}/sellers`, { params, signal }

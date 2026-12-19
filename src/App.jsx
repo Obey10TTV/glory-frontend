@@ -25,6 +25,7 @@ const SellerDashboardPage = lazy(() => import('./pages/SellerDashboardPage'))
 const SellerSetupPage = lazy(() => import('./pages/SellerSetupPage'))
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
 const AdminAccessPage = lazy(() => import('./pages/AdminAccessPage'))
+const RegionalOperationsPage = lazy(() => import('./pages/RegionalOperationsPage'))
 const VerificationReviewPage = lazy(() => import('./pages/VerificationReviewPage'))
 const BrandComingSoonPage = lazy(() => import('./pages/BrandComingSoonPage'))
 const BrandsPage = lazy(() => import('./pages/BrandsPage'))
@@ -122,6 +123,7 @@ function AppContent() {
             <Route path='/gb' element={<HomePage />} />
             <Route path='/us' element={<HomePage />} />
             <Route path='/ca' element={<HomePage />} />
+            <Route path='/ng' element={<Navigate to='/coming-soon/nigeria' replace />} />
             <Route path='/coming-soon/:marketSlug' element={<ComingSoonPage />} />
             <Route path='/products' element={<ProductsPage />} />
             <Route path='/brands-coming-soon' element={<BrandComingSoonPage />} />
@@ -146,6 +148,7 @@ function AppContent() {
             <Route path='/seller/setup' element={<RequireAccess><SellerSetupPage /></RequireAccess>} />
             <Route path='/seller/storefront-builder' element={<SellerStorefrontEntry />} />
             <Route path='/admin' element={<RequireAccess role='admin'><AdminDashboardPage /></RequireAccess>} />
+            <Route path='/admin/regional-operations' element={<RequireAccess><RegionalOperationsPage /></RequireAccess>} />
             <Route path='/admin/access' element={<RequireAccess role='admin'><AdminAccessPage /></RequireAccess>} />
             <Route path='/admin/verification' element={<RequireAccess role='verification'><VerificationReviewPage /></RequireAccess>} />
             <Route path='/about' element={<AboutPage />} />

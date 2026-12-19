@@ -177,6 +177,7 @@ export const ACTIVE_MARKETS = {
 }
 
 export const COMING_SOON_MARKETS = [
+  { code: 'NG', slug: 'nigeria', name: 'Nigeria', region: 'Africa', flag: '🇳🇬', currency: 'NGN' },
   { code: 'GH', slug: 'ghana', name: 'Ghana', region: 'Africa', flag: '🇬🇭' },
   { code: 'KE', slug: 'kenya', name: 'Kenya', region: 'Africa', flag: '🇰🇪' },
   { code: 'ZA', slug: 'south-africa', name: 'South Africa', region: 'Africa', flag: '🇿🇦' },

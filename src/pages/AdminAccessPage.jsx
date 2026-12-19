@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import Message from '../components/Message'
 import { findAdminAccessAccount, getAdminAccessCapability, updateAdminAccess } from '../api'
-import { ACTIVE_MARKETS } from '../data/markets'
+import { ACTIVE_MARKETS, getComingSoonMarket } from '../data/markets'
 import './AdminAccessPage.css'
 
 const getError = (error, fallback) => error.response?.data?.message || fallback
-const marketName = code => ACTIVE_MARKETS[code]?.name || code
+const marketName = code => ACTIVE_MARKETS[code]?.name || (code === 'NG' ? getComingSoonMarket('nigeria').name : code)
+const reviewerRole = 'verification_reviewer'
+const roleNames = { verification_reviewer: 'Verification reviewer', regional_manager: 'Regional manager', regional_approver: 'Independent approver' }
 const isActive = grant => !grant.revokedAt && new Date(grant.expiresAt) > new Date()
 
 export default function AdminAccessPage() {
@@ -14,6 +16,7 @@ export default function AdminAccessPage() {
   const [email, setEmail] = useState('')
   const [account, setAccount] = useState(null)
   const [market, setMarket] = useState('GB')
+  const [role, setRole] = useState(reviewerRole)
   const [days, setDays] = useState(30)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -48,14 +51,17 @@ export default function AdminAccessPage() {
     }
   }
 
-  const change = async (scope, grant, targetMarket = market) => {
-    const label = scope === 'global' ? 'global Admin access' : marketName(targetMarket) + ' verification access'
+  const change = async (scope, grant, targetMarket = market, targetRole = role) => {
+    const label = scope === 'global' ? 'global Admin access' : marketName(targetMarket) + ' ' + roleNames[targetRole] + ' access'
     if (!window.confirm((grant ? 'Grant ' : 'Revoke ') + label + ' for ' + account.email + '?')) return
     setBusy(true)
     setError('')
     setNotice('')
     try {
-      const { data } = await updateAdminAccess(scope, grant, { email: account.email, market: targetMarket, days })
+      const { data } = await updateAdminAccess(scope, grant, {
+        email: account.email, market: targetMarket, days,
+        ...(targetRole !== reviewerRole && { role: targetRole })
+      })
       setNotice(data.message)
       const refresh = await findAdminAccessAccount(account.email)
       setAccount(refresh.data)
@@ -71,6 +77,7 @@ export default function AdminAccessPage() {
     <main className='glory-container glory-admin-access'>
       <Link to='/admin'>Back to Admin Dashboard</Link>
       <h1>Admin access</h1>
+      {allowed && <Link to='/admin/regional-operations'>Regional operations overview</Link>}
       {!error && allowed === false && <Message type='error' text='Only a Super Admin signed in with two-factor authentication can manage access.' />}
       {allowed === null && <p role='status'>Checking admin access…</p>}
       <Message type='error' text={error} />
@@ -101,25 +108,32 @@ export default function AdminAccessPage() {
               )}
               {!account.admin && !account.superAdmin && !account.seller && (
                 <div className='glory-admin-access-section'>
-                  <h3>Regional verification reviewer</h3>
-                  <p>Use a dedicated account. Reviewers can see the verification queue for their assigned markets.</p>
+                  <h3>Regional access</h3>
+                  <p>Use a dedicated account. Managers handle seller evidence in assigned open markets or prepare Nigeria for launch. Independent approvers review Nigeria’s readiness work.</p>
                   <div className='glory-admin-access-row'>
+                    <label>Role<select value={role} onChange={event => {
+                      setRole(event.target.value)
+                      setMarket(event.target.value === reviewerRole ? 'GB' : 'NG')
+                    }}>
+                      {Object.entries(roleNames).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                    </select></label>
                     <label>Market<select value={market} onChange={event => setMarket(event.target.value)}>
-                      {Object.values(ACTIVE_MARKETS).map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                      {role !== 'regional_approver' && Object.values(ACTIVE_MARKETS).map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                      {role !== reviewerRole && <option value='NG'>Nigeria</option>}
                     </select></label>
                     <label>Duration<select value={days} onChange={event => setDays(Number(event.target.value))}>
                       {[7, 30, 90].map(duration => <option key={duration} value={duration}>{duration} days</option>)}
                     </select></label>
                     <button type='button' className='glory-btn' disabled={busy || !eligible} onClick={() => change('regional', true)}>
-                      {account.assignments.some(grant => grant.marketCode === market && isActive(grant)) ? 'Renew access' : 'Grant regional access'}
+                      {account.assignments.some(grant => grant.marketCode === market && (grant.role || reviewerRole) === role && isActive(grant)) ? 'Renew access' : 'Grant regional access'}
                     </button>
                   </div>
                   {account.assignments.length > 0 && <ul className='glory-admin-access-grants'>
                     {account.assignments.map(grant => (
-                      <li key={grant.marketCode}>
-                        <span><strong>{marketName(grant.marketCode)}</strong> · {grant.revokedAt ? 'Revoked' : isActive(grant) ? 'Expires ' + new Date(grant.expiresAt).toLocaleDateString() : 'Expired'}</span>
+                      <li key={grant.marketCode + ':' + (grant.role || reviewerRole)}>
+                        <span><strong>{marketName(grant.marketCode)}</strong> · {grant.role && grant.role !== reviewerRole && roleNames[grant.role] + ' · '}{grant.revokedAt ? 'Revoked' : isActive(grant) ? 'Expires ' + new Date(grant.expiresAt).toLocaleDateString() : 'Expired'}</span>
                         {isActive(grant) && <button type='button' className='glory-secondary-button' disabled={busy}
-                          onClick={() => change('regional', false, grant.marketCode)}>Revoke {marketName(grant.marketCode)} access</button>}
+                          onClick={() => change('regional', false, grant.marketCode, grant.role || reviewerRole)}>Revoke {marketName(grant.marketCode)} access</button>}
                       </li>
                     ))}
                   </ul>}

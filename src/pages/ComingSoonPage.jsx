@@ -31,10 +31,12 @@ const ComingSoonPage = () => {
         <MarketFlag market={destination} size={64} className='glory-coming-page-flag' />
         <p>Glory worldwide</p>
         <h1>{destination.name} is coming to Glory.</h1>
-        <span>We are preparing local seller standards, pricing, payments and support before opening this marketplace.</span>
+        <span>{destination.code === 'NG'
+          ? 'The Nigeria marketplace is in preparation. Local seller standards, billing, and customer support are part of the launch review.'
+          : 'We are preparing local seller standards, pricing, payments and support before opening this marketplace.'}</span>
         <div className='glory-coming-page-actions'>
-          <button type='button' className='is-primary' onClick={() => navigate('/register')}>
-            Join Glory <FiArrowRight aria-hidden='true' />
+          <button type='button' className='is-primary' onClick={() => navigate(destination.code === 'NG' ? '/admin/regional-operations' : '/register')}>
+            {destination.code === 'NG' ? 'Regional staff sign in' : 'Join Glory'} <FiArrowRight aria-hidden='true' />
           </button>
           <button type='button' onClick={() => navigate('/')}>
             <FiArrowLeft aria-hidden='true' /> Browse an open market

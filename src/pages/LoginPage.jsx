@@ -44,7 +44,7 @@ const LoginPage = () => {
   const finishLogin = (data) => {
     login(data)
     if (data.verificationReviewerAccount) {
-      navigate('/admin/verification', { replace: true })
+      navigate(state?.from === '/admin/regional-operations' ? state.from : '/admin/verification', { replace: true })
       return
     }
     const selection = readAdvertisingSelection(searchParams)
