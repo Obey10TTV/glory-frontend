@@ -6,6 +6,7 @@ import './HomeHero.css'
 const noCampaigns = []
 
 export default function HomeHero({ market, campaigns = noCampaigns }) {
+  const isNigeria = market.code === 'NG'
   const art = market.openingArt || (market.code === 'CA' ? 'glory-opening-diptych' : 'glory-opening-' + market.slug)
   const track = useRef(null)
   const goToSlide = index => {
@@ -22,10 +23,9 @@ export default function HomeHero({ market, campaigns = noCampaigns }) {
         <section className='glory-home-stage glory-opening-hero' aria-labelledby='glory-opening-title'>
           <picture>
             <source media='(max-width: 760px)' srcSet={'/images/home/' + art + '-mobile.webp'} />
-            <img src={'/images/home/' + art + '.webp'} alt='' width={market.code === 'NG' ? 1760 : 1672} height={market.code === 'NG' ? 880 : 941} fetchPriority='high' />
+            <img src={'/images/home/' + art + '.webp'} alt={isNigeria ? 'Two Nigerian models, one applying hair oil and one wearing statement lashes' : ''} width={isNigeria ? 1774 : 1672} height={isNigeria ? 887 : 941} fetchPriority='high' />
           </picture>
           <div className='glory-opening-copy'>
-            {market.code === 'NG' && <span className='glory-nigeria-hero-label'>Naija</span>}
             <h1 id='glory-opening-title'>GLORY.</h1>
             <div className='glory-opening-actions'>
               <Link to='/brands'>Shop Brands</Link>

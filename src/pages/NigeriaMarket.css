@@ -8,39 +8,30 @@
 }
 
 .glory-home-v3[data-market='ng'] .glory-opening-hero {
-  background: var(--nigeria-ink);
+  --hero-ink: #1f1918;
+  --hero-cream: #fcf5eb;
+  background: var(--hero-ink);
 }
 
 .glory-home-v3[data-market='ng'] .glory-opening-hero::before {
-  background: linear-gradient(180deg, #10172512 25%, #101725b8 100%);
-}
-
-.glory-home-v3[data-market='ng'] .glory-nigeria-hero-label {
-  display: inline-block;
-  margin-bottom: clamp(12px, 2vw, 24px);
-  color: #fff1cb;
-  font: normal 700 clamp(1.6rem, 3.2vw, 3.25rem) / 1 'Bodoni Moda', Georgia, serif;
-  text-decoration-line: underline;
-  text-decoration-style: double;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.13em;
-  text-shadow: 0 1px 6px #15180ddd;
+  background: radial-gradient(ellipse at 50% 67%, #160e0c8f, transparent 59%);
 }
 
 .glory-home-v3[data-market='ng'] .glory-opening-actions a:first-child {
-  background: var(--nigeria-peach);
-  border-color: var(--nigeria-peach);
-  color: var(--nigeria-ink);
+  background: var(--hero-cream);
+  border-color: var(--hero-cream);
+  color: var(--hero-ink);
 }
 
 .glory-home-v3[data-market='ng'] .glory-opening-actions a:nth-child(2) {
-  background: var(--nigeria-ink);
+  background: var(--hero-ink);
+  border-color: var(--hero-cream);
 }
 
 .glory-home-v3[data-market='ng'] .glory-opening-actions a:is(:hover, :focus-visible) {
-  background: #f9dfc8;
-  border-color: #f9dfc8;
-  color: var(--nigeria-ink);
+  background: #ebd8c8;
+  border-color: #ebd8c8;
+  color: var(--hero-ink);
 }
 
 .glory-home-v3 .glory-home-categories.is-nigeria {
@@ -180,7 +171,7 @@
   .glory-home-v3[data-market='ng'] .glory-opening-hero {
     min-height: var(--opening-height);
     height: var(--opening-height);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 64%) minmax(0, 1fr);
     padding: 0;
   }
 
@@ -192,8 +183,8 @@
     position: static;
     display: block;
     z-index: auto;
-    height: auto;
-    aspect-ratio: 2 / 1;
+    height: 100%;
+    min-height: 0;
   }
 
   .glory-home-v3[data-market='ng'] .glory-opening-copy h1 {
