@@ -115,6 +115,7 @@
   background: white;
   color: var(--signup-ink);
   text-align: left;
+  cursor: pointer;
 }
 
 .glory-signup-account-types .glory-register-account-type:hover {
