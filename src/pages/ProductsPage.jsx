@@ -34,7 +34,8 @@ const getCategoryLabel = category => category === 'Nails' ? 'Nails & Feet Care' 
 const priceBreaks = {
   GBP: [25, 50, 100],
   USD: [30, 60, 120],
-  CAD: [40, 80, 160]
+  CAD: [40, 80, 160],
+  NGN: [10000, 30000, 75000]
 }
 
 const getPriceRanges = (market) => {
@@ -384,7 +385,7 @@ const ProductsPage = () => {
                 <p className='glory-catalog-market-note'>No matches in {market.name}. These listings are from other marketplaces.</p>
               )}
               {products.some(product => product.catalogueReferenceId) && (
-                <p className='glory-catalog-market-note'>Catalogue previews are for browsing while local stock is being confirmed.</p>
+                <p className='glory-catalog-market-note'>Catalogue previews are for browsing. Local stock is unavailable.</p>
               )}
               <div className='glory-product-grid glory-catalog-product-grid'>
                 {products.map(product => <ProductCard key={product._id} product={product} showMarket={outsideMarket} />)}

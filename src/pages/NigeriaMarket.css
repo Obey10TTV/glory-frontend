@@ -178,7 +178,9 @@
 
 @media (max-width: 760px) {
   .glory-home-v3[data-market='ng'] .glory-opening-hero {
-    min-height: 0;
+    min-height: var(--opening-height);
+    height: var(--opening-height);
+    grid-template-rows: minmax(0, 1fr) auto;
     padding: 0;
   }
 
@@ -190,12 +192,17 @@
     position: static;
     display: block;
     z-index: auto;
-    height: auto;
-    aspect-ratio: 5 / 3;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .glory-home-v3[data-market='ng'] .glory-opening-copy h1 {
+    font-size: clamp(2.5rem, 10vw, 3rem);
+    margin-bottom: 12px;
   }
 
   .glory-home-v3[data-market='ng'] .glory-opening-copy {
-    padding: 18px 12px 24px;
+    padding: 12px 12px 16px;
   }
 }
 

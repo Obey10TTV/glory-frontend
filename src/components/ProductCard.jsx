@@ -89,9 +89,11 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
         <div className='glory-product-card-category'>
           {product.category}{listingMarket && ` · ${listingMarket.name}`}
         </div>
-        <strong className='glory-product-card-price'>
-          {formatCurrency(product.price, product.currency || listingMarket?.currency)}
-        </strong>
+        {isPreview && product.price == null ? <span className='glory-product-card-category'>Catalogue preview</span> : (
+          <strong className='glory-product-card-price'>
+            {formatCurrency(product.price, product.currency || listingMarket?.currency)}
+          </strong>
+        )}
         {!listingOnly && <div className='glory-card-purchase-actions'>
           <button
             type='button'

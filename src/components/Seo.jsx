@@ -59,7 +59,7 @@ export const ProductSeo = ({ product }) => {
       sku: product.sku || undefined,
       brand: { '@type': 'Brand', name: product.brand },
       aggregateRating: product.numReviews > 0 ? { '@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.numReviews } : undefined,
-      offers: {
+      offers: product.price == null ? undefined : {
         '@type': 'Offer',
         priceCurrency: product.currency || 'GBP',
         price: product.price,

@@ -313,12 +313,12 @@ const ProductDetailPage = () => {
               </small>
             </div>
 
-            <div className='glory-product-price'>
+            {displayPrice != null && <div className='glory-product-price'>
               <strong>{formatCurrency(displayPrice, product.currency)}</strong>
               {product.compareAtPrice > displayPrice && (
                 <span>{formatCurrency(product.compareAtPrice, product.currency)}</span>
               )}
-            </div>
+            </div>}
 
             <div className='glory-product-meta-line'>
               <span>{product.category}</span>
@@ -327,7 +327,7 @@ const ProductDetailPage = () => {
               </b>
             </div>
 
-            {isPreview ? <p>For browsing while local stock is being confirmed. The price shown is indicative.</p> : (
+            {isPreview ? <p>{product.price == null ? 'Catalogue reference only. Local pricing and stock are unavailable.' : 'For browsing while local stock is being confirmed. The price shown is indicative.'}</p> : (
             <div className='glory-listing-purchase-options' role='group' aria-label='Purchase options'>
               {product.variants?.length > 0 && (
                 <fieldset className='glory-variant-picker-v2'>
