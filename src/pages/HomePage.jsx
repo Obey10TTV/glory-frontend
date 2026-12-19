@@ -93,7 +93,6 @@ const categoryTiles = {
 }
 
 const nigeriaEditorial = '/images/home/nigeria/'
-// Real photography for the Nigeria catalogue and editorial sections, licensed by Pexels.
 const nigeriaCategoryArt = { haircare: 'hair', skincare: 'skin', nails: 'nails', fragrance: 'scent', makeup: 'makeup', jewellery: 'jewellery' }
 
 const categoryLayouts = {
@@ -131,8 +130,8 @@ const editorialStories = [
 ]
 
 const nigeriaStories = [
-  { title: 'Wash day to braid day', copy: 'Haircare for coils, braids and everything in between.', label: 'Haircare', category: 'Haircare', image: nigeriaEditorial + 'photo-edit-hair.webp', imagePosition: 'center 34%', tone: 'paper' },
-  { title: 'Smell good, feel good', copy: 'Find a scent for everyday and for stepping out.', label: 'Fragrance', category: 'Fragrance', image: nigeriaEditorial + 'photo-edit-scent.webp', imagePosition: 'center 56%', tone: 'ink' },
+  { title: 'Wash day to braid day', copy: 'Haircare for coils, braids and everything in between.', label: 'Haircare', category: 'Haircare', image: nigeriaEditorial + 'editorial-edit-hair.webp', imagePosition: 'center 40%', tone: 'paper' },
+  { title: 'Smell good, feel good', copy: 'Find a scent for everyday and for stepping out.', label: 'Fragrance', category: 'Fragrance', image: nigeriaEditorial + 'editorial-edit-scent.webp', imagePosition: 'center', tone: 'ink' },
 ]
 
 const getProductTime = (product) => {
@@ -278,7 +277,7 @@ const HomePage = () => {
             </div>
           ) : (
             <div className='glory-home-ad-invitation'>
-              <img src={isNigeria ? nigeriaEditorial + 'photo-feature.webp' : '/images/home/fragrance-film-poster.webp'} alt='' loading='lazy' />
+              <img src={isNigeria ? nigeriaEditorial + 'editorial-feature.webp' : '/images/home/fragrance-film-poster.webp'} alt='' loading='lazy' />
               <div>
                 <h2 id='glory-sponsored-title'>Feature your storefront</h2>
                 <p>{isNigeria ? 'Explore the homepage and Shop Brands placements. Paid bookings are currently closed.' : 'Show your brand on the homepage and Shop Brands.'}</p>
@@ -298,7 +297,7 @@ const HomePage = () => {
           <div className='glory-home-category-track' role='group' aria-label='Beauty categories' tabIndex={0} key={market.code}>
             {categoryLayout.order.map(category => {
               const tile = categoryTiles[category]
-              const image = isNigeria ? nigeriaEditorial + 'photo-' + nigeriaCategoryArt[category] + '.webp' : tile.regionalImages?.[market.code] || tile.image
+              const image = isNigeria ? nigeriaEditorial + 'editorial-' + nigeriaCategoryArt[category] + '.webp' : tile.regionalImages?.[market.code] || tile.image
               return (
                 <Link key={category} data-category={category} to={categoryPath(tile)} aria-label={'Shop ' + tile.name}>
                   <span className={'glory-home-category-media' + (!isNigeria && tile.art ? ' is-' + tile.art : '')}>
@@ -412,7 +411,7 @@ const HomePage = () => {
             </div>
           </div>
           <div className='glory-seller-band-photo'>
-            <img src={isNigeria ? nigeriaEditorial + 'photo-seller.webp' : '/images/editorial/seller-studio.webp'} alt='' width='960' height='720' loading='lazy' />
+            <img src={isNigeria ? nigeriaEditorial + 'editorial-seller.webp' : '/images/editorial/seller-studio.webp'} alt='' width='960' height='720' loading='lazy' />
           </div>
         </section>
 

@@ -183,7 +183,7 @@ export const NIGERIA_MARKET = {
   deliveryCopy: 'Delivery availability varies by listing',
   openingArt: 'nigeria/hero-hair-and-lashes',
   openingMobileArt: 'nigeria/hero-hair-and-lashes-full-mobile',
-  hero: { media: '/images/home/nigeria/photo-ritual.webp' }
+  hero: { media: '/images/home/nigeria/editorial-ritual.webp' }
 }
 
 export const COMING_SOON_MARKETS = [
