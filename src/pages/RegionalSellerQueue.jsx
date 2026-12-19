@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Message from '../components/Message'
 import { downloadRegionalSellerEvidence, getRegionalSellerQueue, reviewRegionalSellerEvidence } from '../api'
-import { ACTIVE_MARKETS } from '../data/markets'
+import { getMarket } from '../data/markets'
 
 const documentNames = { address: 'Proof of address', business: 'Business evidence', tax: 'Tax registration', insurance: 'Insurance' }
 
@@ -59,7 +59,7 @@ function DocumentReview({ market, seller, document, onSaved }) {
             {opened && (
               <>
                 <label>Decision note<input value={note} onChange={event => setNote(event.target.value)} maxLength={500} disabled={busy} /></label>
-                {document.type === 'address' && <label><input type='checkbox' checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> Address is in {ACTIVE_MARKETS[market].name}</label>}
+                {document.type === 'address' && <label><input type='checkbox' checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> Address is in {getMarket(market).name}</label>}
                 <div className='glory-admin-access-row'>
                   <button type='button' className='glory-secondary-button' disabled={busy || !note.trim()} onClick={() => review('rejected')}>Request replacement</button>
                   <button type='button' className='glory-btn' disabled={busy || (document.type === 'address' && !confirmed)} onClick={() => review('approved')}>Approve document</button>
@@ -93,8 +93,8 @@ export default function RegionalSellerQueue({ market }) {
   const refresh = () => setRevision(previous => previous + 1)
 
   return (
-    <section className='glory-dashboard-panel glory-admin-access-panel' aria-label={ACTIVE_MARKETS[market].name + ' seller reviews'}>
-      <h2>{ACTIVE_MARKETS[market].name} seller reviews</h2>
+    <section className='glory-dashboard-panel glory-admin-access-panel' aria-label={getMarket(market).name + ' seller reviews'}>
+      <h2>{getMarket(market).name} seller reviews</h2>
       {!current && <p role='status'>Loading pending seller reviews…</p>}
       <Message type='error' text={current?.error} />
       {current?.error && <button type='button' className='glory-secondary-button' onClick={refresh}>Try again</button>}

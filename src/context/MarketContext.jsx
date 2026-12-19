@@ -8,41 +8,63 @@ import {
   getMarketFromPath
 } from '../data/markets'
 
+import { getMarketplaceMarkets } from '../api'
+
 const MarketContext = createContext(null)
+const defaultMarkets = Object.values(ACTIVE_MARKETS)
 
 const readSavedMarket = () => {
   if (typeof window === 'undefined') return DEFAULT_MARKET_CODE
   const saved = window.localStorage.getItem(MARKET_STORAGE_KEY)
-  return ACTIVE_MARKETS[saved] ? saved : DEFAULT_MARKET_CODE
+  return saved === 'NG' || ACTIVE_MARKETS[saved] ? saved : DEFAULT_MARKET_CODE
 }
 
 export const MarketProvider = ({ children }) => {
   const location = useLocation()
   const navigate = useNavigate()
-  const pathMarket = getMarketFromPath(location.pathname)
-  const [marketCode, setMarketCode] = useState(() => pathMarket?.code || readSavedMarket())
+  const [nigeriaOpen, setNigeriaOpen] = useState(null)
+  const markets = useMemo(() => nigeriaOpen ? [...defaultMarkets, getMarket('NG')] : defaultMarkets, [nigeriaOpen])
+  const pathMarket = getMarketFromPath(location.pathname, markets)
+  const [preference, setPreference] = useState(() => pathMarket?.code || readSavedMarket())
+  const marketCode = pathMarket?.code || (markets.some(item => item.code === preference) ? preference : DEFAULT_MARKET_CODE)
 
   useEffect(() => {
-    if (pathMarket && pathMarket.code !== marketCode) setMarketCode(pathMarket.code)
-  }, [pathMarket, marketCode])
+    const controller = new AbortController()
+    getMarketplaceMarkets(controller.signal)
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setNigeriaOpen(data?.items?.some(item => item.code === 'NG') === true)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setNigeriaOpen(false)
+      })
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
-    window.localStorage.setItem(MARKET_STORAGE_KEY, marketCode)
+    if (pathMarket) setPreference(pathMarket.code)
+  }, [pathMarket])
+
+  useEffect(() => {
+    if (preference !== 'NG' || nigeriaOpen !== null) {
+      window.localStorage.setItem(MARKET_STORAGE_KEY, marketCode)
+    }
     document.documentElement.dataset.gloryMarket = marketCode.toLowerCase()
-  }, [marketCode])
+  }, [marketCode, preference, nigeriaOpen])
 
   const selectMarket = (nextCode, { navigateHome = true } = {}) => {
-    const next = getMarket(nextCode)
-    setMarketCode(next.code)
+    const next = markets.find(item => item.code === nextCode)
+    if (!next) return
+    setPreference(next.code)
     if (navigateHome) navigate(`/${next.slug}`)
   }
 
   const value = useMemo(() => ({
     market: getMarket(marketCode),
     marketCode,
-    markets: Object.values(ACTIVE_MARKETS),
+    markets,
+    nigeriaOpen,
     selectMarket
-  }), [marketCode])
+  }), [marketCode, markets, nigeriaOpen, navigate])
 
   return <MarketContext.Provider value={value}>{children}</MarketContext.Provider>
 }

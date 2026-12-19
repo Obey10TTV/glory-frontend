@@ -151,7 +151,7 @@ const ProductsPage = () => {
           limit: 24,
         }
         const local = await getProducts(params)
-        const searchOtherMarkets = Boolean(query && priceRange === 'all' && !local.data.pagination?.total)
+        const searchOtherMarkets = Boolean(market.code !== 'NG' && query && priceRange === 'all' && !local.data.pagination?.total)
         const { data } = searchOtherMarkets ? await getProducts({ ...params, market: 'all' }) : local
         if (!active) return
         setOutsideMarket(searchOtherMarkets && Boolean(data.items?.length))

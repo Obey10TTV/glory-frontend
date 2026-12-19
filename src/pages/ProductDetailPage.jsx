@@ -352,7 +352,7 @@ const ProductDetailPage = () => {
                 </fieldset>
               )}
 
-              <div className='glory-product-actions-v2 glory-listing-actions'>
+              {product.marketCode === 'NG' ? <p>Online purchasing is unavailable for Nigerian listings.</p> : <div className='glory-product-actions-v2 glory-listing-actions'>
                 <button
                   type='button'
                   className='is-primary'
@@ -362,7 +362,7 @@ const ProductDetailPage = () => {
                   <FiShoppingBag size={17} />
                   Add to cart
                 </button>
-              </div>
+              </div>}
             </div>
             )}
 

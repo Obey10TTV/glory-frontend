@@ -6,7 +6,7 @@ import './HomeHero.css'
 const noCampaigns = []
 
 export default function HomeHero({ market, campaigns = noCampaigns }) {
-  const art = market.code === 'CA' ? 'glory-opening-diptych' : 'glory-opening-' + market.slug
+  const art = market.openingArt || (market.code === 'CA' ? 'glory-opening-diptych' : 'glory-opening-' + market.slug)
   const track = useRef(null)
   const goToSlide = index => {
     const rail = track.current

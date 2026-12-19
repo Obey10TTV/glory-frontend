@@ -176,6 +176,15 @@ export const ACTIVE_MARKETS = {
   }
 }
 
+export const NIGERIA_MARKET = {
+  code: 'NG', slug: 'ng', name: 'Nigeria', shortName: 'Nigeria', locale: 'en-NG',
+  currency: 'NGN', currencyName: 'Nigerian naira', flag: '🇳🇬', billingProvider: 'none',
+  announcement: "NIGERIA'S BEAUTY MARKETPLACE",
+  deliveryCopy: 'Delivery availability varies by listing',
+  openingArt: 'glory-opening-diptych',
+  hero: { media: '/images/home/glory-opening-diptych.webp' }
+}
+
 export const COMING_SOON_MARKETS = [
   { code: 'NG', slug: 'nigeria', name: 'Nigeria', region: 'Africa', flag: '🇳🇬', currency: 'NGN' },
   { code: 'GH', slug: 'ghana', name: 'Ghana', region: 'Africa', flag: '🇬🇭' },
@@ -191,11 +200,13 @@ export const COMING_SOON_MARKETS = [
 export const DEFAULT_MARKET_CODE = 'GB'
 export const MARKET_STORAGE_KEY = 'gloryMarketCode'
 
-export const getMarket = (code) => ACTIVE_MARKETS[String(code || '').toUpperCase()] || ACTIVE_MARKETS[DEFAULT_MARKET_CODE]
+export const getMarket = (code) => String(code || '').toUpperCase() === 'NG'
+  ? NIGERIA_MARKET
+  : ACTIVE_MARKETS[String(code || '').toUpperCase()] || ACTIVE_MARKETS[DEFAULT_MARKET_CODE]
 
-export const getMarketFromPath = (pathname) => {
+export const getMarketFromPath = (pathname, markets = Object.values(ACTIVE_MARKETS)) => {
   const slug = String(pathname || '').split('/').filter(Boolean)[0]
-  return Object.values(ACTIVE_MARKETS).find((market) => market.slug === slug) || null
+  return markets.find((market) => market.slug === slug) || null
 }
 
 export const getComingSoonMarket = (slug) => COMING_SOON_MARKETS.find((market) => market.slug === slug) || null

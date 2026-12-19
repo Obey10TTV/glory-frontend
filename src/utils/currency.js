@@ -1,7 +1,8 @@
 const localeByCurrency = {
   GBP: 'en-GB',
   USD: 'en-US',
-  CAD: 'en-CA'
+  CAD: 'en-CA',
+  NGN: 'en-NG'
 }
 
 export const formatCurrency = (value, currency = 'GBP', locale) => {

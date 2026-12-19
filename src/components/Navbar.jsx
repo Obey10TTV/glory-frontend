@@ -49,7 +49,7 @@ const Navbar = () => {
     const timer = window.setTimeout(async () => {
       try {
         const local = await getProductSuggestions({ market: market.code, q: searchTerm }, controller.signal)
-        const outsideMarket = !local.data.items?.length
+        const outsideMarket = market.code !== 'NG' && !local.data.items?.length
         const { data } = outsideMarket
           ? await getProductSuggestions({ market: 'all', q: searchTerm }, controller.signal)
           : local

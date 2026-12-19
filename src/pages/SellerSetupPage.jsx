@@ -7,19 +7,19 @@ import Message from '../components/Message'
 import Navbar from '../components/Navbar'
 import { useMarket } from '../context/MarketContext'
 import { useUser } from '../context/UserContext'
-import { ACTIVE_MARKETS } from '../data/markets'
 import { advertisingBuilderPath, readAdvertisingSelection } from '../utils/advertising'
 import './StorefrontBuilderPage.css'
 
 export default function SellerSetupPage() {
   const navigate = useNavigate()
   const { user, login } = useUser()
-  const { market } = useMarket()
+  const { market, markets } = useMarket()
   const [params] = useSearchParams()
   const campaign = readAdvertisingSelection(params)
   const destination = campaign || params.get('builder') === '1' ? advertisingBuilderPath(campaign) : '/seller'
   const [brandName, setBrandName] = useState('')
-  const [marketCode, setMarketCode] = useState(campaign?.market || market.code)
+  const [selectedMarket, setMarketCode] = useState(null)
+  const marketCode = selectedMarket || campaign?.market || market.code
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -56,7 +56,7 @@ export default function SellerSetupPage() {
           <label htmlFor='seller-setup-market'>Marketplace</label>
           <div className='glory-seller-setup-market'>
             <select id='seller-setup-market' value={marketCode} onChange={event => setMarketCode(event.target.value)}>
-              {Object.values(ACTIVE_MARKETS).map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
+              {markets.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
             </select>
             <FiChevronDown size={16} aria-hidden='true' />
           </div>

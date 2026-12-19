@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { useLocation } from 'react-router'
-import { canonicalFor, productMetadata, routeMetadata, shareUrl, storefrontMetadata } from '../data/siteMetadata'
+import { canonicalFor, nigeriaHomeMetadata, productMetadata, routeMetadata, shareUrl, storefrontMetadata } from '../data/siteMetadata'
 
 const setMeta = (selector, attribute, value) => {
   let element = document.head.querySelector(selector)
@@ -32,12 +32,13 @@ const applySeo = ({ title, description, image, canonical, type = 'website', robo
   link.href = canonical
 }
 
-const SeoManager = () => {
+const SeoManager = ({ nigeriaOpen }) => {
   const location = useLocation()
   useLayoutEffect(() => {
     const { pathname, search } = location
-    applySeo({ ...routeMetadata(pathname), canonical: canonicalFor(pathname, search) })
-  }, [location.pathname, location.search])
+    const metadata = pathname === '/ng' && nigeriaOpen ? nigeriaHomeMetadata : routeMetadata(pathname)
+    applySeo({ ...metadata, canonical: canonicalFor(pathname, search) })
+  }, [location.pathname, location.search, nigeriaOpen])
   return null
 }
 

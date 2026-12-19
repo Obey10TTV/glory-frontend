@@ -1,14 +1,18 @@
-import { useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { FiArrowLeft, FiArrowRight, FiGlobe } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import MarketFlag from '../components/MarketFlag'
+import { useMarket } from '../context/MarketContext'
 import { getComingSoonMarket } from '../data/markets'
 
 const ComingSoonPage = () => {
   const navigate = useNavigate()
   const { marketSlug } = useParams()
+  const { nigeriaOpen } = useMarket()
   const destination = getComingSoonMarket(marketSlug)
+
+  if (destination?.code === 'NG' && nigeriaOpen) return <Navigate to='/ng' replace />
 
   if (!destination) {
     return (

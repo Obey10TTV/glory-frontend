@@ -7,7 +7,7 @@ import MarketFlag from './MarketFlag'
 
 const MarketSelector = ({ open, onClose }) => {
   const navigate = useNavigate()
-  const { market, markets, selectMarket } = useMarket()
+  const { market, markets, nigeriaOpen, selectMarket } = useMarket()
   const [query, setQuery] = useState('')
   const dialogRef = useRef(null)
   const closeRef = useRef(onClose)
@@ -49,11 +49,11 @@ const MarketSelector = ({ open, onClose }) => {
   const liveMarkets = markets.filter((item) => [item.name, item.shortName, item.code, item.currency]
     .some(value => value?.toLowerCase().includes(normalizedQuery)))
   const comingByRegion = useMemo(() => COMING_SOON_MARKETS
-    .filter((item) => item.name.toLowerCase().includes(normalizedQuery))
+    .filter((item) => !(nigeriaOpen && item.code === 'NG') && item.name.toLowerCase().includes(normalizedQuery))
     .reduce((groups, item) => {
       groups[item.region] = [...(groups[item.region] || []), item]
       return groups
-    }, {}), [normalizedQuery])
+    }, {}), [nigeriaOpen, normalizedQuery])
 
   if (!open) return null
 

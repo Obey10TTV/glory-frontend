@@ -9,7 +9,7 @@ import Loader from './components/Loader'
 import SeoManager from './components/Seo'
 import ProductsPage from './pages/ProductsPage'
 import { useUser } from './context/UserContext'
-import { MarketProvider } from './context/MarketContext'
+import { MarketProvider, useMarket } from './context/MarketContext'
 import { infoPageRoutes } from './data/infoPages'
 import { advertisingBuilderPath, advertisingSelectionParams, readAdvertisingSelection, sellerSetupPath } from './utils/advertising'
 import { sellerDashboardReady } from './utils/sellerOnboarding'
@@ -99,8 +99,15 @@ const SellerWorkspace = () => {
   return <SellerDashboardPage onboarding={!ready} />
 }
 
+const NigeriaHome = () => {
+  const { nigeriaOpen } = useMarket()
+  if (nigeriaOpen === null) return <div className='glory-route-loader'><Loader /></div>
+  return nigeriaOpen ? <HomePage /> : <Navigate to='/coming-soon/nigeria' replace />
+}
+
 function AppContent() {
   const { user, authLoading } = useUser()
+  const { nigeriaOpen } = useMarket()
   const focusMainContent = (event) => {
     event.preventDefault()
     const target = document.querySelector('main, [role="main"], .glory-container')
@@ -114,7 +121,7 @@ function AppContent() {
     <>
       <a className='glory-skip-link' href='#glory-main' onClick={focusMainContent}>Skip to main content</a>
       <ScrollToTop />
-      <SeoManager />
+      <SeoManager nigeriaOpen={nigeriaOpen} />
       <PageAnalytics />
       <div id='glory-main' tabIndex='-1'>
         <Suspense fallback={<div className='glory-route-loader'><Loader /></div>}>
@@ -123,7 +130,7 @@ function AppContent() {
             <Route path='/gb' element={<HomePage />} />
             <Route path='/us' element={<HomePage />} />
             <Route path='/ca' element={<HomePage />} />
-            <Route path='/ng' element={<Navigate to='/coming-soon/nigeria' replace />} />
+            <Route path='/ng' element={<NigeriaHome />} />
             <Route path='/coming-soon/:marketSlug' element={<ComingSoonPage />} />
             <Route path='/products' element={<ProductsPage />} />
             <Route path='/brands-coming-soon' element={<BrandComingSoonPage />} />

@@ -1,5 +1,5 @@
 import { infoPages } from './infoPages.js'
-import { ACTIVE_MARKETS } from './markets.js'
+import { ACTIVE_MARKETS, NIGERIA_MARKET } from './markets.js'
 import { getProductCardImageUrl } from '../utils/productImage.js'
 
 export const siteOrigin = 'https://glory-ca.vercel.app'
@@ -8,6 +8,8 @@ const page = (title, description, extra = {}) => ({ title: `${title} | Glory`, d
 const privatePage = (title, description) => page(title, description, { robots: 'noindex,nofollow' })
 const homePage = (market) => page(`Glory ${market.name} · Independent Beauty Marketplace`,
   `Discover beauty products and independent sellers in ${market.name}, with prices in ${market.currency}.`)
+
+export const nigeriaHomeMetadata = homePage(NIGERIA_MARKET)
 
 export const sitePages = {
   ...Object.fromEntries(Object.entries(infoPages).map(([slug, content]) => [

@@ -105,7 +105,7 @@ export default function RegionalOperationsPage() {
       {result?.markets?.map(market => (
         <section key={market.code} className='glory-dashboard-panel glory-admin-access-panel' aria-label={market.name}>
           <h2>{market.name}</h2>
-          <p>Pre-launch · {market.currency} · {market.requirements.filter(item => item.status === 'verified').length} of {market.requirements.length} requirements verified</p>
+          <p>{market.status === 'open' ? 'Open' : 'Pre-launch'} · {market.currency} · {market.requirements.filter(item => item.status === 'verified').length} of {market.requirements.length} requirements verified</p>
           {market.roles.includes('regional_manager') && <p>Use a private record reference from your approved evidence workspace. Keep originals and personal details in that workspace.</p>}
           {market.requirements.map(item => <Requirement key={item.key + ':' + item.revision} market={market} item={item} onUpdated={refresh} />)}
         </section>

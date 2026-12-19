@@ -59,7 +59,8 @@ import {
 } from 'react-icons/fi'
 import { formatCurrency, formatMinorCurrency } from '../utils/currency'
 import { categoryProductTypes, isCosmeticProduct, jewelleryMaterials, productTypesForCategory } from '../utils/catalogTaxonomy'
-import { ACTIVE_MARKETS } from '../data/markets'
+import { getMarket } from '../data/markets'
+import { useMarket } from '../context/MarketContext'
 import { getGalleryImageUrl, getProductCardImageUrls, getProductImageUrl, PRODUCT_IMAGE_BACKGROUNDS } from '../utils/productImage'
 
 const MIN_PRODUCT_PHOTOS = 3
@@ -195,6 +196,7 @@ const sellerIdentityLabels = {
 }
 
 const getPriceGuidance = (category, currency) => {
+  if (currency === 'NGN') return null
   if (!category) return null
   const base = priceGuidance[category]
   if (!base) return null
@@ -212,6 +214,7 @@ const dashboardSections = [
 const checkoutSection = { activation: 'listings', membership: 'plans', promotion: 'advertising' }
 
 const SellerDashboardPage = ({ onboarding }) => {
+  const { markets } = useMarket()
   const navigate = useNavigate()
   const { hash } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -1193,7 +1196,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   const activationReady = !sellerPayments.activation.required
     || ['paid', 'waived'].includes(sellerPayments.activation.status)
   const sellerPlans = Array.isArray(sellerPayments.sellerPlans) ? sellerPayments.sellerPlans : []
-  const sellerCurrency = sellerPayments.currency || ACTIVE_MARKETS[sellerProfile.marketCode]?.currency || 'GBP'
+  const sellerCurrency = sellerPayments.currency || getMarket(sellerProfile.marketCode).currency || 'GBP'
   const currentPriceGuidance = getPriceGuidance(category, sellerCurrency)
   const activeSellerPlanCode = sellerPayments.membership.planCode || 'starter'
   const chosenSellerPlan = sellerPlans.find(plan => plan.code === chosenPlanCode)
@@ -1262,7 +1265,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     {
       type: 'address',
       label: 'Proof of operating address',
-      help: `Keep your name, operating address in ${ACTIVE_MARKETS[sellerProfile.marketCode]?.name || 'your selected marketplace'}, issuer and date visible. Cover account numbers, balances, transactions and personal tax numbers before uploading.`,
+      help: `Keep your name, operating address in ${getMarket(sellerProfile.marketCode).name || 'your selected marketplace'}, issuer and date visible. Cover account numbers, balances, transactions and personal tax numbers before uploading.`,
       required: true,
       options: [
         ['utility_bill', 'Utility bill'],
@@ -1344,7 +1347,7 @@ const SellerDashboardPage = ({ onboarding }) => {
         <select
           value={sellerProfile.marketCode || 'GB'}
           onChange={event => {
-            const nextMarket = ACTIVE_MARKETS[event.target.value]
+            const nextMarket = markets.find(item => item.code === event.target.value)
             setSellerProfile(current => ({
               ...current,
               marketCode: nextMarket.code,
@@ -1354,7 +1357,7 @@ const SellerDashboardPage = ({ onboarding }) => {
           }}
           style={inputStyle}
         >
-          {Object.values(ACTIVE_MARKETS).map(item => (
+          {markets.map(item => (
             <option key={item.code} value={item.code}>{item.name} - {item.currency}</option>
           ))}
         </select>

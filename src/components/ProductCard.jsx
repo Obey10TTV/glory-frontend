@@ -26,6 +26,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
   }, [product])
 
   const hasOptions = Boolean(product.variants?.length)
+  const listingOnly = product.marketCode === 'NG'
   const isPreview = Boolean(product.catalogueReferenceId)
   const soldOut = isPreview || (hasOptions
     ? product.variants.every(variant => variant.countInStock === 0)
@@ -91,7 +92,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
         <strong className='glory-product-card-price'>
           {formatCurrency(product.price, product.currency || listingMarket?.currency)}
         </strong>
-        <div className='glory-card-purchase-actions'>
+        {!listingOnly && <div className='glory-card-purchase-actions'>
           <button
             type='button'
             className='glory-product-buy-button'
@@ -104,7 +105,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
           >
             {isPreview ? 'Catalogue preview' : soldOut ? 'Out of stock' : 'Add to cart'}
           </button>
-        </div>
+        </div>}
       </div>
     </article>
   )

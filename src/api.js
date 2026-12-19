@@ -188,6 +188,7 @@ export const submitHomepageVideoDraft = (data) => API.post('/promotions/video-dr
 export const replaceCampaignCreative = (id, data) => API.put(`/promotions/${encodeURIComponent(id)}/creative`, data)
 
 // REGIONAL MARKETPLACE
+export const getMarketplaceMarkets = (signal) => API.get('/marketplace/markets', { signal })
 export const getMarketplaceConfig = (market) => API.get('/marketplace/config', { params: { market } })
 export const getMarketplaceSellerStatus = () => API.get('/marketplace/seller/status')
 
