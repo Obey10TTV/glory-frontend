@@ -10,7 +10,6 @@ import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { getProductCardImageUrls } from '../utils/productImage'
 import { sellerStorefrontPath } from '../utils/sellerStorefront'
 import './BrandsPage.css'
-import './NigeriaMarket.css'
 
 const previewBrands = [
   { name: 'Ann', product: 'Rosé French Tip Press-On Nails' },
@@ -23,18 +22,23 @@ const previewBrands = [
   { name: 'Rowan', product: 'Cedar Grove Eau de Parfum' },
 ]
 
-const nigeriaBrandCategories = [
-  { label: 'Haircare', category: 'Haircare', photo: 'brand-hair' },
-  { label: 'Skincare', category: 'Skincare', photo: 'brand-skin' },
-  { label: 'Nails & Feet', category: 'Nails', photo: 'brand-nails' },
-  { label: 'Fragrance', category: 'Fragrance', photo: 'brand-scent' },
+const nigeriaBrandPreviews = [
+  { name: 'Enore', product: 'Haircare', photo: 'brand-hair' },
+  { name: 'Ann', product: 'Skincare', photo: 'brand-skin' },
+  { name: 'Michelle', product: 'Nails & Feet', photo: 'brand-nails' },
+  { name: 'Ife', product: 'Fragrance', photo: 'brand-scent' },
 ]
 
 function PreviewBrandCard({ brand, index }) {
   return (
     <article className='glory-brand-preview-card'>
       <Link to='/brands-coming-soon' aria-label={brand.name + ', ' + brand.product + ', storefront preview, coming soon'}>
-        <div className={'glory-brand-preview-photo is-preview-' + index} aria-hidden='true' />
+        {brand.photo ? (
+          <div className='glory-brand-preview-photo has-portrait'>
+            <img src={'/images/home/nigeria/' + brand.photo + '.webp'} width='640' height='800' alt='' loading='lazy' />
+            <span className='glory-featured-brand-ad'>Preview</span>
+          </div>
+        ) : <div className={'glory-brand-preview-photo is-preview-' + index} aria-hidden='true' />}
         <h2 className='glory-featured-brand-name'>{brand.name}</h2>
       </Link>
     </article>
@@ -55,12 +59,13 @@ const collectBrands = (products, market) => {
   }
 
   for (const product of products) {
+    if (market.code === 'NG' && product.catalogueReferenceId) continue
     const seller = product.seller
     const id = seller?._id || seller
     const name = seller?.sellerProfile?.storeName?.trim() || seller?.sellerProfile?.brandName?.trim()
     const hasStore = seller?.sellerProfile?.storefrontPublished === true && typeof id === 'string' && id.length > 0 && Boolean(name)
     if (hasStore) addProduct(stores, id, name, sellerStorefrontPath(product, market.code), 'Visit storefront', product)
-    if (product.brand && (!hasStore || product.brand.toLocaleLowerCase(market.locale) !== name.toLocaleLowerCase(market.locale))) {
+    if (market.code !== 'NG' && product.brand && (!hasStore || product.brand.toLocaleLowerCase(market.locale) !== name.toLocaleLowerCase(market.locale))) {
       const brand = product.brand.toLocaleLowerCase(market.locale)
       const href = '/products?' + new URLSearchParams({ brand: product.brand })
       addProduct(catalogue, brand, product.brand, href, 'Browse products', product)
@@ -70,22 +75,22 @@ const collectBrands = (products, market) => {
   return { stores: [...stores.values()].sort(byName), catalogue: [...catalogue.values()].sort(byName) }
 }
 
-function BrandCard({ store }) {
+function BrandCard({ store, featured = false }) {
   const [photoIndex, setPhotoIndex] = useState(0)
   const photo = [...store.photos][photoIndex]
   return (
-    <article className='glory-brand-card'>
+    <article className={featured ? 'glory-brand-card is-featured' : 'glory-brand-card'}>
       <Link to={store.href}>
         <div className='glory-brand-card-photo'>
           {photo
             ? <img src={photo} alt='' loading='lazy' onError={() => setPhotoIndex(index => index + 1)} />
             : <span aria-hidden='true'>{store.name.trim().charAt(0)}</span>}
         </div>
-        <div className='glory-brand-card-copy'>
+        {featured ? <h2 className='glory-featured-brand-name'>{store.name}</h2> : <div className='glory-brand-card-copy'>
           <h3>{store.name}</h3>
           {store.categories.size > 0 && <p>{[...store.categories].slice(0, 3).join(' · ')}</p>}
           <span>{store.action} <FiArrowRight aria-hidden='true' /></span>
-        </div>
+        </div>}
       </Link>
     </article>
   )
@@ -170,10 +175,13 @@ export default function BrandsPage() {
   const campaigns = useHomepageCampaigns(market.code)
   const feature = campaigns.find(campaign => campaign.placement === 'homepage_hero' && campaign.creative?.mediaUrl)
   const paidCards = [...(feature ? [feature] : []), ...campaigns.filter(campaign => campaign.placement !== 'homepage_hero')]
-  const featured = paidCards.slice(0, previewBrands.length)
-  const promoted = paidCards.slice(previewBrands.length)
+  const previews = isNigeria ? nigeriaBrandPreviews : previewBrands
+  const featured = paidCards.slice(0, previews.length)
+  const promoted = paidCards.slice(previews.length)
   const current = result?.marketCode === market.code ? result : null
   const { stores, catalogue } = useMemo(() => collectBrands(current?.items || [], market), [current, market])
+  const featuredSellerIds = new Set(featured.map(campaign => campaign.listing.seller?._id || campaign.listing.seller))
+  const featuredStores = stores.filter(store => !featuredSellerIds.has(store.id)).slice(0, Math.max(0, previews.length - featured.length))
   const categories = [...new Set([...stores, ...catalogue].flatMap(store => [...store.categories]))].sort()
   const selectedCategory = categories.includes(category) ? category : ''
   const phrase = search.trim().toLocaleLowerCase(market.locale)
@@ -200,29 +208,18 @@ export default function BrandsPage() {
     <div className='glory-page glory-brands-page' data-market={market.code.toLowerCase()}>
       <Navbar />
       <main>
-        {isNigeria ? (
-          <section className='glory-nigeria-brands' aria-labelledby='brands-hero-title'>
-            <h1 id='brands-hero-title'>Shop Nigerian brands</h1>
-            <div className='glory-nigeria-brand-categories'>
-              {nigeriaBrandCategories.map(({ label, category, photo }) => (
-                <Link key={category} to={'/products?' + new URLSearchParams({ category })}>
-                  <img src={'/images/home/nigeria/' + photo + '.webp'} width='640' height='800' alt='' />
-                  <span>{label}<FiArrowRight size={16} aria-hidden='true' /></span>
-                </Link>
+        <section className='glory-brands-feature-section' aria-labelledby='brands-hero-title'>
+          <h1 id='brands-hero-title' className='sr-only'>{isNigeria ? 'Shop Nigerian brands' : 'Shop Brands'}</h1>
+          {(!isNigeria || (current && !current.error) || featured.length > 0) && (
+            <div className='glory-brands-feature-track' role='group' aria-label='Featured storefronts' tabIndex={0}>
+              {featured.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} featured />)}
+              {isNigeria && featuredStores.map(store => <BrandCard key={store.id} store={store} featured />)}
+              {(!isNigeria || (!stores.length && !featured.length)) && previews.slice(featured.length).map((brand, index) => (
+                <PreviewBrandCard key={brand.name} brand={brand} index={index + featured.length} />
               ))}
             </div>
-          </section>
-        ) : <section className='glory-brands-feature-section' aria-labelledby='brands-hero-title'>
-          <h1 id='brands-hero-title' className='sr-only'>Shop Brands</h1>
-          <div className='glory-brands-feature-track' role='group' aria-label='Featured storefronts' tabIndex={0}>
-            {previewBrands.map((brand, index) => {
-              const campaign = featured[index]
-              return campaign
-                ? <SponsoredCampaignCard key={campaign.id} campaign={campaign} featured />
-                : <PreviewBrandCard key={brand.name} brand={brand} index={index} />
-            })}
-          </div>
-        </section>}
+          )}
+        </section>
 
         <section className='glory-brands-section' id='brand-directory' aria-labelledby='brand-directory-title'>
           <div className='glory-brands-directory-heading'>
@@ -258,7 +255,7 @@ export default function BrandsPage() {
                 </section>
               )}
               {!visibleStores.length && !visibleCatalogue.length && (
-                <p role='status'>{stores.length || catalogue.length ? 'No brands match your search.' : 'No brands are listed in this market yet.'}</p>
+                <p role='status'>{stores.length || catalogue.length ? 'No brands match your search.' : isNigeria ? 'No Nigerian storefronts are open yet.' : 'No brands are listed in this market yet.'}</p>
               )}
             </>
           )}

@@ -1,5 +1,4 @@
-.glory-home-v3[data-market='ng'],
-.glory-brands-page[data-market='ng'] {
+.glory-home-v3[data-market='ng'] {
   --nigeria-ink: #162542;
   --nigeria-blue: #213c72;
   --nigeria-paper: #fbf6ed;
@@ -64,8 +63,7 @@
   padding: 6px 2px;
 }
 
-.glory-home-categories.is-nigeria a:hover .glory-home-category-name,
-.glory-nigeria-brand-categories a:hover span {
+.glory-home-categories.is-nigeria a:hover .glory-home-category-name {
   text-decoration: underline;
   text-underline-offset: .25em;
 }
@@ -95,54 +93,8 @@
   border-color: #f9dfc8;
 }
 
-.glory-nigeria-brands {
-  padding: clamp(20px, 3vw, 48px) var(--nigeria-gutter);
-  color: var(--nigeria-ink);
-  background: var(--nigeria-paper);
-}
-
-.glory-nigeria-brands h1 {
-  margin: 0 0 16px;
-  font: 750 clamp(1.35rem, 2.75vw, 2.2rem) / 1.15 var(--glory-font-body, sans-serif);
-}
-
-.glory-nigeria-brand-categories {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.6vw, 24px);
-}
-
-.glory-nigeria-brand-categories a {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.glory-nigeria-brand-categories img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-}
-
-.glory-nigeria-brand-categories span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  min-height: 44px;
-  padding: 5px 2px;
-  font-weight: 700;
-}
-
-.glory-nigeria-brand-categories svg {
-  flex: none;
-}
-
 @media (max-width: 680px) {
-  .glory-home-categories.is-nigeria .glory-home-category-track,
-  .glory-nigeria-brand-categories {
+  .glory-home-categories.is-nigeria .glory-home-category-track {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

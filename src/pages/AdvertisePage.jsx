@@ -57,8 +57,8 @@ export default function AdvertisePage() {
         <section aria-labelledby='advertising-placements-title'>
           <div className='glory-advertise-placement-heading'>
             <div>
-              <h2 id='advertising-placements-title'>{isNigeria ? 'Campaign availability' : 'Choose a placement'}</h2>
-              {!isNigeria && <p>Prices are for one fixed-length campaign in your seller marketplace. Campaigns end automatically.</p>}
+              <h2 id='advertising-placements-title'>Choose a placement</h2>
+              <p>{isNigeria ? 'Preview the placements planned for Glory Nigeria.' : 'Prices are for one fixed-length campaign in your seller marketplace. Campaigns end automatically.'}</p>
             </div>
             {user?.isSeller
               ? <span>{market.name} · {market.currency}</span>
@@ -75,7 +75,7 @@ export default function AdvertisePage() {
           {!isNigeria && !pricing && <p role='status'>Loading campaign prices…</p>}
           {pricing?.error && <p role='alert'>Campaign prices could not be loaded. <button type='button' onClick={() => { setResult(null); setAttempt(value => value + 1) }}>Try again</button></p>}
           {!isNigeria && pricing?.data && !pricing.data.promotionBillingEnabled && <p role='status'>You can set up your storefront and prepare a campaign. Checkout is currently unavailable in {market.name}.</p>}
-          {!isNigeria && <div className='glory-advertise-placement-grid'>
+          <div className='glory-advertise-placement-grid'>
             {groups.map(group => (
               <article key={group.placement} className='glory-advertise-placement'>
                 <h3>{group.label}</h3>
@@ -93,7 +93,7 @@ export default function AdvertisePage() {
                 </div>
               </article>
             ))}
-          </div>}
+          </div>
         </section>
 
         {!isNigeria && <section className='glory-advertise-steps' aria-labelledby='advertising-steps-title'>

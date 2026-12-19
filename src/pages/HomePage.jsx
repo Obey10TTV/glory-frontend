@@ -266,7 +266,7 @@ const HomePage = () => {
       <main>
         <HomeHero key={market.code} market={market} campaigns={heroCampaigns} />
 
-        {!isNigeria && <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
+        <section className='glory-home-section-v3 glory-home-product-section glory-home-sponsored' aria-labelledby='glory-sponsored-title'>
           {rowCampaigns.length ? (
             <div className='glory-home-shell-v3'>
               <div className='glory-home-section-heading-v3'>
@@ -277,15 +277,15 @@ const HomePage = () => {
             </div>
           ) : (
             <div className='glory-home-ad-invitation'>
-              <img src='/images/home/fragrance-film-poster.webp' alt='' loading='lazy' />
+              <img src={isNigeria ? nigeriaEditorial + 'edit-hair.webp' : '/images/home/fragrance-film-poster.webp'} alt='' loading='lazy' />
               <div>
                 <h2 id='glory-sponsored-title'>Feature your storefront</h2>
-                <p>Show your brand on the homepage and Shop Brands.</p>
+                <p>{isNigeria ? 'Explore the homepage and Shop Brands placements. Paid bookings are currently closed.' : 'Show your brand on the homepage and Shop Brands.'}</p>
                 <Link to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
               </div>
             </div>
           )}
-        </section>}
+        </section>
 
         <section className={`glory-home-section-v3 glory-home-categories is-${categoryLayout.layout}`} aria-labelledby='glory-departments-title'>
           <div className='glory-home-shell-v3'>
@@ -406,7 +406,7 @@ const HomePage = () => {
             <div className='glory-seller-band-copy'>
               <h2 id='glory-seller-band-title'>Build your next chapter on Glory.</h2>
               <div className='glory-seller-band-actions'>
-                <Link to={isNigeria ? '/sell-on-glory' : advertisingPath}>{isNigeria ? 'Start selling' : 'Advertise on Glory'} <FiArrowRight size={16} aria-hidden='true' /></Link>
+                <Link to={advertisingPath}>Advertise on Glory <FiArrowRight size={16} aria-hidden='true' /></Link>
               </div>
             </div>
           </div>

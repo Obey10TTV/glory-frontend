@@ -33,6 +33,72 @@ test('an open Nigeria market loads only the local catalogue in naira', async ({ 
   await expect(page).toHaveURL(/\/ng$/)
 })
 
+test('Nigeria places sponsored storefronts below the hero and links brands to their own stores', async ({ page, baseURL }) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.route('**/api/**', route => route.fulfill({ json: {} }))
+  await page.route('**/api/users/{profile,refresh}', route => route.fulfill({ status: 401, json: {} }))
+  await page.route('**/api/marketplace/markets', route => route.fulfill({ json: { items: [{ code: 'NG' }] } }))
+
+  const sellerId = '000000000000000000000123'
+  const listing = {
+    _id: '000000000000000000000124', name: 'Wide-tooth comb', brand: 'Lagos Curl Studio',
+    category: 'Haircare', marketCode: 'NG', currency: 'NGN', price: 8000, countInStock: 5,
+    seller: { _id: sellerId, sellerProfile: { storeName: 'Lagos Curl Studio', storefrontPublished: true } }
+  }
+  const organicSellerId = '000000000000000000000125'
+  const organicListing = {
+    ...listing, _id: '000000000000000000000126', brand: 'Ikeja Hair Studio',
+    seller: { _id: organicSellerId, sellerProfile: { storeName: 'Ikeja Hair Studio', storefrontPublished: true } }
+  }
+  let showBrand = false
+  await page.route('**/api/products?**', route => route.fulfill({
+    json: { items: showBrand ? [listing, organicListing] : [], pagination: { total: showBrand ? 2 : 0, pages: 1 } }
+  }))
+  await page.route('**/api/promotions/homepage?**', route => route.fulfill({
+    json: { items: showBrand ? [{
+      id: 'ng-sponsored-row', placement: 'homepage_featured', endsAt: new Date(Date.now() + 60000).toISOString(), listing
+    }] : [] }
+  }))
+  await page.route('**/api/promotions/storefront/' + organicSellerId + '?**', route => {
+    expect(new URL(route.request().url()).searchParams.get('market')).toBe('NG')
+    return route.fulfill({ json: { store: { name: organicListing.brand, marketCode: 'NG' }, items: [organicListing], pagination: { total: 1, pages: 1 } } })
+  })
+  await page.route('**/api/marketplace/config?**', route => route.fulfill({
+    json: { marketCode: 'NG', currency: 'NGN', promotionBillingEnabled: false, promotionPlans: [] }
+  }))
+
+  await page.goto('/ng', { waitUntil: 'commit' })
+  const consent = page.getByRole('button', { name: 'Essential only' })
+  await consent.click()
+  const placement = page.locator('.glory-opening-slider + .glory-home-sponsored')
+  await expect(placement.getByRole('heading', { name: 'Feature your storefront' })).toBeVisible()
+  await placement.getByRole('link', { name: 'Explore advertising' }).click()
+  await expect(page).toHaveURL(/\/advertise\?market=NG$/)
+  for (const name of ['Homepage hero carousel', 'Sponsored row', 'Video in the sponsored row']) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+  }
+  await expect(page.getByText(/paid campaigns are unavailable in Nigeria/i)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Build your storefront' })).toBeVisible()
+
+  await page.goto('/ng', { waitUntil: 'commit' })
+  await page.getByRole('link', { name: 'Shop Brands', exact: true }).first().click()
+  const feature = page.getByRole('group', { name: 'Featured storefronts' })
+  await expect(feature.getByText('Preview', { exact: true })).toHaveCount(4)
+  await feature.getByRole('link', { name: /Enore.*coming soon/ }).click()
+  await expect(page.getByRole('heading', { name: 'Coming soon' })).toBeVisible()
+
+  showBrand = true
+  await page.goto('/ng', { waitUntil: 'commit' })
+  await expect(placement.getByRole('heading', { name: 'Sponsored storefronts' })).toBeVisible()
+  const sponsored = placement.getByRole('link', { name: /Lagos Curl Studio/ })
+  await expect(sponsored).toHaveAttribute('href', '/storefront/' + sellerId + '?market=NG')
+  await page.getByRole('link', { name: 'Shop Brands', exact: true }).first().click()
+  await expect(feature.getByText('Preview', { exact: true })).toHaveCount(0)
+  await expect(feature.getByRole('link', { name: /Lagos Curl Studio/ })).toHaveAttribute('href', '/storefront/' + sellerId + '?market=NG')
+  await feature.getByRole('link', { name: 'Ikeja Hair Studio', exact: true }).click()
+  await expect(page.getByRole('heading', { name: organicListing.brand, exact: true })).toBeVisible()
+})
+
 test('a Nigeria manager submits a readiness reference and sees it await review', async ({ page, baseURL }) => {
   const profile = { _id: 'nigeria-manager', name: 'Nigeria Manager', verificationReviewerAccount: true }
   await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())

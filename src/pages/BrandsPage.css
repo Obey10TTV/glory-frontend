@@ -167,7 +167,12 @@
 
 .glory-brands-feature-track > article > a:focus-visible { outline: none; }
 
-.glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media) {
+.glory-brands-feature-track .glory-brand-card.is-featured > a {
+  border: 0;
+  background: transparent;
+}
+
+.glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media, .glory-brand-card-photo) {
   position: relative;
   width: 100%;
   height: auto;
@@ -176,7 +181,7 @@
   border-radius: 8px;
 }
 
-.glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media)::after {
+.glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media, .glory-brand-card-photo)::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -187,19 +192,28 @@
   transition: opacity 160ms ease;
 }
 
-.glory-brands-feature-track a:focus-visible :is(.glory-brand-preview-photo, .glory-sponsored-card-media)::after {
+.glory-brands-feature-track a:focus-visible :is(.glory-brand-preview-photo, .glory-sponsored-card-media, .glory-brand-card-photo)::after {
   box-shadow: inset 0 0 0 3px #8e2b56, inset 0 0 0 5px #fff;
   opacity: 1;
 }
 
 @media (hover: hover) {
-  .glory-brands-feature-track a:hover :is(.glory-brand-preview-photo, .glory-sponsored-card-media)::after { opacity: 1; }
+  .glory-brands-feature-track a:hover :is(.glory-brand-preview-photo, .glory-sponsored-card-media, .glory-brand-card-photo)::after { opacity: 1; }
 }
 
 .glory-brand-preview-photo {
   background-color: #eadfe3;
   background-image: url('/images/editorial/brands-beauty-previews.webp');
   background-size: 200% 200%;
+}
+
+.glory-brand-preview-photo.has-portrait { background-image: none; }
+
+.glory-brand-preview-photo.has-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .glory-brand-preview-photo.is-preview-0 { background-position: 0 0; }
@@ -222,6 +236,7 @@
   object-fit: cover;
 }
 .glory-brands-feature-track .glory-featured-brand-ad {
+  position: absolute;
   inset: 12px auto auto 12px;
   padding: 4px 8px;
   border-radius: 4px;
@@ -238,7 +253,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media)::after { transition: none; }
+  .glory-brands-feature-track :is(.glory-brand-preview-photo, .glory-sponsored-card-media, .glory-brand-card-photo)::after { transition: none; }
 }
 
 @media (max-width: 880px) {
