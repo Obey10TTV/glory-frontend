@@ -171,7 +171,7 @@
   .glory-home-v3[data-market='ng'] .glory-opening-hero {
     min-height: var(--opening-height);
     height: var(--opening-height);
-    grid-template-rows: minmax(0, 64%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 51%) minmax(0, 1fr);
     padding: 0;
   }
 
