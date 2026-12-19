@@ -122,21 +122,16 @@
 @media (max-width: 760px) {
   .glory-home-v3[data-market='ng'] .glory-opening-hero {
     min-height: var(--opening-height);
-    height: var(--opening-height);
-    grid-template-rows: minmax(0, 51%) minmax(0, 1fr);
-    padding: 0;
+    align-items: end;
+    padding: 16px 16px clamp(24px, 8vw, 42px);
   }
 
   .glory-home-v3[data-market='ng'] .glory-opening-hero::before {
-    display: none;
+    background: linear-gradient(transparent 44%, #160e0c6b 72%, #160e0ccc 100%);
   }
 
-  .glory-home-v3[data-market='ng'] .glory-opening-hero > picture {
-    position: static;
-    display: block;
-    z-index: auto;
-    height: 100%;
-    min-height: 0;
+  .glory-home-v3[data-market='ng'] .glory-opening-hero > picture img {
+    object-position: center 35%;
   }
 
   .glory-home-v3[data-market='ng'] .glory-opening-copy h1 {
@@ -144,8 +139,5 @@
     margin-bottom: 12px;
   }
 
-  .glory-home-v3[data-market='ng'] .glory-opening-copy {
-    padding: 12px 12px 16px;
-  }
 }
 

@@ -8,6 +8,7 @@ const noCampaigns = []
 export default function HomeHero({ market, campaigns = noCampaigns }) {
   const isNigeria = market.code === 'NG'
   const art = market.openingArt || (market.code === 'CA' ? 'glory-opening-diptych' : 'glory-opening-' + market.slug)
+  const mobileArt = market.openingMobileArt || art + '-mobile'
   const track = useRef(null)
   const goToSlide = index => {
     const rail = track.current
@@ -22,7 +23,7 @@ export default function HomeHero({ market, campaigns = noCampaigns }) {
       <div className='glory-opening-track' ref={track}>
         <section className='glory-home-stage glory-opening-hero' aria-labelledby='glory-opening-title'>
           <picture>
-            <source media='(max-width: 760px)' srcSet={'/images/home/' + art + '-mobile.webp'} />
+            <source media='(max-width: 760px)' srcSet={'/images/home/' + mobileArt + '.webp'} />
             <img src={'/images/home/' + art + '.webp'} alt={isNigeria ? 'Two Nigerian models, one applying hair oil and one wearing statement lashes' : ''} width={isNigeria ? 1774 : 1672} height={isNigeria ? 887 : 941} fetchPriority='high' />
           </picture>
           <div className='glory-opening-copy'>

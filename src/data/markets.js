@@ -182,7 +182,8 @@ export const NIGERIA_MARKET = {
   announcement: 'HOW FAR, NAIJA? WELCOME TO GLORY',
   deliveryCopy: 'Delivery availability varies by listing',
   openingArt: 'nigeria/hero-hair-and-lashes',
-  hero: { media: '/images/home/nigeria/edit-ritual.webp' }
+  openingMobileArt: 'nigeria/hero-hair-and-lashes-full-mobile',
+  hero: { media: '/images/home/nigeria/photo-ritual.webp' }
 }
 
 export const COMING_SOON_MARKETS = [
