@@ -454,11 +454,6 @@ const Divider = ({ text, extraStyle = {} }) => (
 
 const pageStyle = {
   minHeight: '100dvh',
-  backgroundColor: '#f7e7df',
-  backgroundImage: "linear-gradient(90deg, rgba(255,248,244,0.2), rgba(255,248,244,0.54)), url('/images/auth/signup-beauty.png')",
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-  backgroundAttachment: 'fixed',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
