@@ -578,6 +578,7 @@ const Navbar = () => {
               </Link>
               <button
                 onClick={() => setDrawerOpen(false)}
+                className='glory-drawer-close'
                 aria-label='Close navigation menu'
                 style={{
                   background: 'none', border: 'none', cursor: 'pointer',
@@ -607,6 +608,7 @@ const Navbar = () => {
             <div style={{ padding: '8px 0' }}>
               <Link
                 to='/wishlist'
+                className='glory-drawer-link'
                 onClick={() => setDrawerOpen(false)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 20px',
@@ -624,6 +626,7 @@ const Navbar = () => {
                   return (
                     <Link
                       key={item}
+                      className='glory-drawer-link'
                       to={getNavPath(item)}
                       onClick={() => setDrawerOpen(false)}
                       style={{
@@ -644,6 +647,7 @@ const Navbar = () => {
                   <div key={item} style={{ borderBottom: '1px solid #f5f5f5' }}>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
                       <Link
+                        className='glory-drawer-link'
                         to={getNavPath(item)}
                         onClick={() => setDrawerOpen(false)}
                         style={{

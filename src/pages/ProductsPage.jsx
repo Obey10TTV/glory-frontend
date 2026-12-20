@@ -1,6 +1,6 @@
 import './NigeriaMarket.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   FiChevronLeft,
   FiChevronRight,
@@ -17,7 +17,7 @@ import { getProducts } from '../api'
 import { useMarket } from '../context/MarketContext'
 import { categoryProductTypes, jewelleryMaterialFilters, productTypesForCategory } from '../utils/catalogTaxonomy'
 import { formatCurrency } from '../utils/currency'
-import { departmentMenus } from '../data/departmentNavigation'
+import { departmentMenus, getDepartmentPath } from '../data/departmentNavigation'
 
 const candleCategory = 'Scented Candles'
 const candleProductTypes = ['Jar Candle', 'Pillar Candle', 'Wax Melt', 'Candle Gift Set', 'Other Home Fragrance']
@@ -375,9 +375,21 @@ const ProductsPage = () => {
             </div>
           ) : products.length === 0 ? (
             <div className='glory-catalog-empty-v2'>
-              <strong>No matches in this edit.</strong>
-              <span>Try removing a filter or searching for another product.</span>
-              <button type='button' onClick={clearFilters}>Reset catalogue</button>
+              {market.code === 'NG' ? (
+                <>
+                  <strong>{activeFilterCount ? 'No matching products in Nigeria yet.' : 'No products in this section yet.'}</strong>
+                  {category && activeFilterCount > 0 && (
+                    <Link to={getDepartmentPath(category)}>Browse all {categoryLabel.toLowerCase()}</Link>
+                  )}
+                  <Link to='/products'>Browse all products in Nigeria</Link>
+                </>
+              ) : (
+                <>
+                  <strong>No matches in this edit.</strong>
+                  <span>Try removing a filter or searching for another product.</span>
+                  <button type='button' onClick={clearFilters}>Reset catalogue</button>
+                </>
+              )}
             </div>
           ) : (
             <>

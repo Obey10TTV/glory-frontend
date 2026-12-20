@@ -1399,7 +1399,7 @@ select:focus-visible,
 .glory-search-suggestion small { margin-top: 4px; color: #705f65; font-size: 12px; }
 .glory-search-suggestion b { white-space: nowrap; }
 .glory-search-more { display: block; padding: 14px; border-top: 1px solid #efe7ea; color: #8a294c; font-size: 14px; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
-.glory-search-suggestion:hover, .glory-search-more:hover { background: #fcf3f6; }
+.glory-search-suggestion:hover, .glory-search-more:hover { background: #f0efee; }
 .glory-search-suggestion:focus-visible, .glory-search-more:focus-visible { outline: 2px solid #8a294c; outline-offset: -2px; }
 
 .glory-chat-button {
@@ -10171,7 +10171,7 @@ button {
   transition: border-color 160ms ease;
 }
 
-.glory-market-live-grid button.is-current { border-color: #ba7393; background: #faedf2; }
+.glory-market-live-grid button.is-current { border-color: #77736f; background: #f4f3f2; }
 .glory-market-option-copy { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .glory-market-option-copy strong { font: 700 14px/1.25 'Inter', sans-serif; }
 .glory-market-option-copy small { color: var(--market-muted); font: 400 12px/1.35 'Inter', sans-serif; }
@@ -10186,7 +10186,7 @@ button {
   border-radius: 50%;
 }
 
-.glory-market-live-grid .is-current .glory-market-option-icon { background: var(--market-accent); color: white; }
+.glory-market-live-grid .is-current .glory-market-option-icon { background: #383633; color: white; }
 
 .glory-market-coming { padding-top: 18px; border-top: 1px solid var(--market-line); }
 .glory-market-coming-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }

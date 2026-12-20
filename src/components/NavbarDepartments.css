@@ -48,6 +48,13 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .glory-navbar :is(.glory-department-link, .glory-department-trigger):hover,
+  .glory-mobile-drawer :is(.glory-drawer-link, .glory-mobile-department-trigger):hover {
+    background-color: #f0efee;
+  }
+}
+
 .glory-desktop-department[data-open='true'] .glory-department-trigger svg {
   transform: rotate(180deg);
 }

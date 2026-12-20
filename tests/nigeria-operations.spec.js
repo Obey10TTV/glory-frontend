@@ -33,6 +33,45 @@ test('an open Nigeria market loads only the local catalogue in naira', async ({ 
   await expect(page).toHaveURL(/\/ng$/)
 })
 
+
+test('Nigeria menu links open local previews and provide a path out of empty filters', async ({ page, baseURL, isMobile }) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.route('**/api/**', route => route.fulfill({ json: {} }))
+  await page.route('**/api/users/{profile,refresh}', route => route.fulfill({ status: 401, json: {} }))
+  await page.route('**/api/marketplace/markets', route => route.fulfill({ json: { items: [{ code: 'NG' }] } }))
+  const listing = {
+    _id: 'body-wash-preview', name: 'Body Wash Preview', category: 'Body Liquid', productType: 'Body Wash',
+    brand: 'Example', marketCode: 'NG', currency: 'NGN', price: null, catalogueReferenceId: 'launch-body-wash'
+  }
+  await page.route('**/api/products?**', route => {
+    const params = new URL(route.request().url()).searchParams
+    expect(params.get('market')).toBe('NG')
+    const matchesCategory = !params.has('category') || params.get('category') === listing.category
+    const matchesType = !params.has('productType') || params.get('productType') === listing.productType
+    const items = matchesCategory && matchesType ? [listing] : []
+    return route.fulfill({ json: { items, pagination: { total: items.length, pages: 1 } } })
+  })
+
+  await page.goto('/ng', { waitUntil: 'commit' })
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Open navigation menu' }).click()
+    await page.getByRole('button', { name: 'Show body care product types' }).click()
+  } else {
+    const trigger = page.getByRole('button', { name: 'body care product types' })
+    await trigger.hover()
+    await expect(trigger).toHaveCSS('background-color', 'rgb(240, 239, 238)')
+  }
+
+  await page.getByRole('link', { name: 'Body wash', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Body Wash', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: listing.name })).toBeVisible()
+  await expect(page.getByText('Catalogue preview', { exact: true })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Body Liquid product types' }).getByRole('button', { name: 'Shower Gel' }).click()
+  await expect(page.getByText('No matching products in Nigeria yet.')).toBeVisible()
+  await page.getByRole('link', { name: 'Browse all body liquid' }).click()
+  await expect(page.getByRole('link', { name: listing.name })).toBeVisible()
+})
+
 test('Nigeria keeps foreign prices out of saved products, carts, and direct product links', async ({ page, baseURL }) => {
   await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   await page.route('**/api/**', route => route.fulfill({ json: {} }))

@@ -172,7 +172,7 @@ export const departmentMenus = {
       {
         title: 'Bath & shower',
         links: [
-          ['Body wash', 'Body Wash'],
+          ['Body wash', 'Body Wash', 'Body Liquid'],
           ['Bath bombs', 'Bath Bomb'],
           ['Exfoliating gloves', 'Exfoliating Gloves'],
           ['Face wash', 'Face Wash'],

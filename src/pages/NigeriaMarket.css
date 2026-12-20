@@ -141,3 +141,9 @@
 
 }
 
+
+.glory-catalog-v2[data-market='ng'] .glory-catalog-empty-v2 a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

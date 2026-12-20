@@ -321,7 +321,8 @@
 }
 
 .glory-page :is(button, .glory-navbar-action, .glory-navbar-cart, .glory-order-primary, .glory-mega-shop):not(:where(
-  .glory-market-dialog button, .glory-currency-badge, .glory-drawer-location
+  .glory-market-dialog button, .glory-currency-badge, .glory-drawer-location,
+  .glory-navbar-icon-button, .glory-drawer-close, .glory-department-trigger, .glory-mobile-department-trigger
 )):focus-visible {
   outline: 2px solid var(--glory-button-pink);
   outline-offset: 3px;
@@ -336,7 +337,8 @@
   }
 
   .glory-page :is(button, .glory-order-primary, .glory-mega-shop):not(:where(
-    .glory-navbar-action, .glory-department-trigger, .glory-mobile-department-trigger,
+    .glory-navbar-action, .glory-navbar-icon-button, .glory-drawer-close,
+    .glory-department-trigger, .glory-mobile-department-trigger,
     .glory-admin-navigation button, .glory-admin-account button, .glory-category-rail button,
     .glory-home-story, .glory-home-department,
     .glory-market-dialog button, .glory-currency-badge, .glory-drawer-location,
@@ -369,7 +371,8 @@
 }
 
 .glory-page :is(button, .glory-order-primary):not(:where(
-  .glory-navbar-action, .glory-department-trigger, .glory-mobile-department-trigger,
+  .glory-navbar-action, .glory-navbar-icon-button, .glory-drawer-close,
+  .glory-department-trigger, .glory-mobile-department-trigger,
   .glory-admin-navigation button, .glory-admin-account button, .glory-category-rail button,
   .glory-home-story, .glory-home-department,
   .glory-market-dialog button, .glory-currency-badge, .glory-drawer-location,
