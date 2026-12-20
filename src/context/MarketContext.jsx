@@ -26,7 +26,8 @@ export const MarketProvider = ({ children }) => {
   const markets = useMemo(() => nigeriaOpen ? [...defaultMarkets, getMarket('NG')] : defaultMarkets, [nigeriaOpen])
   const pathMarket = getMarketFromPath(location.pathname, markets)
   const [preference, setPreference] = useState(() => pathMarket?.code || readSavedMarket())
-  const marketCode = pathMarket?.code || (markets.some(item => item.code === preference) ? preference : DEFAULT_MARKET_CODE)
+  const preferredMarketAvailable = preference === 'NG' ? nigeriaOpen !== false : markets.some(item => item.code === preference)
+  const marketCode = pathMarket?.code || (preferredMarketAvailable ? preference : DEFAULT_MARKET_CODE)
 
   useEffect(() => {
     const controller = new AbortController()

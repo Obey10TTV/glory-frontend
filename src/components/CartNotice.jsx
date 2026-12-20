@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { FiCheckCircle, FiShoppingBag, FiX } from 'react-icons/fi'
-import { useCart } from '../context/CartContext'
+import { useMarketplaceCart } from '../context/CartContext'
 
 const CartNotice = () => {
-  const { cartNotice, dismissCartNotice } = useCart()
+  const { cartNotice, dismissCartNotice } = useMarketplaceCart()
   const { pathname } = useLocation()
 
   useEffect(() => {

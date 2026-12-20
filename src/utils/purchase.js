@@ -9,6 +9,7 @@ export const productCartItem = (product, variant) => {
     brand: product.brand,
     category: product.category,
     currency: product.currency,
+    marketCode: product.marketCode,
     price: variant?.price ?? product.price,
     countInStock: variant?.countInStock ?? product.countInStock,
     variantId: variant?._id,

@@ -1,5 +1,7 @@
 import { createContext, useState, useContext, useRef, useCallback } from 'react'
 
+import { useMarket } from './MarketContext'
+
 const CartContext = createContext()
 
 const readCart = () => {
@@ -75,3 +77,18 @@ export const CartProvider = ({ children }) => {
 }
 
 export const useCart = () => useContext(CartContext)
+
+export const useMarketplaceCart = () => {
+  const cart = useCart()
+  const { market } = useMarket()
+  if (market.code !== 'NG') return cart
+
+  const isNigerianItem = item => item.currency === 'NGN' && (!item.marketCode || item.marketCode === 'NG')
+  const cartItems = cart.cartItems.filter(isNigerianItem)
+  return {
+    ...cart,
+    cartItems,
+    totalItems: cartItems.reduce((total, item) => total + item.quantity, 0),
+    cartNotice: cart.cartNotice && isNigerianItem(cart.cartNotice.product) ? cart.cartNotice : null,
+  }
+}

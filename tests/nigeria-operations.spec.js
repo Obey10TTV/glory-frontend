@@ -33,6 +33,40 @@ test('an open Nigeria market loads only the local catalogue in naira', async ({ 
   await expect(page).toHaveURL(/\/ng$/)
 })
 
+test('Nigeria keeps foreign prices out of saved products, carts, and direct product links', async ({ page, baseURL }) => {
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.route('**/api/**', route => route.fulfill({ json: {} }))
+  await page.route('**/api/users/{profile,refresh}', route => route.fulfill({ status: 401, json: {} }))
+  await page.route('**/api/marketplace/markets', route => route.fulfill({ json: { items: [{ code: 'NG' }] } }))
+  const local = {
+    _id: 'local-comb', name: 'Nigeria comb', brand: 'Local brand',
+    category: 'Haircare', marketCode: 'NG', currency: 'NGN', price: 5000, countInStock: 3
+  }
+  const foreign = { ...local, _id: 'uk-comb', name: 'UK comb', marketCode: 'GB', currency: 'GBP', price: 5 }
+  await page.addInitScript(({ local, foreign }) => {
+    localStorage.setItem('gloryWishlist', JSON.stringify([local._id, foreign._id]))
+    localStorage.setItem('gloryCart', JSON.stringify([{ ...foreign, quantity: 1 }]))
+  }, { local, foreign })
+  await page.route('**/api/products?**', route => route.fulfill({
+    json: { items: [local], pagination: { total: 1, pages: 1 } }
+  }))
+  await page.route('**/api/products/uk-comb?**', route => {
+    expect(new URL(route.request().url()).searchParams.get('market')).toBe('NG')
+    return route.fulfill({ status: 404, json: { message: 'Product not found' } })
+  })
+
+  await page.goto('/ng', { waitUntil: 'commit' })
+  await expect(page.locator('.glory-home-page')).toHaveAttribute('data-market', 'ng')
+  await page.goto('/wishlist', { waitUntil: 'commit' })
+  await expect(page.getByRole('main').getByText(/^₦5,000(?:\.00)?$/)).toBeVisible()
+  await expect(page.getByRole('main').getByText('UK comb', { exact: true })).toHaveCount(0)
+  await page.goto('/cart', { waitUntil: 'commit' })
+  await expect(page.getByText('Your cart is empty.')).toBeVisible()
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gloryCart'))[0].currency)).toBe('GBP')
+  await page.goto('/products/uk-comb', { waitUntil: 'commit' })
+  await expect(page.getByText('Product not found', { exact: true })).toBeVisible()
+})
+
 test('Nigeria places sponsored storefronts below the hero and links brands to their own stores', async ({ page, baseURL }) => {
   await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
   await page.route('**/api/**', route => route.fulfill({ json: {} }))

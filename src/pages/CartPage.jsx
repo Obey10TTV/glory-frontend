@@ -2,10 +2,10 @@ import { Link } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { PurchaseItems, PurchaseTotals } from '../components/PurchaseItems'
-import { useCart } from '../context/CartContext'
+import { useMarketplaceCart } from '../context/CartContext'
 
 const CartPage = () => {
-  const { cartItems, removeFromCart, updateQuantity, totalItems } = useCart()
+  const { cartItems, removeFromCart, updateQuantity, totalItems } = useMarketplaceCart()
 
   return (
     <div className='glory-page'>

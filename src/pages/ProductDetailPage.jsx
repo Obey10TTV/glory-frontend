@@ -17,6 +17,7 @@ import Message from '../components/Message'
 import ProductPhotoPlaceholder from '../components/ProductPhotoPlaceholder'
 import { getProduct, getReviews, reportListing, reportReview } from '../api'
 import { useCart } from '../context/CartContext'
+import { useMarket } from '../context/MarketContext'
 import { productCartItem } from '../utils/purchase'
 import { useUser } from '../context/UserContext'
 import { formatCurrency } from '../utils/currency'
@@ -29,8 +30,11 @@ const ProductDetailPage = () => {
   const navigate = useNavigate()
   const { addToCart } = useCart()
   const { user } = useUser()
+  const { market } = useMarket()
+  const nigeriaMarket = market.code === 'NG'
 
-  const [product, setProduct] = useState(null)
+  const [loadedProduct, setProduct] = useState(null)
+  const product = nigeriaMarket && (loadedProduct?.marketCode !== 'NG' || loadedProduct.currency !== 'NGN') ? null : loadedProduct
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
   const [wished, setWished] = useState(() => isWishlisted(id))
@@ -56,7 +60,7 @@ const ProductDetailPage = () => {
     setReviews([])
     const fetchProduct = async () => {
       try {
-        const { data } = await getProduct(id)
+        const { data } = await getProduct(id, nigeriaMarket ? 'NG' : undefined)
         if (!active) return
         setProduct(data)
         setSelectedImage('')
@@ -73,7 +77,7 @@ const ProductDetailPage = () => {
       if (active) setReviews(data)
     }).catch(() => {})
     return () => { active = false }
-  }, [id])
+  }, [id, nigeriaMarket])
 
   const isPreview = Boolean(product?.catalogueReferenceId)
   const availableStock = isPreview ? 0 : selectedVariant ? selectedVariant.countInStock : product?.countInStock

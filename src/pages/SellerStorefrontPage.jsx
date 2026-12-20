@@ -8,13 +8,15 @@ import ProductCard from '../components/ProductCard'
 import { StorefrontSeo } from '../components/Seo'
 import useCampaignClock from '../context/useCampaignClock'
 import { getMarket } from '../data/markets'
+import { useMarket } from '../context/MarketContext'
 import { storefrontThemeClass } from '../utils/sellerStorefront'
 import './SellerStorefrontPage.css'
 
 const SellerStorefrontPage = () => {
   const { sellerId } = useParams()
   const [params, setParams] = useSearchParams()
-  const market = getMarket(params.get('market'))
+  const { market: activeMarket } = useMarket()
+  const market = activeMarket.code === 'NG' ? activeMarket : getMarket(params.get('market'))
   const page = Math.min(1000, Math.max(1, Number.parseInt(params.get('page'), 10) || 1))
   const requestKey = `${sellerId}:${market.code}:${page}`
   const [result, setResult] = useState(null)

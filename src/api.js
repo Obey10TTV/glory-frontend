@@ -149,7 +149,7 @@ export const confirmAccountDeletion = (otp) => API.post('/users/privacy/deletion
 export const getProducts = (params, config = {}) => API.get('/products', { params, ...config })
 export const getProductSuggestions = (params, signal) => API.get('/products/suggestions', { params, signal })
 export const getMySellerProducts = () => API.get('/products/mine')
-export const getProduct = (id) => API.get(`/products/${id}`)
+export const getProduct = (id, market) => API.get(`/products/${id}`, { params: { market } })
 export const createProduct = (data) => API.post('/products', data)
 export const updateProduct = (id, data) => API.put(`/products/${id}`, data)
 export const deleteProduct = (id) => API.delete(`/products/${id}`)

@@ -2,11 +2,11 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import { PurchaseItems, PurchaseTotals } from '../components/PurchaseItems'
-import { useCart } from '../context/CartContext'
+import { useMarketplaceCart } from '../context/CartContext'
 
 const PurchasePage = () => {
   const [params] = useSearchParams()
-  const { cartItems } = useCart()
+  const { cartItems } = useMarketplaceCart()
 
   if (params.has('product')) return <Navigate to='/cart' replace />
 

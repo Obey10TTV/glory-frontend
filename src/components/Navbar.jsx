@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router'
-import { useCart } from '../context/CartContext'
+import { useMarketplaceCart } from '../context/CartContext'
 import { useUser } from '../context/UserContext'
 import { useState, useEffect, useRef } from 'react'
 import { FiUser, FiHeart, FiX, FiChevronDown, FiMenu, FiSearch, FiShoppingBag, FiArrowRight } from 'react-icons/fi'
@@ -22,7 +22,7 @@ const nigeriaMenuPhotos = {
 
 const Navbar = () => {
   const { user, logout } = useUser()
-  const { totalItems } = useCart()
+  const { totalItems } = useMarketplaceCart()
   const { market } = useMarket()
   const navigate = useNavigate()
   const isMobile = useIsMobile(1024)

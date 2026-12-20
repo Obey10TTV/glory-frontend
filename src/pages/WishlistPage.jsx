@@ -7,9 +7,13 @@ import Loader from '../components/Loader'
 import ProductCard from '../components/ProductCard'
 import { getProducts } from '../api'
 import { getWishlistIds } from '../utils/wishlist'
+import { loadMarketCatalogue } from '../utils/marketCatalogue'
+import { useMarket } from '../context/MarketContext'
 
 const WishlistPage = () => {
   const navigate = useNavigate()
+  const { market } = useMarket()
+  const nigeriaMarket = market.code === 'NG'
   const [wishlistIds, setWishlistIds] = useState(getWishlistIds)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
@@ -22,23 +26,30 @@ const WishlistPage = () => {
   }, [])
 
   useEffect(() => {
+    const controller = new AbortController()
     const loadSavedProducts = async () => {
       setLoading(true)
       try {
-        const { data } = await getProducts()
-        setProducts(Array.isArray(data) ? data : [])
-        setError('')
-      } catch (requestError) {
-        setError('Saved products will appear again when the live catalogue is available.')
+        const data = nigeriaMarket
+          ? await loadMarketCatalogue('NG', controller.signal)
+          : (await getProducts(undefined, { signal: controller.signal })).data
+        if (!controller.signal.aborted) {
+          setProducts(Array.isArray(data) ? data : [])
+          setError('')
+        }
+      } catch {
+        if (!controller.signal.aborted) setError('Saved products will appear again when the live catalogue is available.')
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     loadSavedProducts()
-  }, [])
+    return () => controller.abort()
+  }, [nigeriaMarket])
 
-  const savedProducts = products.filter((product) => wishlistIds.includes(product._id))
+  const savedProducts = products.filter((product) => wishlistIds.includes(product._id)
+    && (!nigeriaMarket || (product.marketCode === 'NG' && product.currency === 'NGN')))
 
   return (
     <div className='glory-page'>
