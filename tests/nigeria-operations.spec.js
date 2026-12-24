@@ -169,7 +169,7 @@ test('Nigeria places sponsored storefronts below the hero and links brands to th
   await expect(feature.getByText('Preview', { exact: true })).toHaveCount(0)
   await expect(feature.getByRole('link', { name: /Lagos Curl Studio/ })).toHaveAttribute('href', '/storefront/' + sellerId + '?market=NG')
   await feature.getByRole('link', { name: 'Ikeja Hair Studio', exact: true }).click()
-  await expect(page.getByRole('heading', { name: organicListing.brand, exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: organicListing.brand, exact: true, level: 1 })).toBeVisible()
 })
 
 test('a Nigeria manager submits a readiness reference and sees it await review', async ({ page, baseURL }) => {
