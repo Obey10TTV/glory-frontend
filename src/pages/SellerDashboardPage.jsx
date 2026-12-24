@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -224,7 +224,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [chosenStep, setChosenStep] = useState(null)
   const stepHeading = useRef(null)
   const lastStep = useRef(null)
-  const [products, setProducts] = useState([])
+  const [allProducts, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [showProductForm, setShowProductForm] = useState(false)
   const productDialogRef = useRef(null)
@@ -237,6 +237,9 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [profileSubmitting, setProfileSubmitting] = useState(false)
   const [sellerProfile, setSellerProfile] = useState(() => ({ ...emptySellerProfile, ...user?.sellerProfile }))
   const [sellerPayments, setSellerPayments] = useState(emptySellerPayments)
+  const operatingMarket = getMarket(user?.sellerProfile?.marketCode || sellerPayments.marketCode)
+  const sellerCurrency = operatingMarket.currency
+  const products = useMemo(() => allProducts.filter(product => product.marketCode === operatingMarket.code && product.currency === sellerCurrency), [allProducts, operatingMarket.code, sellerCurrency])
   const [promotionPlans, setPromotionPlans] = useState([])
   const [promotions, setPromotions] = useState([])
   const [selectedPromotionListingId, setSelectedPromotionListingId] = useState('')
@@ -829,7 +832,7 @@ const SellerDashboardPage = ({ onboarding }) => {
       return { error: 'For cosmetics, add the expiry or PAO information and confirm that safety or compliance information can be provided for review.' }
     }
 
-    if (numericPrice <= 0 || numericStock < 0 || numericLowStockThreshold < 0) {
+    if (!Number.isFinite(numericPrice) || numericPrice < 0.01 || Number(numericPrice.toFixed(2)) !== numericPrice || numericStock < 0 || numericLowStockThreshold < 0) {
       return { error: 'Please enter a valid price and stock quantity' }
     }
 
@@ -1189,10 +1192,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   ))
   const pendingProducts = products.filter(product => product.approvalStatus === 'pending' || !product.approvalStatus)
   const rejectedProducts = products.filter(product => product.approvalStatus === 'rejected')
-  const operatingMarket = getMarket(user?.sellerProfile?.marketCode || sellerPayments.marketCode)
-  const sellerCurrency = operatingMarket.currency
-  const localInventory = products.filter(product => product.marketCode === operatingMarket.code && product.currency === sellerCurrency)
-  const inventoryValue = localInventory.reduce((sum, product) => sum + Number(product.price || 0) * Number(product.countInStock || 0), 0)
+  const inventoryValue = products.reduce((sum, product) => sum + Number(product.price || 0) * Number(product.countInStock || 0), 0)
   const sellerMeta = sellerStatusMeta(sellerProfile.verificationStatus)
   const twoFactorEnabled = Boolean(user?.twoFactorEnabled)
   const activationPrice = formatMinorCurrency(sellerPayments.activation.feePence, sellerPayments.activation.currency)
@@ -2225,7 +2225,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                                 </div>
                               </div>
                             </td>
-                            <td><strong>{formatCurrency(product.price, product.currency || sellerCurrency)}</strong></td>
+                            <td><strong>{formatCurrency(product.price, sellerCurrency)}</strong></td>
                             <td>
                               <span className={product.countInStock <= (product.lowStockThreshold ?? 5) ? 'glory-low-stock' : ''}>
                                 {product.countInStock}
@@ -2490,8 +2490,8 @@ const SellerDashboardPage = ({ onboarding }) => {
 
               <div className='glory-form-grid'>
                 <div>
-                  <label htmlFor='listing-field-price'>Price ({sellerCurrency})</label>
-                  <input id='listing-field-price' value={price} onChange={event => setPrice(event.target.value)} placeholder='e.g. 18' type='number' min='0' step='0.01' />
+                  <label htmlFor='listing-field-price'>Price ({sellerCurrency}) · Required</label>
+                  <input id='listing-field-price' value={price} onChange={event => setPrice(event.target.value)} placeholder={sellerCurrency === 'NGN' ? 'e.g. 12500' : 'e.g. 18'} type='number' min='0.01' step='0.01' required />
                   <div className='glory-form-help'>You set the final selling price. Glory does not change it.</div>
                 </div>
                 <div>

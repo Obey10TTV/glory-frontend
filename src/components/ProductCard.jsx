@@ -91,6 +91,7 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
         </div>
         {isPreview && product.price == null ? <span className='glory-product-card-category'>Catalogue preview</span> : (
           <strong className='glory-product-card-price'>
+            {isPreview && product.marketCode === 'NG' && 'Est. '}
             {formatCurrency(product.price, product.currency || listingMarket?.currency)}
           </strong>
         )}

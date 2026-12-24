@@ -1,0 +1,7 @@
+.glory-regional-summary { display: grid; gap: 16px; margin-block: 22px; color: #171617; }
+.glory-regional-summary h2 { font-size: 20px; margin: 0; }
+.glory-regional-summary-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.glory-regional-summary article { background: white; border: 1px solid #e1dedb; border-radius: 8px; padding: 18px; overflow-wrap: anywhere; }
+.glory-regional-summary h3 { font-size: 15px; margin: 0 0 10px; }
+.glory-regional-summary strong { font-size: 22px; }
+.glory-regional-summary p { color: #484546; font-size: 14px; line-height: 1.5; margin: 6px 0 0; }

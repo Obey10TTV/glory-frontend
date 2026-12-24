@@ -53,6 +53,8 @@ import {
   FiVideo,
   FiXCircle
 } from 'react-icons/fi'
+import { useMarket } from '../context/MarketContext'
+import RegionalSummary from '../components/RegionalSummary'
 import { formatCurrency } from '../utils/currency'
 import './AdminOperations.css'
 
@@ -475,7 +477,7 @@ const AdminDashboardPage = () => {
 
             {loading ? <Loader /> : (
               <>
-                {activeTab === 'overview' && <Overview stats={stats} orders={orders} />}
+                {activeTab === 'overview' && <Overview stats={stats} orders={orders} owner={canManageAccess} />}
                 {activeTab === 'orders' && (
                   <OrdersTable orders={filteredOrders} onCancellation={handleCancellation} onDispute={handleDispute} onNote={handleOrderNote} />
                 )}
@@ -499,7 +501,10 @@ const AdminDashboardPage = () => {
   )
 }
 
-const Overview = ({ stats, orders }) => (
+const Overview = ({ stats, orders, owner }) => {
+  const { market } = useMarket()
+  const sales = stats?.salesByMarket?.[market.code]
+  return (
   <>
     <div className='glory-dashboard-stats'>
       {[
@@ -507,7 +512,7 @@ const Overview = ({ stats, orders }) => (
         { label: 'Opt-in page views · last 30 days', value: stats?.pageViews30Days ?? 'Unavailable', icon: <FiFileText size={21} /> },
         { label: 'Products', value: stats?.totalProducts || 0, icon: <FiPackage size={21} /> },
         { label: 'Orders', value: stats?.totalOrders || 0, icon: <FiShoppingBag size={21} /> },
-        { label: 'Marketplace sales', value: formatCurrency(stats?.totalRevenue || 0), icon: <FiDollarSign size={21} /> }
+        { label: market.name + ' sales', value: sales ? formatCurrency(sales.totalRevenue, market.currency) : 'Unavailable', icon: <FiDollarSign size={21} /> }
       ].map(stat => <div key={stat.label} className='glory-dashboard-stat'><div>{stat.icon}</div><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
     </div>
     <div className='glory-operations-queue'>
@@ -517,19 +522,21 @@ const Overview = ({ stats, orders }) => (
         { label: 'Low-stock products', value: stats?.lowStockProducts || 0, icon: <FiAlertTriangle /> },
         { label: 'Seller reviews', value: stats?.pendingSellers || 0, icon: <FiShield /> },
         {
-          label: 'Platform fees collected',
-          value: formatCurrency((stats?.platformFeesCollectedPence || 0) / 100),
+          label: market.name + ' platform fees',
+          value: sales ? formatCurrency(sales.platformFeesCollectedPence / 100, market.currency) : 'Unavailable',
           icon: <FiDollarSign />
         },
         { label: 'Privacy requests', value: stats?.privacyRequests || 0, icon: <FiFileText /> }
       ].map(item => <div key={item.label}>{item.icon}<span><strong>{item.value}</strong><small>{item.label}</small></span></div>)}
     </div>
+    {owner && <RegionalSummary />}
     <section className='glory-dashboard-panel'>
       <div className='glory-dashboard-panel-header'>Recent order activity</div>
       <OrderRows orders={orders.slice(0, 6)} />
     </section>
   </>
-)
+  )
+}
 
 const OrderRows = ({ orders }) => (
   <div className='glory-table-wrap'>
@@ -538,7 +545,7 @@ const OrderRows = ({ orders }) => (
       <tbody>{orders.map(order => (
         <tr key={order._id}>
           <td>#{order._id.slice(-8).toUpperCase()}</td><td>{order.buyer?.name || 'N/A'}</td>
-          <td><strong>{formatCurrency(order.totalPrice)}</strong></td><td>{order.isPaid ? 'Paid' : 'Unpaid'}</td>
+          <td><strong>{formatCurrency(order.totalPrice, order.currency)}</strong></td><td>{order.isPaid ? 'Paid' : 'Unpaid'}</td>
           <td><span className='glory-status-chip'>{order.status}</span></td><td>{new Date(order.createdAt).toLocaleDateString('en-GB')}</td>
         </tr>
       ))}</tbody>
@@ -565,7 +572,7 @@ const OrderOperation = ({ order, onCancellation, onDispute, onNote }) => {
     <article className='glory-order-operation'>
       <button type='button' className='glory-order-operation-summary' onClick={() => setOpen(!open)} aria-expanded={open}>
         <span><strong>#{order._id.slice(-8).toUpperCase()}</strong><small>{order.buyer?.name} · {order.buyer?.email}</small></span>
-        <span><strong>{formatCurrency(order.totalPrice)}</strong><small>{order.status} · {new Date(order.createdAt).toLocaleDateString('en-GB')}</small></span>
+        <span><strong>{formatCurrency(order.totalPrice, order.currency)}</strong><small>{order.status} · {new Date(order.createdAt).toLocaleDateString('en-GB')}</small></span>
         <span className='glory-status-chip'>{order.dispute?.status || order.refundStatus || 'No issue'}</span>
       </button>
       {open && (
@@ -574,7 +581,7 @@ const OrderOperation = ({ order, onCancellation, onDispute, onNote }) => {
             <span><b>Payment</b>{order.isPaid ? 'Paid' : 'Unpaid'} via {order.paymentMethod}</span>
             <span><b>Fulfilment</b>{order.orderItems.map(item => `${item.name}: ${item.fulfillmentStatus}`).join(', ')}</span>
             <span><b>Cancellation reason</b>{order.cancellationReason || 'None'}</span>
-            <span><b>Refunded</b>{formatCurrency(order.refundedAmount || 0)} · {order.refundStatus || 'None'}</span>
+            <span><b>Refunded</b>{formatCurrency(order.refundedAmount || 0, order.currency)} · {order.refundStatus || 'None'}</span>
           </div>
           {order.dispute?.openedAt && <div className='glory-admin-dispute'><strong>{order.dispute.type?.replaceAll('_', ' ')} · {order.dispute.status}</strong><p>{order.dispute.message}</p>{order.dispute.resolution && <small>Resolution: {order.dispute.resolution}</small>}</div>}
           {(order.supportNotes || []).length > 0 && <div className='glory-admin-note-list'>{order.supportNotes.map(item => <div key={item._id}><strong>{item.authorRole}{item.visibility === 'admin' ? ' · private' : ''}</strong><p>{item.message}</p></div>)}</div>}
@@ -606,7 +613,7 @@ const ProductsTable = ({ products, onApprove, onReject, onDelete, onBackfill, ba
         return <tr key={product._id}>
           <td><div className='glory-dashboard-product-cell'><img src={product.image} alt='' loading='lazy' width='48' height='48' /><div><strong>{product.name}</strong><span>{product.brand} · {product.category}{product.productType ? ` · ${product.productType}` : ''}</span></div></div></td>
           <td><div className='glory-dashboard-seller-cell'><strong>{product.seller?.sellerProfile?.storeName || product.seller?.name || 'Admin'}</strong><span>{product.seller?.email || 'Platform product'}</span></div></td>
-          <td><strong>{formatCurrency(product.price)}</strong></td>
+          <td><strong>{product.price == null ? '—' : formatCurrency(product.price, product.currency)}</strong></td>
           <td><span className={lowStock ? 'glory-low-stock' : ''}>{product.countInStock} / alert at {product.lowStockThreshold ?? 5}</span></td>
           <td><span className={`glory-quality-score is-${quality >= 80 ? 'good' : quality >= 50 ? 'fair' : 'poor'}`}>{quality}%</span></td>
           <td><span className='glory-status-chip'>{product.approvalStatus || 'pending'}</span></td>

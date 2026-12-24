@@ -234,6 +234,7 @@ export const downloadRegionalSellerEvidence = (market, seller, document) => API.
 export const reviewRegionalSellerEvidence = (market, seller, document, data) => API.put(
   regionalSellerPath(market, seller, document), data
 )
+export const getRegionalSummary = signal => API.get('/admin/regional-operations/summary', { signal })
 export const getRegionalOperations = signal => API.get('/admin/regional-operations', { signal })
 export const updateRegionalRequirement = (market, key, data) => API.put(
   `/admin/regional-operations/${encodeURIComponent(market)}/requirements/${encodeURIComponent(key)}`, data

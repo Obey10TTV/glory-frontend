@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useUser } from '../context/UserContext'
 import Message from '../components/Message'
 import RegionalSellerQueue from './RegionalSellerQueue'
+import RegionalSummary from '../components/RegionalSummary'
 import { getRegionalOperations, updateRegionalRequirement } from '../api'
 import './AdminAccessPage.css'
 
@@ -101,6 +102,7 @@ export default function RegionalOperationsPage() {
       {result?.version !== version && <p role='status'>Loading regional operations…</p>}
       <Message type='error' text={result?.error} />
       {result?.error && <button type='button' className='glory-secondary-button' onClick={refresh}>Try again</button>}
+      {result?.sellerMarkets?.length > 0 && <RegionalSummary />}
       {result?.sellerMarkets?.map(market => <RegionalSellerQueue key={market} market={market} />)}
       {result?.markets?.map(market => (
         <section key={market.code} className='glory-dashboard-panel glory-admin-access-panel' aria-label={market.name}>
