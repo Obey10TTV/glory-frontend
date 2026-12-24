@@ -1347,11 +1347,11 @@ const SellerDashboardPage = ({ onboarding }) => {
       <div>
         <label htmlFor='seller-operating-market' style={labelStyle}>Operating Marketplace</label>
         <select
+          id='seller-operating-market'
+          disabled={user?.sellerProfile?.verificationStatus === 'verified' || profileSubmitting}
           value={sellerProfile.marketCode || 'GB'}
           onChange={event => {
             const nextMarket = markets.find(item => item.code === event.target.value)
-          id='seller-operating-market'
-          disabled={user?.sellerProfile?.verificationStatus === 'verified' || profileSubmitting}
             setSellerProfile(current => ({
               ...current,
               marketCode: nextMarket.code,
