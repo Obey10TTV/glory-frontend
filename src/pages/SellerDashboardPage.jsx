@@ -235,7 +235,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   const [uploading, setUploading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [profileSubmitting, setProfileSubmitting] = useState(false)
-  const [sellerProfile, setSellerProfile] = useState(emptySellerProfile)
+  const [sellerProfile, setSellerProfile] = useState(() => ({ ...emptySellerProfile, ...user?.sellerProfile }))
   const [sellerPayments, setSellerPayments] = useState(emptySellerPayments)
   const [promotionPlans, setPromotionPlans] = useState([])
   const [promotions, setPromotions] = useState([])
@@ -413,7 +413,7 @@ const SellerDashboardPage = ({ onboarding }) => {
         }
       } catch (err) {
         if (active) {
-          setSellerProfile(emptySellerProfile)
+          setError('Could not refresh your store details. Please reload before making changes.')
         }
       }
     }
@@ -1189,14 +1189,16 @@ const SellerDashboardPage = ({ onboarding }) => {
   ))
   const pendingProducts = products.filter(product => product.approvalStatus === 'pending' || !product.approvalStatus)
   const rejectedProducts = products.filter(product => product.approvalStatus === 'rejected')
-  const inventoryValue = products.reduce((sum, product) => sum + Number(product.price || 0) * Number(product.countInStock || 0), 0)
+  const operatingMarket = getMarket(user?.sellerProfile?.marketCode || sellerPayments.marketCode)
+  const sellerCurrency = operatingMarket.currency
+  const localInventory = products.filter(product => product.marketCode === operatingMarket.code && product.currency === sellerCurrency)
+  const inventoryValue = localInventory.reduce((sum, product) => sum + Number(product.price || 0) * Number(product.countInStock || 0), 0)
   const sellerMeta = sellerStatusMeta(sellerProfile.verificationStatus)
   const twoFactorEnabled = Boolean(user?.twoFactorEnabled)
   const activationPrice = formatMinorCurrency(sellerPayments.activation.feePence, sellerPayments.activation.currency)
   const activationReady = !sellerPayments.activation.required
     || ['paid', 'waived'].includes(sellerPayments.activation.status)
   const sellerPlans = Array.isArray(sellerPayments.sellerPlans) ? sellerPayments.sellerPlans : []
-  const sellerCurrency = sellerPayments.currency || getMarket(sellerProfile.marketCode).currency || 'GBP'
   const currentPriceGuidance = getPriceGuidance(category, sellerCurrency)
   const activeSellerPlanCode = sellerPayments.membership.planCode || 'starter'
   const chosenSellerPlan = sellerPlans.find(plan => plan.code === chosenPlanCode)
@@ -1343,11 +1345,13 @@ const SellerDashboardPage = ({ onboarding }) => {
         <input id="seller-province" required={onboarding} value={sellerProfile.province} onChange={event => handleProfileChange('province', event.target.value)} placeholder='Your business region' style={inputStyle} />
       </div>
       <div>
-        <label style={labelStyle}>Operating Marketplace</label>
+        <label htmlFor='seller-operating-market' style={labelStyle}>Operating Marketplace</label>
         <select
           value={sellerProfile.marketCode || 'GB'}
           onChange={event => {
             const nextMarket = markets.find(item => item.code === event.target.value)
+          id='seller-operating-market'
+          disabled={user?.sellerProfile?.verificationStatus === 'verified' || profileSubmitting}
             setSellerProfile(current => ({
               ...current,
               marketCode: nextMarket.code,
@@ -1357,11 +1361,11 @@ const SellerDashboardPage = ({ onboarding }) => {
           }}
           style={inputStyle}
         >
-          {markets.map(item => (
+          {(markets.some(item => item.code === sellerProfile.marketCode) ? markets : [...markets, getMarket(sellerProfile.marketCode)]).map(item => (
             <option key={item.code} value={item.code}>{item.name} - {item.currency}</option>
           ))}
         </select>
-        <div className='glory-form-help'>Your listings and paid services use this market&apos;s currency. Active paid plans must finish before moving markets.</div>
+        <div className='glory-form-help'>{user?.sellerProfile?.verificationStatus === 'verified' ? 'Your verified store country is fixed. Contact Glory support to request a change.' : 'Save your store details to apply this country and currency before verification.'}</div>
       </div>
     </div>
 
@@ -1786,7 +1790,7 @@ const SellerDashboardPage = ({ onboarding }) => {
               </span>
               <div>
                 <strong>{sellerProfile.brandName || user?.name || 'My store'}</strong>
-                {sellerPayments.marketName && <small>{sellerPayments.marketName}</small>}
+                <small>{operatingMarket.name} · {sellerCurrency}</small>
               </div>
             </div>
             <nav className='glory-seller-account-nav' aria-label='Seller dashboard sections'>
@@ -2501,7 +2505,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                   <FiDollarSign size={17} />
                   <span>
                     <strong>Pricing reference</strong>
-                    Comparable {category.toLowerCase()} listings in {sellerPayments.marketName} often sit around {formatCurrency(currentPriceGuidance[0], sellerCurrency)} - {formatCurrency(currentPriceGuidance[1], sellerCurrency)}. You set the real price; Glory only flags unusual values for an extra check.
+                    Comparable {category.toLowerCase()} listings in {operatingMarket.name} often sit around {formatCurrency(currentPriceGuidance[0], sellerCurrency)} - {formatCurrency(currentPriceGuidance[1], sellerCurrency)}. You set the real price; Glory only flags unusual values for an extra check.
                   </span>
                 </div>
               )}

@@ -527,3 +527,25 @@ test('mobile navigation exposes the conditioner catalogue route', async ({ page 
     '/products?category=Haircare&productType=Conditioner'
   )
 })
+
+test('seller workspace stays in Nigeria when browsing the US', async ({ page }) => {
+  const profile = { ...seller, sellerProfile: { ...seller.sellerProfile, marketCode: 'NG', country: 'Nigeria' } }
+  await page.addInitScript(data => localStorage.setItem('gloryUser', JSON.stringify(data)), profile)
+  await installApiMocks(page, profile)
+  await page.route('**/api/marketplace/seller/status', route => route.fulfill({ json: { ...sellerAccessStatus, marketCode: 'NG', marketName: 'Nigeria', currency: 'NGN' } }))
+  await page.goto('/us')
+  await page.route('**/api/products/mine', route => route.fulfill({ json: [
+    { ...approvedListing, marketCode: 'NG', currency: 'NGN', price: 5000, countInStock: 2 },
+    { ...approvedListing, _id: 'us-listing', marketCode: 'US', currency: 'USD', price: 99, countInStock: 5 }
+  ] }))
+  await page.goto('/seller')
+  await expect(page.locator('.glory-dashboard-stat').filter({ hasText: 'Inventory Value' })).toContainText('₦10,000')
+  await page.goto('/seller?section=settings')
+  await expect(page.getByLabel('Operating Marketplace')).toBeDisabled()
+  await expect(page.getByLabel('Operating Marketplace')).toHaveValue('NG')
+  await expect(page.locator('.glory-seller-account-identity')).toContainText('Nigeria · NGN')
+  await expect(page.getByRole('button', { name: /Change marketplace/ })).toHaveCount(0)
+  await page.goto('/products')
+  await expect(page.getByRole('heading', { name: 'All beauty' })).toBeVisible()
+  await expect(page.locator('.glory-catalog-v2')).toHaveAttribute('data-market', 'us')
+})

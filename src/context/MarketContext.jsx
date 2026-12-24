@@ -8,6 +8,7 @@ import {
   getMarketFromPath
 } from '../data/markets'
 
+import { useUser } from './UserContext'
 import { getMarketplaceMarkets } from '../api'
 
 const MarketContext = createContext(null)
@@ -21,13 +22,16 @@ const readSavedMarket = () => {
 
 export const MarketProvider = ({ children }) => {
   const location = useLocation()
+  const { user } = useUser()
+  const sellerMarket = user?.isSeller && /^\/seller(?:\/|$)/.test(location.pathname)
+    ? getMarket(user.sellerProfile?.marketCode) : null
   const navigate = useNavigate()
   const [nigeriaOpen, setNigeriaOpen] = useState(null)
   const markets = useMemo(() => nigeriaOpen ? [...defaultMarkets, getMarket('NG')] : defaultMarkets, [nigeriaOpen])
   const pathMarket = getMarketFromPath(location.pathname, markets)
   const [preference, setPreference] = useState(() => pathMarket?.code || readSavedMarket())
   const preferredMarketAvailable = preference === 'NG' ? nigeriaOpen !== false : markets.some(item => item.code === preference)
-  const marketCode = pathMarket?.code || (preferredMarketAvailable ? preference : DEFAULT_MARKET_CODE)
+  const marketCode = sellerMarket?.code || pathMarket?.code || (preferredMarketAvailable ? preference : DEFAULT_MARKET_CODE)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -46,11 +50,11 @@ export const MarketProvider = ({ children }) => {
   }, [pathMarket])
 
   useEffect(() => {
-    if (preference !== 'NG' || nigeriaOpen !== null) {
+    if (!sellerMarket && (preference !== 'NG' || nigeriaOpen !== null)) {
       window.localStorage.setItem(MARKET_STORAGE_KEY, marketCode)
     }
     document.documentElement.dataset.gloryMarket = marketCode.toLowerCase()
-  }, [marketCode, preference, nigeriaOpen])
+  }, [marketCode, preference, nigeriaOpen, sellerMarket])
 
   const selectMarket = (nextCode, { navigateHome = true } = {}) => {
     const next = markets.find(item => item.code === nextCode)
@@ -62,10 +66,11 @@ export const MarketProvider = ({ children }) => {
   const value = useMemo(() => ({
     market: getMarket(marketCode),
     marketCode,
+    sellerMarket,
     markets,
     nigeriaOpen,
     selectMarket
-  }), [marketCode, markets, nigeriaOpen, navigate])
+  }), [marketCode, markets, nigeriaOpen, sellerMarket, navigate])
 
   return <MarketContext.Provider value={value}>{children}</MarketContext.Provider>
 }

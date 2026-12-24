@@ -23,7 +23,7 @@ const nigeriaMenuPhotos = {
 const Navbar = () => {
   const { user, logout } = useUser()
   const { totalItems } = useMarketplaceCart()
-  const { market } = useMarket()
+  const { market, sellerMarket } = useMarket()
   const navigate = useNavigate()
   const isMobile = useIsMobile(1024)
 
@@ -250,7 +250,8 @@ const Navbar = () => {
             }}>
               GLORY.
             </Link>
-            {!isMobile && (
+            {!isMobile && sellerMarket && <span className='glory-currency-badge-label'>{market.name} · {market.currency}</span>}
+            {!isMobile && !sellerMarket && (
               <button
                 type='button'
                 className='glory-currency-badge'
@@ -589,7 +590,7 @@ const Navbar = () => {
                 <FiX size={22} color='#111' />
               </button>
             </div>
-            <button
+            {sellerMarket ? <div className='glory-drawer-location'>{market.name} · {market.currency}</div> : <button
               type='button'
               className='glory-drawer-location'
               aria-haspopup='dialog'
@@ -604,7 +605,7 @@ const Navbar = () => {
                 <small>{market.name} · {market.currency}</small>
               </span>
               <FiChevronDown size={16} aria-hidden='true' />
-            </button>
+            </button>}
             <div style={{ padding: '8px 0' }}>
               <Link
                 to='/wishlist'
@@ -693,7 +694,7 @@ const Navbar = () => {
           `}</style>
         </>
       )}
-      <MarketSelector open={marketSelectorOpen} onClose={() => setMarketSelectorOpen(false)} />
+      <MarketSelector open={!sellerMarket && marketSelectorOpen} onClose={() => setMarketSelectorOpen(false)} />
     </>
   )
 }
