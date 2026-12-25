@@ -23,6 +23,7 @@ import {
   getMySellerProducts,
   getSellerIdentityStatus,
   getMarketplaceSellerStatus,
+  getSellerPaymentStatus,
   getUserProfile,
   initializeSellerPayouts,
   initializeSellerActivation,
@@ -138,6 +139,7 @@ const emptySellerPayments = {
   },
   sellerPlans: [],
   payouts: {
+    setupAvailable: false,
     status: 'not_started',
     detailsSubmitted: false,
     chargesEnabled: false,
@@ -250,7 +252,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   const requestedCampaign = searchParams.get('campaign')
   const checkoutReturn = Object.keys(checkoutSection).find(flow => searchParams.has(flow))
   const requestedSection = searchParams.get('section')
-  const activeSection = checkoutSection[checkoutReturn]
+  const activeSection = searchParams.has('payout') ? 'settings' : checkoutSection[checkoutReturn]
     || dashboardSections.find(section => section.key === requestedSection)?.key
     || (requestedCampaign ? 'advertising' : dashboardSections.find(section => hash === '#' + section.id)?.key)
     || 'listings'
@@ -305,6 +307,15 @@ const SellerDashboardPage = ({ onboarding }) => {
     ...profile,
     acceptedPaymentMethods: profile.acceptedPaymentMethods?.length ? profile.acceptedPaymentMethods : ['card']
   })
+
+  const refreshPayoutStatus = useCallback(async () => {
+    try {
+      const { data } = await getSellerPaymentStatus()
+      setSellerPayments(current => ({ ...current, payouts: data.payouts }))
+    } catch {
+      setError('Could not confirm your payout status. Try checking again shortly.')
+    }
+  }, [])
 
   const refreshSellerPaymentStatus = useCallback(async () => {
     const { data } = await getMarketplaceSellerStatus()
@@ -431,6 +442,13 @@ const SellerDashboardPage = ({ onboarding }) => {
       active = false
     }
   }, [userId, userIsSeller, onboarding, login, refreshSellerPaymentStatus])
+
+  useEffect(() => {
+    if (!userIsSeller || onboarding || searchParams.get('payout') !== 'return') return
+    if (!sellerPayments.payouts.setupAvailable) return
+    setSearchParams({ section: 'settings' }, { replace: true })
+    refreshPayoutStatus()
+  }, [userIsSeller, onboarding, searchParams, setSearchParams, refreshPayoutStatus, sellerPayments.payouts.setupAvailable])
 
   useEffect(() => {
     if (!userIsSeller || searchParams.get('identity') !== 'return') return
@@ -1862,11 +1880,14 @@ const SellerDashboardPage = ({ onboarding }) => {
               </div>
             )}
 
-            {activeSection === 'settings' && sellerPayments.directCheckoutEnabled && sellerPayments.billingProvider === 'stripe' && (
+            {activeSection === 'settings' && sellerPayments.payouts.setupAvailable && (
               <section className='glory-dashboard-panel'>
                 <h2>Seller payouts</h2>
                 <p>Stripe Connect · {sellerCurrency} · {sellerPayments.payouts.status === 'active' ? 'Ready' : 'Setup required'}</p>
-                {sellerPayments.payouts.status !== 'active' && <button type='button' className='glory-btn' disabled={Boolean(paymentAction)} onClick={async () => {
+                <p>Glory takes {sellerPayments.platformCommissionBps / 100}% of the product subtotal, excluding delivery.</p>
+                {!sellerPayments.directCheckoutEnabled && <p>Set up payouts ahead of buyer checkout.</p>}
+                {!activationReady && <p>Complete seller activation in Listings to set up payouts.</p>}
+                {activationReady && sellerPayments.payouts.status !== 'active' && <button type='button' className='glory-btn' disabled={Boolean(paymentAction)} onClick={async () => {
                   setPaymentAction('payout')
                   try {
                     const { data } = await initializeSellerPayouts()
@@ -1876,6 +1897,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                     setPaymentAction('')
                   }
                 }}>Set up payouts with Stripe</button>}
+                {activationReady && <button type='button' className='glory-outline-action' onClick={refreshPayoutStatus}>Check payout status</button>}
               </section>
             )}
             {activeSection === 'settings' && <section id='seller-store-setup' className='glory-dashboard-panel glory-seller-profile-panel'>
