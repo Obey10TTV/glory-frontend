@@ -56,7 +56,7 @@ const SellerPricingPage = () => {
         />
         <section className='glory-pricing-overview glory-pricing-shell' aria-label='Seller activation'>
           <SellerActivationNotice config={config} market={market} />
-          {!isNigeria && <Link to='/paid-promotion-terms'>Read the paid promotion terms</Link>}
+          <Link to='/paid-promotion-terms'>Read the paid promotion terms</Link>
         </section>
 
         <section className='glory-pricing-plans' aria-labelledby='seller-plan-title'>
@@ -65,7 +65,7 @@ const SellerPricingPage = () => {
               <div>
                 <h2 id='seller-plan-title'>Catalogue plans</h2>
               </div>
-              <p>{isNigeria ? 'Up to five active listings after seller and product review. Paid services are unavailable.' : renewalCopy + ' Secure Glory service payments are handled by Stripe.'}</p>
+              <p>{isNigeria ? 'Up to five active listings after seller and product review. Advertising is optional and priced separately.' : renewalCopy + ' Secure Glory service payments are handled by Stripe.'}</p>
             </div>
 
             {loading && <div className='glory-pricing-state'><Loader /></div>}
@@ -101,7 +101,7 @@ const SellerPricingPage = () => {
           </div>
         </section>
 
-        {!isNigeria && !loading && config && (
+        {!loading && config && (
           <section className='glory-pricing-visibility' aria-labelledby='visibility-title'>
             <div className='glory-pricing-shell'>
               <div className='glory-pricing-heading'>
@@ -112,6 +112,7 @@ const SellerPricingPage = () => {
               </div>
               <div className='glory-promotion-price-groups'>
                 <PromotionGroup icon={<FiTrendingUp />} title='Homepage listings' plans={listingPromotions} market={market} />
+                <PromotionGroup icon={<FiTrendingUp />} title='Homepage hero' plans={config.promotionPlans?.filter(plan => plan.placement === 'homepage_hero') || []} market={market} />
                 <PromotionGroup icon={<FiShield />} title='Reviewed video campaigns' plans={videoPromotions} market={market} />
               </div>
             </div>

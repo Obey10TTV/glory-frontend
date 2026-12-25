@@ -31,7 +31,7 @@ export default function AdvertisePage() {
   const marketCode = market.code
   const isNigeria = marketCode === 'NG'
   const pricing = result?.marketCode === marketCode ? result : null
-  const start = campaign => isNigeria ? '/seller/storefront-builder' : advertisingBuilderPath({ campaign, market: marketCode })
+  const start = campaign => advertisingBuilderPath({ campaign, market: marketCode })
 
   useEffect(() => {
     let active = true
@@ -48,7 +48,7 @@ export default function AdvertisePage() {
         <header className='glory-editorial-split'>
           <div className='glory-editorial-copy'>
             <h1 className='glory-advertise-title'>Advertise on Glory</h1>
-            <p>{isNigeria ? 'Paid campaigns are unavailable in Nigeria. You can build a storefront and submit listings on the free Starter plan.' : 'Give shoppers a direct route from the homepage and Shop Brands to your own Glory storefront.'}</p>
+            <p>{isNigeria ? 'Start with a free storefront. Choose a placement to reach shoppers across Nigeria.' : 'Give shoppers a direct route from the homepage and Shop Brands to your own Glory storefront.'}</p>
             <Link className='glory-editorial-action' to={start('choose')}>Build your storefront <FiArrowRight aria-hidden='true' /></Link>
           </div>
           <img className='glory-editorial-photo' src={isNigeria ? '/images/home/nigeria/seller.webp' : '/images/home/us-colour-panels-hero.webp'} alt='' width='1920' height='819' />
@@ -58,7 +58,7 @@ export default function AdvertisePage() {
           <div className='glory-advertise-placement-heading'>
             <div>
               <h2 id='advertising-placements-title'>Choose a placement</h2>
-              <p>{isNigeria ? 'Preview the placements planned for Glory Nigeria.' : 'Prices are for one fixed-length campaign in your seller marketplace. Campaigns end automatically.'}</p>
+              <p>{isNigeria ? 'Introductory prices in naira. Pay once for a fixed campaign period.' : 'Prices are for one fixed-length campaign in your seller marketplace. Campaigns end automatically.'}</p>
             </div>
             {user?.isSeller
               ? <span>{market.name} · {market.currency}</span>
@@ -72,9 +72,9 @@ export default function AdvertisePage() {
               </label>}
           </div>
 
-          {!isNigeria && !pricing && <p role='status'>Loading campaign prices…</p>}
+          {!pricing && <p role='status'>Loading campaign prices…</p>}
           {pricing?.error && <p role='alert'>Campaign prices could not be loaded. <button type='button' onClick={() => { setResult(null); setAttempt(value => value + 1) }}>Try again</button></p>}
-          {!isNigeria && pricing?.data && !pricing.data.promotionBillingEnabled && <p role='status'>You can set up your storefront and prepare a campaign. Checkout is currently unavailable in {market.name}.</p>}
+          {pricing?.data && !pricing.data.promotionBillingEnabled && <p role='status'>You can set up your storefront and prepare a campaign. Checkout is currently unavailable in {market.name}.</p>}
           <div className='glory-advertise-placement-grid'>
             {groups.map(group => (
               <article key={group.placement} className='glory-advertise-placement'>
@@ -96,15 +96,16 @@ export default function AdvertisePage() {
           </div>
         </section>
 
-        {!isNigeria && <section className='glory-advertise-steps' aria-labelledby='advertising-steps-title'>
+        <section className='glory-advertise-steps' aria-labelledby='advertising-steps-title'>
           <h2 id='advertising-steps-title'>From signup to launch</h2>
           <ol>
             <li>Create a free seller account and save your storefront.</li>
             <li>Complete seller verification and any applicable activation fee. Get an in-stock product approved.</li>
             <li>Pick an available start date. Glory reviews hero and video creative before requesting a one-time payment.</li>
+            {isNigeria && <li>Pay through Paystack. Your campaign runs on Nigerian pages only.</li>}
           </ol>
           <Link to='/paid-promotion-terms'>Read the advertising policy</Link>
-        </section>}
+        </section>
       </main>
       <Footer />
     </div>

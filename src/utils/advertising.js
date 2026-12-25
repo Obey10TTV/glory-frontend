@@ -4,7 +4,7 @@ export const readAdvertisingSelection = (params) => {
   const campaign = params.get('campaign')
   if (!campaign || !/^[a-z0-9_]{1,60}$/.test(campaign)) return null
   const market = params.get('market')?.toUpperCase()
-  return { campaign, market: Object.hasOwn(ACTIVE_MARKETS, market) ? market : undefined }
+  return { campaign, market: market === 'NG' || Object.hasOwn(ACTIVE_MARKETS, market) ? market : undefined }
 }
 
 export const advertisingSelectionParams = ({ campaign, market }) => new URLSearchParams({

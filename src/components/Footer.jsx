@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { FiArrowRight, FiFacebook, FiInstagram, FiTwitter, FiYoutube } from 'react-icons/fi'
 import MarketFlag from './MarketFlag'
 import { useMarket } from '../context/MarketContext'
-import { SiAmericanexpress, SiBitcoin, SiEthereum, SiMastercard, SiSolana, SiStripe, SiVisa, SiXrp } from 'react-icons/si'
+import { SiAmericanexpress, SiMastercard, SiStripe, SiVisa } from 'react-icons/si'
 
 const footerGroups = [
   {
@@ -65,20 +65,15 @@ const socials = [
   { Icon: FiFacebook, label: 'Glory customer support', to: '/contact' },
 ]
 
-const globalPaymentBadges = [
-  { label: 'Stripe', Icon: SiStripe },
+const cardBadges = [
   { label: 'Visa', Icon: SiVisa },
   { label: 'Mastercard', Icon: SiMastercard },
   { label: 'American Express', Icon: SiAmericanexpress },
-  { label: 'Bitcoin', Icon: SiBitcoin, className: 'is-bitcoin' },
-  { label: 'Ethereum', Icon: SiEthereum, className: 'is-ethereum' },
-  { label: 'Solana', Icon: SiSolana, className: 'is-solana' },
-  { label: 'XRP', Icon: SiXrp, className: 'is-xrp' },
 ]
 
 const Footer = () => {
-  const { market } = useMarket()
-  const paymentBadges = globalPaymentBadges
+  const { market, paymentsAvailable } = useMarket()
+  const paymentBadges = paymentsAvailable ? cardBadges : []
 
   return (
     <footer className='glory-footer-v2'>
@@ -132,7 +127,8 @@ const Footer = () => {
           </div>
 
           <div className='glory-footer-right'>
-            <div className='glory-footer-payments' aria-label='Seller service payment and buyer payment options offered by independent sellers'>
+            <div className='glory-footer-payments' aria-label='Glory payment methods'>
+              {paymentsAvailable && (market.code === 'NG' ? <strong>Paystack</strong> : <SiStripe title='Stripe' aria-label='Stripe' size={24} />)}
               {paymentBadges.map(({ label, Icon, className = '' }) => (
                 <Icon key={label} className={`glory-payment-icon ${className}`} title={label} aria-label={label} size={24} />
               ))}

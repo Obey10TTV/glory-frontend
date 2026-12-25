@@ -587,6 +587,7 @@ const OrderOperation = ({ order, onCancellation, onDispute, onNote }) => {
           {(order.supportNotes || []).length > 0 && <div className='glory-admin-note-list'>{order.supportNotes.map(item => <div key={item._id}><strong>{item.authorRole}{item.visibility === 'admin' ? ' · private' : ''}</strong><p>{item.message}</p></div>)}</div>}
           <div className='glory-order-admin-form'>
             <label>Resolution or note<textarea value={note} maxLength={1000} onChange={event => setNote(event.target.value)} placeholder='Write a concise operational record.' /></label>
+            {order.marketCode === 'NG' && <p>Paystack reference {order.paymentReference}. Process the refund in Paystack, then enter the processed refund ID below.</p>}
             <label>Provider refund reference<input value={reference} onChange={event => setReference(event.target.value)} placeholder='Required before recording a refund' /></label>
             {order.dispute?.openedAt && <label>Refund amount<input type='number' min='0' step='0.01' value={refundAmount} onChange={event => setRefundAmount(event.target.value)} /></label>}
             <label>Note visibility<select value={visibility} onChange={event => setVisibility(event.target.value)}><option value='admin'>Admin only</option><option value='participants'>Buyer and seller</option></select></label>

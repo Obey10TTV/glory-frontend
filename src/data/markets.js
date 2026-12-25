@@ -178,7 +178,7 @@ export const ACTIVE_MARKETS = {
 
 export const NIGERIA_MARKET = {
   code: 'NG', slug: 'ng', name: 'Nigeria', shortName: 'Nigeria', locale: 'en-NG',
-  currency: 'NGN', currencyName: 'Nigerian naira', flag: '🇳🇬', billingProvider: 'none',
+  currency: 'NGN', currencyName: 'Nigerian naira', flag: '🇳🇬', billingProvider: 'paystack',
   announcement: 'HOW FAR, NAIJA? WELCOME TO GLORY',
   deliveryCopy: 'Delivery availability varies by listing',
   openingArt: 'nigeria/hero-hair-and-lashes',

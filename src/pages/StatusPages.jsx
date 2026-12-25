@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { getOrder, verifyStripePayment } from '../api'
+import { useCart } from '../context/CartContext'
 import { useUser } from '../context/UserContext'
 import { formatCurrency } from '../utils/currency'
 
@@ -86,6 +87,14 @@ export function OrderConfirmationPage() {
 
   const current = result?.orderId === orderId ? result : null
   const order = current?.order
+  const { removePurchased } = useCart()
+  useEffect(() => {
+    if (!order?.isPaid) return
+    const key = 'glory-paid-' + order._id
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+    removePurchased(order)
+  }, [order, removePurchased])
   return <StatusPage title={order ? 'Thank you for your order' : 'Order confirmation'}>
     {valid && !current && <p role='status'>Checking payment confirmation…</p>}
     {(!valid || (current && !order)) && <p>There is no confirmed payment to show for this order.</p>}

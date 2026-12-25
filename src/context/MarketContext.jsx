@@ -9,7 +9,7 @@ import {
 } from '../data/markets'
 
 import { useUser } from './UserContext'
-import { getMarketplaceMarkets } from '../api'
+import { getMarketplaceConfig, getMarketplaceMarkets } from '../api'
 
 const MarketContext = createContext(null)
 const defaultMarkets = Object.values(ACTIVE_MARKETS)
@@ -26,6 +26,7 @@ export const MarketProvider = ({ children }) => {
   const sellerMarket = user?.isSeller && /^\/seller(?:\/|$)/.test(location.pathname)
     ? getMarket(user.sellerProfile?.marketCode) : null
   const navigate = useNavigate()
+  const [paymentConfig, setPaymentConfig] = useState(null)
   const [nigeriaOpen, setNigeriaOpen] = useState(null)
   const markets = useMemo(() => nigeriaOpen ? [...defaultMarkets, getMarket('NG')] : defaultMarkets, [nigeriaOpen])
   const pathMarket = getMarketFromPath(location.pathname, markets)
@@ -44,6 +45,15 @@ export const MarketProvider = ({ children }) => {
       })
     return () => controller.abort()
   }, [])
+
+  useEffect(() => {
+    if (marketCode === 'NG' && !nigeriaOpen) return
+    let active = true
+    getMarketplaceConfig(marketCode).then(({ data }) => {
+      if (active && data.marketCode === marketCode) setPaymentConfig(data)
+    }).catch(() => { if (active) setPaymentConfig(null) })
+    return () => { active = false }
+  }, [marketCode, nigeriaOpen])
 
   useEffect(() => {
     if (pathMarket) setPreference(pathMarket.code)
@@ -69,8 +79,11 @@ export const MarketProvider = ({ children }) => {
     sellerMarket,
     markets,
     nigeriaOpen,
+    checkoutEnabled: paymentConfig?.marketCode === marketCode && paymentConfig.directCheckoutEnabled === true,
+    paymentsAvailable: paymentConfig?.marketCode === marketCode && Boolean(paymentConfig.directCheckoutEnabled || paymentConfig.promotionBillingEnabled || paymentConfig.sellerActivationBillingEnabled),
+    nigeriaCheckout: marketCode === 'NG' && nigeriaOpen && paymentConfig?.marketCode === 'NG' && paymentConfig.directCheckoutEnabled === true,
     selectMarket
-  }), [marketCode, markets, nigeriaOpen, sellerMarket, navigate])
+  }), [marketCode, markets, nigeriaOpen, paymentConfig, sellerMarket, navigate])
 
   return <MarketContext.Provider value={value}>{children}</MarketContext.Provider>
 }

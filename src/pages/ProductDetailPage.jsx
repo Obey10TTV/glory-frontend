@@ -30,7 +30,7 @@ const ProductDetailPage = () => {
   const navigate = useNavigate()
   const { addToCart } = useCart()
   const { user } = useUser()
-  const { market } = useMarket()
+  const { market, nigeriaCheckout } = useMarket()
   const nigeriaMarket = market.code === 'NG'
 
   const [loadedProduct, setProduct] = useState(null)
@@ -356,7 +356,7 @@ const ProductDetailPage = () => {
                 </fieldset>
               )}
 
-              {product.marketCode === 'NG' ? <p>Online purchasing is unavailable for Nigerian listings.</p> : <div className='glory-product-actions-v2 glory-listing-actions'>
+              {product.marketCode === 'NG' && (!nigeriaCheckout || !product.seller || product.catalogueReferenceId || product.currency !== 'NGN') ? <p>{product.catalogueReferenceId ? 'Catalogue preview. Local stock is unavailable.' : 'Online purchasing is unavailable for this listing.'}</p> : <div className='glory-product-actions-v2 glory-listing-actions'>
                 <button
                   type='button'
                   className='is-primary'

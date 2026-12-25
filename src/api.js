@@ -162,7 +162,8 @@ export const getMyListingReports = () => API.get('/reports/mine')
 export const createOrder = (data, idempotencyKey) => API.post('/orders', data, {
   headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined
 })
-export const getCheckoutOptions = (data) => API.post('/orders/checkout-options', data)
+export const getCheckoutOptions = (data) => API.post(data.marketCode === 'NG' ? '/paystack/quote' : '/orders/checkout-options', data)
+export const checkoutNigeria = (data, key) => API.post('/paystack/orders', data, { headers: { 'Idempotency-Key': key } })
 export const getMyOrders = () => API.get('/orders/myorders')
 export const getSellerOrders = () => API.get('/orders/seller')
 export const getOrder = (id, signal) => API.get(`/orders/${id}`, { signal })
@@ -182,8 +183,11 @@ export const getSellerStorefront = (id, params, signal) => API.get(`/promotions/
 export const getHomepagePromotions = (params, signal) => API.get('/promotions/homepage', { params, signal })
 export const getPromotionAvailability = (params) => API.get('/promotions/availability', { params })
 export const getMyPromotions = () => API.get('/promotions/mine')
-export const initializeHomepagePromotion = (data) => API.post('/stripe/seller/promotions/homepage', data)
-export const verifyHomepagePromotion = (sessionId) => API.get(`/stripe/seller/promotions/homepage/verify/${sessionId}`)
+export const initializeHomepagePromotion = (data) => API.post(data.marketCode === 'NG' ? '/paystack/promotions' : '/stripe/seller/promotions/homepage', data)
+export const verifyPaystackPayment = ref => API.post('/paystack/verify/' + encodeURIComponent(ref))
+export const cancelNigerianCampaign = id => API.put('/paystack/promotions/' + encodeURIComponent(id) + '/cancel')
+export const confirmOrderReceived = id => API.put('/orders/' + encodeURIComponent(id) + '/received')
+export const verifyHomepagePromotion = (sessionId) => sessionId.startsWith('glory-ng-ad-') ? verifyPaystackPayment(sessionId) : API.get(`/stripe/seller/promotions/homepage/verify/${sessionId}`)
 export const submitHomepageVideoDraft = (data) => API.post('/promotions/video-drafts', data)
 export const replaceCampaignCreative = (id, data) => API.put(`/promotions/${encodeURIComponent(id)}/creative`, data)
 

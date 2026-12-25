@@ -4,10 +4,13 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
+import { useCart } from '../context/CartContext'
 import { useUser } from '../context/UserContext'
 import {
   addOrderSupportNote,
   cancelOrder,
+  confirmOrderReceived,
+  verifyPaystackPayment,
   confirmAccountDeletion,
   confirmRecoveryCodeRegeneration,
   confirmTwoFactorDisable,
@@ -47,7 +50,9 @@ const ChatBot = lazyWithRecovery(() => import('../components/ChatBot'))
 
 const AccountPage = () => {
   const navigate = useNavigate()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const { removePurchased } = useCart()
+  const reference = params.get('paystackOrder')
   const { state } = useLocation()
   const sellerReturn = typeof state?.sellerReturn === 'string' && /^\/seller\/onboarding(?:\?|$)/.test(state.sellerReturn)
     ? state.sellerReturn : null
@@ -79,10 +84,30 @@ const AccountPage = () => {
 
     const fetchAccountData = async () => {
       try {
+        let paidId
+        if (reference) {
+          try {
+            const { data } = await verifyPaystackPayment(reference)
+            paidId = data.orderId
+            if (!paidId) setSecurityError('Payment is still pending. Check your order before paying again.')
+          } catch {
+            setSecurityError('Glory could not verify this payment. Check your orders or contact support.')
+          }
+        }
         const [orderResponse, sessionResponse] = await Promise.all([
           getMyOrders(),
           getSessions()
         ])
+        const paid = orderResponse.data.find(order => order._id === paidId && order.isPaid)
+        if (paid) {
+          const key = 'glory-paid-' + paidId
+          if (!sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, '1')
+            removePurchased(paid)
+          }
+          setSecurityMessage('Payment confirmed. Your seller will prepare the order for dispatch.')
+        }
+        if (reference) setParams({ tab: 'orders' }, { replace: true })
         setOrders(orderResponse.data)
         setSessions(sessionResponse.data)
       } catch (error) {
@@ -93,7 +118,7 @@ const AccountPage = () => {
     }
 
     fetchAccountData()
-  }, [user, navigate])
+  }, [user, navigate, reference])
 
   const handleLogout = () => {
     logout()
@@ -422,7 +447,7 @@ const AccountPage = () => {
                               {order.status}
                             </span>
                             <div style={{ fontSize: '15px', fontWeight: '700', color: '#111' }}>
-                              {formatCurrency(order.totalPrice)}
+                              {formatCurrency(order.totalPrice, order.currency)}
                             </div>
                           </div>
                         </div>
@@ -458,6 +483,16 @@ const AccountPage = () => {
                           </span>
                         </div>
 
+                        {['NG', 'GB', 'US', 'CA'].includes(order.marketCode) && order.status === 'Shipped' && order.orderItems.every(item => item.fulfillmentStatus === 'Shipped') && (
+                          <button type='button' disabled={orderActionId === order._id} onClick={async () => {
+                            setOrderActionId(order._id)
+                            try {
+                              const { data } = await confirmOrderReceived(order._id)
+                              setOrders(current => current.map(item => item._id === data._id ? data : item))
+                            } catch { setSecurityError('Unable to confirm delivery. Refresh your order and try again.') }
+                            finally { setOrderActionId('') }
+                          }}>Confirm delivery</button>
+                        )}
                         {['Pending', 'Processing'].includes(order.status) && (
                           <button
                             type='button'
@@ -495,7 +530,7 @@ const AccountPage = () => {
                           {order.refundStatus && order.refundStatus !== 'None' && (
                             <div className='glory-order-refund-state'>
                               Refund: {order.refundStatus}
-                              {order.refundedAmount > 0 ? ` (${formatCurrency(order.refundedAmount)})` : ''}
+                              {order.refundedAmount > 0 ? ` (${formatCurrency(order.refundedAmount, order.currency)})` : ''}
                             </div>
                           )}
 

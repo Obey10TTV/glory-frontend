@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import SellerOrders from '../components/SellerOrders'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Loader from '../components/Loader'
@@ -12,6 +13,7 @@ import './SellerWorkspace.css'
 import './SellerAccountLayout.css'
 import './SellerListingForm.css'
 import {
+  cancelNigerianCampaign,
   checkSellerReview,
   createProduct,
   getPromotionAvailability,
@@ -22,6 +24,7 @@ import {
   getSellerIdentityStatus,
   getMarketplaceSellerStatus,
   getUserProfile,
+  initializeSellerPayouts,
   initializeSellerActivation,
   initializeSellerSubscription,
   initializeHomepagePromotion,
@@ -206,6 +209,7 @@ const getPriceGuidance = (category, currency) => {
 
 const dashboardSections = [
   { key: 'listings', id: 'seller-listings', label: 'Listings', icon: FiPackage },
+  { key: 'orders', id: 'seller-orders', label: 'Orders', icon: FiPackage },
   { key: 'plans', id: 'seller-plans', label: 'Seller plans', icon: FiDollarSign },
   { key: 'advertising', id: 'homepage-advertising', label: 'Advertising', icon: FiTrendingUp },
   { key: 'settings', id: 'seller-store-setup', label: 'Store settings', icon: FiSettings },
@@ -1794,7 +1798,7 @@ const SellerDashboardPage = ({ onboarding }) => {
               </div>
             </div>
             <nav className='glory-seller-account-nav' aria-label='Seller dashboard sections'>
-              {dashboardSections.map(({ key, label, icon: Icon }) => (
+              {dashboardSections.filter(section => section.key !== 'orders' || sellerPayments.directCheckoutEnabled).map(({ key, label, icon: Icon }) => (
                 <Link key={key} to={`/seller?section=${key}`} aria-current={activeSection === key ? 'page' : undefined}>
                   <Icon size={16} aria-hidden='true' /> {label}
                   <FiChevronRight size={14} aria-hidden='true' />
@@ -1858,6 +1862,22 @@ const SellerDashboardPage = ({ onboarding }) => {
               </div>
             )}
 
+            {activeSection === 'settings' && sellerPayments.directCheckoutEnabled && sellerPayments.billingProvider === 'stripe' && (
+              <section className='glory-dashboard-panel'>
+                <h2>Seller payouts</h2>
+                <p>Stripe Connect · {sellerCurrency} · {sellerPayments.payouts.status === 'active' ? 'Ready' : 'Setup required'}</p>
+                {sellerPayments.payouts.status !== 'active' && <button type='button' className='glory-btn' disabled={Boolean(paymentAction)} onClick={async () => {
+                  setPaymentAction('payout')
+                  try {
+                    const { data } = await initializeSellerPayouts()
+                    window.location.assign(data.url)
+                  } catch (err) {
+                    setError(err.response?.data?.message || 'Payout setup could not open.')
+                    setPaymentAction('')
+                  }
+                }}>Set up payouts with Stripe</button>}
+              </section>
+            )}
             {activeSection === 'settings' && <section id='seller-store-setup' className='glory-dashboard-panel glory-seller-profile-panel'>
               <div className='glory-dashboard-panel-header glory-dashboard-panel-header-split'>
                 <div>
@@ -1996,6 +2016,7 @@ const SellerDashboardPage = ({ onboarding }) => {
               </div>
             </section>}
 
+            {activeSection === 'orders' && sellerPayments.directCheckoutEnabled && <SellerOrders marketCode={sellerPayments.marketCode} />}
             {activeSection === 'advertising' && (
               <section id='homepage-advertising' className='glory-dashboard-panel glory-commerce-card glory-promotion-card'>
                   <div className='glory-commerce-card-heading'>
@@ -2181,6 +2202,30 @@ const SellerDashboardPage = ({ onboarding }) => {
                   ) : (
                     <p>Homepage advertising will appear here once Glory&apos;s promotion plans are available.</p>
                   )}
+                  {sellerPayments.marketCode === 'NG' && promotions.filter(campaign => ['pending_review', 'pending_payment', 'approved_for_payment'].includes(campaign.status)).map(campaign => (
+                    <div key={campaign._id} className='glory-nigeria-order'>
+                      <strong>{campaign.label} · {campaign.listing?.name}</strong>
+                      {campaign.checkoutReference && <button type='button' disabled={Boolean(paymentAction)} onClick={async () => {
+                        setPaymentAction('promotion-verify')
+                        try {
+                          const { data } = await verifyHomepagePromotion(campaign.checkoutReference)
+                          await refreshPromotions()
+                          setSuccess(data.promotionStatus === 'scheduled' ? 'Campaign booked.' : 'Check your campaign status before paying again.')
+                        } catch { setError('Payment could not be confirmed. Contact Glory support.') }
+                        finally { setPaymentAction('') }
+                      }}>Check payment</button>}
+                      <button type='button' disabled={Boolean(paymentAction)} onClick={async () => {
+                        if (!window.confirm('Cancel this unpaid campaign? If you already paid, check payment first.')) return
+                        setPaymentAction('promotion-cancel')
+                        try {
+                          await cancelNigerianCampaign(campaign._id)
+                          await refreshPromotions()
+                          setSuccess('Campaign cancelled.')
+                        } catch (err) { setError(err.response?.data?.message || 'Unable to cancel this campaign.') }
+                        finally { setPaymentAction('') }
+                      }}>Cancel campaign</button>
+                    </div>
+                  ))}
                   {paidCampaigns.map(campaign => <CampaignImageEditor key={campaign._id} campaign={campaign} onSubmitted={refreshPromotions} />)}
               </section>
             )}

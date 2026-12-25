@@ -66,6 +66,11 @@ export const CartProvider = ({ children }) => {
       removeFromCart,
       updateQuantity,
       clearCart: () => saveCart([]),
+      removePurchased: order => saveCart(currentCart.current.flatMap(item => {
+        const purchased = order.orderItems.find(line => line.product === item._id && (line.variantId || '') === (item.variantId || ''))
+        if (!purchased || item.marketCode !== order.marketCode) return [item]
+        return item.quantity > purchased.quantity ? [{ ...item, quantity: item.quantity - purchased.quantity }] : []
+      })),
       totalItems,
       totalPrice,
       cartNotice,
@@ -81,14 +86,16 @@ export const useCart = () => useContext(CartContext)
 export const useMarketplaceCart = () => {
   const cart = useCart()
   const { market } = useMarket()
-  if (market.code !== 'NG') return cart
+  const nigeria = market.code === 'NG'
 
   const isNigerianItem = item => item.currency === 'NGN' && (!item.marketCode || item.marketCode === 'NG')
-  const cartItems = cart.cartItems.filter(isNigerianItem)
+  const visible = item => nigeria ? isNigerianItem(item) : (!item.marketCode || item.marketCode === market.code) && (!item.currency || item.currency === market.currency)
+  const cartItems = cart.cartItems.filter(visible)
   return {
     ...cart,
     cartItems,
+    totalPrice: cartItems.reduce((total, item) => total + item.quantity * item.price, 0),
     totalItems: cartItems.reduce((total, item) => total + item.quantity, 0),
-    cartNotice: cart.cartNotice && isNigerianItem(cart.cartNotice.product) ? cart.cartNotice : null,
+    cartNotice: cart.cartNotice && visible(cart.cartNotice.product) ? cart.cartNotice : null,
   }
 }

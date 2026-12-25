@@ -137,7 +137,10 @@ test('Nigeria places sponsored storefronts below the hero and links brands to th
     return route.fulfill({ json: { store: { name: organicListing.brand, marketCode: 'NG' }, items: [organicListing], pagination: { total: 1, pages: 1 } } })
   })
   await page.route('**/api/marketplace/config?**', route => route.fulfill({
-    json: { marketCode: 'NG', currency: 'NGN', promotionBillingEnabled: false, promotionPlans: [] }
+    json: { marketCode: 'NG', currency: 'NGN', promotionBillingEnabled: false, promotionPlans: [{
+      code: 'homepage_spotlight_7', placement: 'homepage_featured', currency: 'NGN', feeMinor: 500000,
+      label: 'Homepage Spotlight', durationDays: 7, tier: 'regular'
+    }] }
   }))
 
   await page.goto('/ng', { waitUntil: 'commit' })
@@ -150,8 +153,9 @@ test('Nigeria places sponsored storefronts below the hero and links brands to th
   for (const name of ['Homepage hero carousel', 'Sponsored row', 'Video in the sponsored row']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
   }
-  await expect(page.getByText(/paid campaigns are unavailable in Nigeria/i)).toBeVisible()
+  await expect(page.getByText(/Checkout is currently unavailable in Nigeria/i)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Build your storefront' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Choose Homepage Spotlight for 7 days at ₦5,000/ })).toHaveAttribute('href', '/seller/storefront-builder?campaign=homepage_spotlight_7&market=NG')
 
   await page.goto('/ng', { waitUntil: 'commit' })
   await page.getByRole('link', { name: 'Shop Brands', exact: true }).first().click()
@@ -196,4 +200,37 @@ test('a Nigeria manager submits a readiness reference and sees it await review',
   await page.getByRole('button', { name: 'Submit for review' }).click()
   await expect(page.getByText('Awaiting review')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Approve requirement' })).toHaveCount(0)
+})
+
+test('Nigeria checkout submits the quoted naira price and the Nigerian address only', async ({ page, baseURL }) => {
+  const buyer = { _id: 'buyer', name: 'Example Buyer', email: 'buyer@example.test' }
+  const listing = { _id: '605bcca50301b661a8a5d961', marketCode: 'NG', currency: 'NGN', price: 5000, quantity: 2, name: 'Comb' }
+  await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
+  await page.route('**/api/**', route => route.fulfill({ json: {} }))
+  await page.route('**/api/users/profile', route => route.fulfill({ json: buyer }))
+  await page.route('**/api/users/csrf', route => route.fulfill({ json: { csrfToken: 'regional-test' } }))
+  await page.route('**/api/marketplace/markets', route => route.fulfill({ json: { items: [{ code: 'NG' }] } }))
+  await page.route('**/api/marketplace/config?**', route => route.fulfill({ json: { marketCode: 'NG', directCheckoutEnabled: true } }))
+  await page.route('**/api/paystack/quote', route => route.fulfill({ json: { totalPrice: 10000, shippingPrice: 0, currency: 'NGN', compatibleMethods: ['card'] } }))
+  await page.route('**/api/paystack/orders', route => route.fulfill({ json: { url: '/account' } }))
+  await page.addInitScript(item => {
+    localStorage.setItem('gloryCart', JSON.stringify([item, { ...item, _id: 'uk', currency: 'GBP', marketCode: 'GB' }]))
+  }, listing)
+  await page.goto('/ng', { waitUntil: 'commit' })
+  await expect(page.locator('.glory-home-page')).toHaveAttribute('data-market', 'ng')
+  await page.goto('/cart', { waitUntil: 'commit' })
+  await page.getByRole('link', { name: 'Go to checkout' }).click()
+  const pay = page.getByRole('button', { name: /Pay ₦10,000.*with Paystack/ })
+  await expect(pay).toBeVisible()
+  for (const [name, value] of Object.entries({
+    'Full name': 'Example Buyer', 'Street address': '1 Main Street', 'City or town': 'Ikeja',
+    State: 'Lagos', 'Postal code': '100001', 'Phone number': '+2348012345678'
+  })) await page.getByLabel(name, { exact: true }).fill(value)
+  const request = page.waitForRequest('**/api/paystack/orders')
+  await pay.click()
+  const body = (await request).postDataJSON()
+  expect(body.orderItems).toEqual([{ product: listing._id, quantity: 2 }])
+  expect(body.totalPrice).toBe(10000)
+  expect(body.shippingAddress.country).toBe('Nigeria')
+  expect(body.paymentMethod).toBe('Paystack')
 })

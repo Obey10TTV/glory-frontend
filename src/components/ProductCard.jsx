@@ -5,6 +5,7 @@ import { formatCurrency } from '../utils/currency'
 import { isWishlisted, toggleWishlist } from '../utils/wishlist'
 import { getProductCardImageUrls, getProductReferenceImage } from '../utils/productImage'
 import { getMarket } from '../data/markets'
+import { useMarket } from '../context/MarketContext'
 import { useCart } from '../context/CartContext'
 import { productCartItem } from '../utils/purchase'
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
@@ -26,7 +27,8 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
   }, [product])
 
   const hasOptions = Boolean(product.variants?.length)
-  const listingOnly = product.marketCode === 'NG'
+  const { nigeriaCheckout } = useMarket()
+  const listingOnly = product.marketCode === 'NG' && (!nigeriaCheckout || !product.seller || product.currency !== 'NGN' || product.catalogueReferenceId)
   const isPreview = Boolean(product.catalogueReferenceId)
   const soldOut = isPreview || (hasOptions
     ? product.variants.every(variant => variant.countInStock === 0)
