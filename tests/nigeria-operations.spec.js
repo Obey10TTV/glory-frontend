@@ -234,3 +234,21 @@ test('Nigeria checkout submits the quoted naira price and the Nigerian address o
   expect(body.shippingAddress.country).toBe('Nigeria')
   expect(body.paymentMethod).toBe('Paystack')
 })
+
+test('the bare domain uses the visitor country until a shopper chooses a market', async ({ page }) => {
+  await page.route('**/api/**', route => route.fulfill({ json: {} }))
+  await page.route('**/api/marketplace/markets', route => route.fulfill({ json: { items: [{ code: 'NG' }] } }))
+  await page.route('**/api/users/{profile,refresh}', route => route.fulfill({ status: 401, json: {} }))
+  await page.route(url => url.pathname === '/', async route => {
+    if (!route.request().isNavigationRequest()) return route.continue()
+    const response = await route.fetch()
+    const body = (await response.text()).replace('</head>', '<meta name="glory-home-market" content="CA"></head>')
+    await route.fulfill({ response, body })
+  })
+  await page.goto('/?ref=shop#new')
+  await expect(page).toHaveURL(/\/ca\?ref=shop#new$/)
+  await page.goto('/us')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('gloryMarketCode'))).toBe('US')
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/us$/)
+})

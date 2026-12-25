@@ -14,10 +14,13 @@ import { getMarketplaceConfig, getMarketplaceMarkets } from '../api'
 const MarketContext = createContext(null)
 const defaultMarkets = Object.values(ACTIVE_MARKETS)
 
-const readSavedMarket = () => {
+const readInitialMarket = (pathname) => {
   if (typeof window === 'undefined') return DEFAULT_MARKET_CODE
   const saved = window.localStorage.getItem(MARKET_STORAGE_KEY)
-  return saved === 'NG' || ACTIVE_MARKETS[saved] ? saved : DEFAULT_MARKET_CODE
+  if (saved === 'NG' || Object.hasOwn(ACTIVE_MARKETS, saved)) return saved
+  // Vercel serves the visitor's regional homepage at the bare domain.
+  const detected = pathname === '/' ? document.querySelector('meta[name="glory-home-market"]')?.content : null
+  return detected === 'NG' || Object.hasOwn(ACTIVE_MARKETS, detected) ? detected : DEFAULT_MARKET_CODE
 }
 
 export const MarketProvider = ({ children }) => {
@@ -30,7 +33,7 @@ export const MarketProvider = ({ children }) => {
   const [nigeriaOpen, setNigeriaOpen] = useState(null)
   const markets = useMemo(() => nigeriaOpen ? [...defaultMarkets, getMarket('NG')] : defaultMarkets, [nigeriaOpen])
   const pathMarket = getMarketFromPath(location.pathname, markets)
-  const [preference, setPreference] = useState(() => pathMarket?.code || readSavedMarket())
+  const [preference, setPreference] = useState(() => pathMarket?.code || readInitialMarket(location.pathname))
   const preferredMarketAvailable = preference === 'NG' ? nigeriaOpen !== false : markets.some(item => item.code === preference)
   const marketCode = sellerMarket?.code || pathMarket?.code || (preferredMarketAvailable ? preference : DEFAULT_MARKET_CODE)
 
@@ -60,11 +63,11 @@ export const MarketProvider = ({ children }) => {
   }, [pathMarket])
 
   useEffect(() => {
-    if (!sellerMarket && (preference !== 'NG' || nigeriaOpen !== null)) {
+    if (!sellerMarket && pathMarket) {
       window.localStorage.setItem(MARKET_STORAGE_KEY, marketCode)
     }
     document.documentElement.dataset.gloryMarket = marketCode.toLowerCase()
-  }, [marketCode, preference, nigeriaOpen, sellerMarket])
+  }, [marketCode, pathMarket, sellerMarket])
 
   const selectMarket = (nextCode, { navigateHome = true } = {}) => {
     const next = markets.find(item => item.code === nextCode)

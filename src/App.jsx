@@ -105,6 +105,13 @@ const NigeriaHome = () => {
   return nigeriaOpen ? <HomePage /> : <Navigate to='/coming-soon/nigeria' replace />
 }
 
+const MarketHome = () => {
+  const { market, nigeriaOpen } = useMarket()
+  const { search, hash } = useLocation()
+  if (market.code === 'NG' && nigeriaOpen === null) return <div className='glory-route-loader'><Loader /></div>
+  return <Navigate to={'/' + market.slug + search + hash} replace />
+}
+
 function AppContent() {
   const { user, authLoading } = useUser()
   const { nigeriaOpen } = useMarket()
@@ -126,7 +133,7 @@ function AppContent() {
       <div id='glory-main' tabIndex='-1'>
         <Suspense fallback={<div className='glory-route-loader'><Loader /></div>}>
           <Routes>
-            <Route path='/' element={<HomePage />} />
+            <Route path='/' element={<MarketHome />} />
             <Route path='/gb' element={<HomePage />} />
             <Route path='/us' element={<HomePage />} />
             <Route path='/ca' element={<HomePage />} />

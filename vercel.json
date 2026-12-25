@@ -45,6 +45,10 @@
     }
   ],
   "rewrites": [
+    {"source":"/","has":[{"type":"header","key":"x-vercel-ip-country","value":"CA"}],"destination":"/ca"},
+    {"source":"/","has":[{"type":"header","key":"x-vercel-ip-country","value":"US"}],"destination":"/us"},
+    {"source":"/","has":[{"type":"header","key":"x-vercel-ip-country","value":"NG"}],"destination":"/ng"},
+    {"source":"/","has":[{"type":"header","key":"x-vercel-ip-country","value":"GB"}],"destination":"/gb"},
     {
       "source": "/api/:path*",
       "destination": "https://glory-store-production.up.railway.app/api/:path*"

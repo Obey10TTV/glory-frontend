@@ -84,10 +84,14 @@ export default function staticSite() {
       await Promise.all([...pages].map(async ([path, { data, canonical }]) => {
         const file = join(output, path === '/' ? 'index.html' : path.slice(1) + '.html')
         await mkdir(dirname(file), { recursive: true })
+        const homeCode = { "/ca": "CA", "/us": "US", "/gb": "GB", "/ng": "NG" }[path]
         const html = pageHtml(template, data, canonical)
+        const regionalHtml = homeCode
+          ? html.replace("</head>", meta("name", "glory-home-market", homeCode) + "</head>")
+          : html
         await writeFile(file, path === '/404'
           ? html.replace('<div id="root"></div>', '<div id="root"><main class="glory-status-page"><h1>Page not found</h1><p>This page may have moved.</p><a href="/products">Browse beauty products</a></main></div>')
-          : html)
+          : regionalHtml)
       }))
       await writeFile(join(output, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'
         + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
