@@ -210,3 +210,6 @@
 .story-options .sketch-editorial { flex-direction: row; }
 .story-options .sketch-editorial::before { align-self: flex-start; margin-top: 10px; box-shadow: none; }
 .glory-storefront-builder-preview .glory-storefront-products { scroll-margin-top: 16px; }
+
+.glory-design textarea { display: block; }
+#story-help { margin: 6px 0 16px; font-size: .85rem; line-height: 1.5; color: #554e51; }

@@ -333,3 +333,13 @@
   .glory-brands-filters { grid-template-columns: minmax(0, 1fr); }
   .glory-brands-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.glory-brands-category-band { padding-block: clamp(16px, 2vw, 32px); }
+.glory-brands-category-track { grid-auto-columns: clamp(210px, 22vw, 320px); scrollbar-width: none; }
+.glory-brands-category-track .glory-brand-card-photo { background: #f7f5f2; }
+.glory-brands-category-track .glory-brand-card-copy p { display: none; }
+.glory-brands-category-track .glory-brand-card-photo img { height: 100%; min-height: 0; }
+.glory-brands-category-track .glory-brand-card-photo { grid-template-rows: minmax(0, 1fr); }
+@media (max-width: 700px) {
+  .glory-brands-category-track { grid-auto-columns: clamp(165px, 54vw, 240px); }
+}

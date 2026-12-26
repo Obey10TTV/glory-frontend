@@ -47,6 +47,12 @@ const StorefrontBuilderPage = () => {
   const design = (key, label) => (
     <details className="glory-design" key={key} name="store-design">
       <summary>{label} <span>{layouts[key] || 'classic'}</span></summary>
+      {key === 'story' && <>
+        <label htmlFor="storefront-story">Tell shoppers about your brand</label>
+        <textarea id="storefront-story" maxLength={350} value={story} onChange={event => setStory(event.target.value)}
+          placeholder="How did you start? What makes your products special?" aria-describedby="story-help" />
+        <p id="story-help">{story.length}/350 · Leave out links and contact details.</p>
+      </>}
       <div className={'glory-design-options ' + (key === 'hero' ? 'hero-options' : key === 'story' ? 'story-options' : 'product-options')} role="group" aria-label={label + ' layout'}>
         {['classic', 'editorial', 'bold'].map(option => (
           <button type="button" key={option} aria-pressed={(layouts[key] || 'classic') === option}
@@ -63,7 +69,7 @@ const StorefrontBuilderPage = () => {
           <option value="rise">Rise gently</option>
         </select>
       </label>
-      <a href={key === 'hero' ? '#storefront-preview-title' : '#storefront-' + encodeURIComponent(key)}>See preview</a>
+      {(key !== 'story' || story.trim()) && <a href={key === 'hero' ? '#storefront-preview-title' : '#storefront-' + encodeURIComponent(key)}>See preview</a>}
     </details>
   )
   const [imageEnabled, setImageEnabled] = useState(null)
@@ -215,9 +221,6 @@ const StorefrontBuilderPage = () => {
                   </div>
                 ))}
               </>}
-              <label htmlFor='storefront-story'>Our story (optional)</label>
-              <textarea id='storefront-story' maxLength={350} value={story} onChange={event => setStory(event.target.value)}
-                placeholder='Tell shoppers about your brand. Leave out links and contact details.' />
               {listings.length > 0 && <>
                 <label htmlFor='storefront-picks'>Featured products ({featured.length}/4)</label>
                 <select id='storefront-picks' value='' disabled={featured.length >= 4} onChange={event => setPicks([...picks, event.target.value])}>

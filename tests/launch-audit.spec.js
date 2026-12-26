@@ -1475,6 +1475,9 @@ test('seller can preview and save independent storefront layouts and motion', as
   await page.goto('/seller/storefront-builder', { waitUntil: 'commit' })
   await page.getByText('Hero banner', { exact: false }).first().click({ timeout: 20000 })
   await page.getByRole('group', { name: 'Hero banner layout' }).getByRole('button', { name: 'bold' }).click()
+  await page.locator('summary').filter({ hasText: 'Our story' }).click()
+  await page.locator('#storefront-story').fill('We make small batches in London.')
+  await expect(page.locator('.glory-storefront-story')).toContainText('We make small batches in London.')
   await page.getByLabel('Category rows').selectOption('Haircare')
   await page.getByLabel('Category rows').selectOption('Skincare')
   await page.getByRole('button', { name: 'Move Skincare up' }).click()
@@ -1488,8 +1491,26 @@ test('seller can preview and save independent storefront layouts and motion', as
   const saved = page.waitForRequest(request => request.url().endsWith('/users/seller-profile') && request.method() === 'PUT')
   await page.getByRole('button', { name: 'Save storefront' }).click()
   expect((await saved).postDataJSON()).toMatchObject({
+    storefrontStory: 'We make small batches in London.',
     storefrontCategories: ['Skincare', 'Haircare'],
     storefrontLayouts: { hero: 'bold', Skincare: 'editorial' },
     storefrontMotion: { Skincare: 'rise' }
   })
+})
+
+test('real storefronts replace previews and remain discoverable beyond the first eight', async ({ page }) => {
+  const listings = Array.from({ length: 10 }, (_, i) => ({
+    ...listing, brand: 'Brand ' + i, _id: 'item-' + i, category: i < 5 ? 'Haircare' : 'Skincare',
+    seller: { _id: 'seller-' + i, sellerProfile: { storefrontPublished: true, storeName: 'Brand ' + i } }
+  }))
+  await installMocks(page, { listings })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/brands', { waitUntil: 'commit' })
+  await expect(page.locator('.glory-brands-feature-track .glory-brand-card')).toHaveCount(8, { timeout: 20000 })
+  await expect(page.locator('.glory-brand-preview-card')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Skincare brands' }).locator('article')).toHaveCount(5)
+  await expect(page.locator('#brand-directory article')).toHaveCount(10)
+  await page.getByRole('searchbox', { name: 'Find a brand' }).fill('Brand 9')
+  await expect(page.locator('#brand-directory article')).toHaveCount(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })

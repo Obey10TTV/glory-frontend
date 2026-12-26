@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useId, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { FiArrowLeft, FiArrowRight, FiChevronDown, FiSearch } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
@@ -64,7 +64,7 @@ const collectBrands = (products, market) => {
     const seller = product.seller
     const id = seller?._id || seller
     const name = seller?.sellerProfile?.storeName?.trim() || seller?.sellerProfile?.brandName?.trim()
-    const hasStore = seller?.sellerProfile?.storefrontPublished === true && typeof id === 'string' && id.length > 0 && Boolean(name)
+    const hasStore = !product.catalogueReferenceId && seller?.sellerProfile?.storefrontPublished === true && typeof id === 'string' && id.length > 0 && Boolean(name)
     if (hasStore) addProduct(stores, id, name, sellerStorefrontPath(product, market.code), 'Visit storefront', product)
     if (market.code !== 'NG' && product.brand && (!hasStore || product.brand.toLocaleLowerCase(market.locale) !== name.toLocaleLowerCase(market.locale))) {
       const brand = product.brand.toLocaleLowerCase(market.locale)
@@ -105,7 +105,9 @@ function BrandGrid({ entries, market }) {
   )
 }
 
-function SponsoredBrandCarousel({ children }) {
+function BrandCarousel({ children, title = 'Sponsored storefronts', category }) {
+  const headingId = useId()
+  const label = category ? category + ' brands' : 'sponsored storefront'
   const trackRef = useRef(null)
   const [edges, setEdges] = useState({ previous: false, next: false })
 
@@ -137,27 +139,27 @@ function SponsoredBrandCarousel({ children }) {
 
   return (
     <section
-      className='glory-brands-sponsor-band'
-      aria-labelledby='brands-sponsored-row-title'
+      className={category ? 'glory-brands-category-band' : 'glory-brands-sponsor-band'}
+      aria-labelledby={headingId}
     >
       <div className='glory-brands-section glory-brands-sponsor-heading'>
-        <h2 id='brands-sponsored-row-title'>Sponsored storefronts</h2>
+        <h2 id={headingId}>{title}</h2>
         {(edges.previous || edges.next) && (
           <div className='glory-brands-ad-actions'>
-            <button type='button' onClick={() => scroll(-1)} disabled={!edges.previous} aria-label='Previous sponsored storefront'>
+            <button type='button' onClick={() => scroll(-1)} disabled={!edges.previous} aria-label={'Previous ' + label}>
               <FiArrowLeft size={18} aria-hidden='true' />
             </button>
-            <button type='button' onClick={() => scroll(1)} disabled={!edges.next} aria-label='Next sponsored storefront'>
+            <button type='button' onClick={() => scroll(1)} disabled={!edges.next} aria-label={'Next ' + label}>
               <FiArrowRight size={18} aria-hidden='true' />
             </button>
           </div>
         )}
       </div>
       <div
-        className='glory-brands-ad-track'
+        className={category ? 'glory-brands-ad-track glory-brands-category-track' : 'glory-brands-ad-track'}
         ref={trackRef}
         role='group'
-        aria-labelledby='brands-sponsored-row-title'
+        aria-labelledby={headingId}
         tabIndex={0}
       >
         {children}
@@ -184,6 +186,10 @@ export default function BrandsPage() {
   const featuredSellerIds = new Set(featured.map(campaign => campaign.listing.seller?._id || campaign.listing.seller))
   const featuredStores = stores.filter(store => !featuredSellerIds.has(store.id)).slice(0, Math.max(0, previews.length - featured.length))
   const categories = [...new Set([...stores, ...catalogue].flatMap(store => [...store.categories]))].sort()
+  const categoryRows = categories.map(name => ({
+    name, entries: stores.filter(store => store.categories.has(name))
+  })).filter(row => row.entries.length > 0)
+    .sort((a, b) => b.entries.length - a.entries.length).slice(0, 3)
   const selectedCategory = categories.includes(category) ? category : ''
   const phrase = search.trim().toLocaleLowerCase(market.locale)
   const matchesFilters = store => (
@@ -211,16 +217,22 @@ export default function BrandsPage() {
       <main>
         <section className='glory-brands-feature-section' aria-labelledby='brands-hero-title'>
           <h1 id='brands-hero-title' className='sr-only'>{isNigeria ? 'Shop Nigerian brands' : 'Shop Brands'}</h1>
-          {(!isNigeria || (current && !current.error) || featured.length > 0) && (
+          {((current && !current.error) || featured.length > 0) && (
             <div className='glory-brands-feature-track' role='group' aria-label='Featured storefronts' tabIndex={0}>
               {featured.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} featured />)}
-              {isNigeria && featuredStores.map(store => <BrandCard key={store.id} store={store} featured />)}
-              {(!isNigeria || (!stores.length && !featured.length)) && previews.slice(featured.length).map((brand, index) => (
-                <PreviewBrandCard key={brand.name} brand={brand} index={index + featured.length} />
+              {featuredStores.map(store => <BrandCard key={store.id} store={store} featured />)}
+              {!stores.length && !featured.length && previews.map((brand, index) => (
+                <PreviewBrandCard key={brand.name} brand={brand} index={index} />
               ))}
             </div>
           )}
         </section>
+
+        {categoryRows.map(row => (
+          <BrandCarousel key={market.code + row.name} category={row.name} title={row.name + ' brands'}>
+            {row.entries.map(store => <BrandCard key={store.id} store={store} />)}
+          </BrandCarousel>
+        ))}
 
         <section className='glory-brands-section' id='brand-directory' aria-labelledby='brand-directory-title'>
           <div className='glory-brands-directory-heading'>
@@ -263,9 +275,9 @@ export default function BrandsPage() {
         </section>
 
         {promoted.length > 0 && (
-          <SponsoredBrandCarousel key={market.code}>
+          <BrandCarousel key={market.code}>
             {promoted.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} />)}
-          </SponsoredBrandCarousel>
+          </BrandCarousel>
         )}
 
         <section className='glory-brands-sell'>
