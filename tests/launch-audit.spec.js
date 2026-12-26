@@ -1476,14 +1476,21 @@ test('seller can preview and save independent storefront layouts and motion', as
     ...sellerStatus, storefront: { enabled: true, active: false, currency: 'GBP',
       terms: [{ months: 3, feeMinor: 10000 }, { months: 6, feeMinor: 18000 }, { months: 12, feeMinor: 32000 }] }
   } }))
-  await page.goto('/seller/storefront-builder', { waitUntil: 'commit' })
+  await page.goto('/seller/storefront-builder?campaign=homepage_hero_7&market=GB', { waitUntil: 'commit' })
   await page.getByRole('radio', { name: /6 months/ }).check({ timeout: 20000 })
   await expect(page.getByRole('button', { name: /Save and pay/ })).toContainText('£180.00')
   await expect(page.getByLabel('Publish my storefront on Glory')).toBeDisabled()
-  await page.getByText('Hero banner', { exact: false }).first().click({ timeout: 20000 })
+  await expect(page.getByLabel('Upload hero image')).toBeVisible({ timeout: 20000 })
+  const photo = { name: 'banner.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64') }
+  await page.getByLabel('Upload hero image').setInputFiles(photo)
+  await expect(page.getByAltText('Storefront banner preview')).toHaveAttribute('src', /^blob:/)
+  await expect(page.locator('details[open] select')).toHaveCSS('padding-right', '46px')
+  await expect(page.getByRole('link', { name: 'Continue to campaign setup' })).toHaveCSS('padding-left', '24px')
   await page.getByRole('group', { name: 'Hero banner layout' }).getByRole('button', { name: 'bold' }).click()
   await page.locator('summary').filter({ hasText: 'Our story' }).click()
+  await page.getByLabel('Upload story image').setInputFiles(photo)
   await page.locator('#storefront-story').fill('We make small batches in London.')
+  await expect(page.locator('.glory-storefront-story-image')).toHaveAttribute('src', /^blob:/)
   await expect(page.locator('.glory-storefront-story')).toContainText('We make small batches in London.')
   await page.getByLabel('Category rows').selectOption('Haircare')
   await page.getByLabel('Category rows').selectOption('Skincare')

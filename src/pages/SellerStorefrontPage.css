@@ -133,3 +133,10 @@
 .glory-storefront-banner.layout-bold:not(.has-cover) .glory-storefront-intro { text-align: center; }
 .glory-storefront-banner.layout-bold .glory-storefront-intro :is(h1, h3) { letter-spacing: -.055em; }
 .glory-storefront-banner.layout-editorial .glory-storefront-intro :is(h1, h3) { font-weight: 500; }
+
+.glory-storefront-story-image { display: block; width: min(100%, 540px); aspect-ratio: 4 / 3; object-fit: cover; margin: 0 auto 20px; }
+.glory-storefront-story.layout-editorial:has(img) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.glory-storefront-story.layout-editorial:has(img) h2 { grid-column: 1 / -1; }
+@container (max-width: 670px) {
+  .glory-storefront-story.layout-editorial:has(img) { grid-template-columns: minmax(0, 1fr); }
+}

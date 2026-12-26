@@ -78,7 +78,10 @@ export default function StorefrontSections({ store, items, demo, children, selle
           <section className={'glory-storefront-products glory-storefront-' + key + ' ' + sectionStyle(store, key)}
             id={'storefront-' + key} aria-labelledby={'storefront-' + key + '-title'}>
             <h2 id={'storefront-' + key + '-title'}>{storefrontSections[key]}</h2>
-            {key === 'story' ? <p>{store.story}</p> : (
+            {key === 'story' ? <>
+              {store.storyImageUrl && <img className="glory-storefront-story-image" src={store.storyImageUrl} alt="" loading="lazy" />}
+              <p>{store.story}</p>
+            </> : (
               <ProductRail label={storefrontSections[key]} products={key === 'picks' ? store.featured : items}
                 renderProduct={demo ? sampleCard : undefined} />
             )}

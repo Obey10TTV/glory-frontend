@@ -221,3 +221,37 @@
 .glory-storefront-terms input { accent-color: #98254d; }
 .glory-storefront-terms strong { margin-left: auto; }
 .glory-storefront-terms button { min-height: 46px; border-radius: 6px; padding: 10px; }
+
+.glory-storefront-ad-next a.glory-btn {
+  padding: 14px 24px;
+  min-height: 48px;
+  max-width: 100%;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.35;
+}
+.glory-storefront-ad-next a.glory-btn svg { flex-shrink: 0; }
+.glory-storefront-layout-editor select {
+  appearance: none;
+  min-height: 46px;
+  padding-inline: 14px 46px;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23211c20' stroke-width='1.7' fill='none'/%3E%3C/svg%3E") no-repeat right 16px center;
+  cursor: pointer;
+}
+@media (forced-colors: active) {
+  .glory-storefront-layout-editor select { appearance: auto; background: none; padding-inline-end: 12px; }
+}
+.glory-storefront-image-upload { margin-block: 12px 20px; min-width: 0; }
+.glory-storefront-image-upload label { margin: 0; display: grid; gap: 8px; cursor: pointer; }
+.glory-storefront-image-upload input { min-width: 0; font-size: .875rem; cursor: pointer; }
+.glory-storefront-image-upload input::file-selector-button {
+  padding: 12px 16px;
+  min-height: 44px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  background: white;
+  color: #211c20;
+  cursor: pointer;
+  margin-right: 10px;
+}
+.glory-storefront-image-upload input::file-selector-button:hover { border-color: #98254d; color: #98254d; }
