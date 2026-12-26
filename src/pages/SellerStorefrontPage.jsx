@@ -69,6 +69,18 @@ const SellerStorefrontPage = () => {
     return () => controller.abort()
   }, [sellerId, market.code, page, requestKey, demo])
 
+  const scrollToProducts = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const target = document.getElementById('storefront-products')
+    if (!target) return
+    event.preventDefault()
+    if (window.location.hash !== '#storefront-products') {
+      window.history.pushState(window.history.state, '', '#storefront-products')
+    }
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }
+
   const changePage = number => {
     setParams({ market: market.code, page: String(number) })
   }
@@ -95,14 +107,14 @@ const SellerStorefrontPage = () => {
                 {promotion && <span className='glory-storefront-sponsor-label'>Ad · Premium storefront</span>}
                 <h1>{store.name}</h1>
                 <p>{pagination.total} {pagination.total === 1 ? 'product' : 'products'} · {market.name}</p>
-                <a className='glory-storefront-shop' href='#storefront-products'>Shop products <FiArrowDown aria-hidden='true' /></a>
+                <a className='glory-storefront-shop' href='#storefront-products' onClick={scrollToProducts}>Shop products <FiArrowDown aria-hidden='true' /></a>
                 {promotion?.featuredProductId && <Link className='glory-storefront-featured' to={`/products/${promotion.featuredProductId}`}>View featured product <FiArrowRight aria-hidden='true' /></Link>}
               </div>
               {(promotion || store.imageUrl) && (
                 <div className='glory-storefront-creative'>
-                  {!store.imageUrl && promotion?.mediaType === 'video'
+                  {promotion?.mediaType === 'video'
                     ? <video src={promotion.mediaUrl} controls playsInline muted preload='metadata' aria-label={`${store.name} campaign`} />
-                    : <img src={store.imageUrl || promotion?.mediaUrl} alt='' fetchPriority='high' />}
+                    : <img src={promotion?.mediaUrl || store.imageUrl} alt='' fetchPriority='high' />}
                 </div>
               )}
             </header>

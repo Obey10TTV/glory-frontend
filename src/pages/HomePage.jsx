@@ -225,7 +225,7 @@ const HomePage = () => {
               <img src={isNigeria ? nigeriaEditorial + 'editorial-feature.webp' : '/images/home/fragrance-film-poster.webp'} alt='' loading='lazy' />
               <div>
                 <h2 id='glory-sponsored-title'>Feature your storefront</h2>
-                <p>{isNigeria ? 'Explore the homepage and Shop Brands placements. Paid bookings are currently closed.' : 'Show your brand on the homepage and Shop Brands.'}</p>
+                <p>Show your brand on the homepage and Shop Brands.</p>
                 <Link to={advertisingPath}>Explore advertising <FiArrowRight aria-hidden='true' size={16} /></Link>
               </div>
             </div>

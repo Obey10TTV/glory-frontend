@@ -1448,6 +1448,10 @@ test('Enore opens a one-page preview with section navigation and no purchase act
   } }))
   await page.goto('/storefront/enore', { waitUntil: 'commit' })
   await expect(page.getByRole('heading', { name: 'Enore', exact: true })).toBeVisible({ timeout: 20000 })
+  await page.getByRole('link', { name: 'Shop products', exact: true }).click()
+  await expect(page).toHaveURL(/#storefront-products$/)
+  await expect(page.locator('#storefront-products')).toBeFocused()
+  await expect.poll(() => page.locator('#storefront-products').evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(200)
   await page.getByRole('navigation', { name: 'Store sections' }).getByRole('link', { name: 'Our story' }).click()
   await expect(page).toHaveURL(/#storefront-story$/)
   await expect(page.locator('#storefront-Haircare')).not.toContainText('Body Wash')
@@ -1534,4 +1538,31 @@ test('real storefronts replace previews and remain discoverable beyond the first
   await page.getByRole('searchbox', { name: 'Find a brand' }).fill('Brand 9')
   await expect(page.locator('#brand-directory article')).toHaveCount(1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('regional ad placements show hero videos, sponsored cards and every paid brand', async ({ page }) => {
+  await installMocks(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/marketplace/markets*', route => route.fulfill({ json: { items: [{ code: 'NG' }] } }))
+  await page.route('**/api/promotions/homepage?*', route => {
+    const marketCode = new URL(route.request().url()).searchParams.get('market')
+    const items = ['homepage_hero', 'homepage_hero', 'homepage_video', 'homepage_featured'].map((placement, index) => ({
+      id: String(index), placement, endsAt: '2099-01-01T00:00:00Z',
+      listing: { ...listing, marketCode, seller: { _id: 'seller-' + index, sellerProfile: { storeName: marketCode + ' Studio ' + index } } },
+      creative: index === 3 ? null : { type: 'video', mediaUrl: '/sample.webm', headline: 'Beauty edit' }
+    }))
+    return route.fulfill({ json: { items } })
+  })
+  for (const region of ['gb', 'us', 'ca', 'ng']) {
+    await page.goto('/' + region, { waitUntil: 'commit' })
+    const slides = page.getByRole('navigation', { name: 'Homepage hero slides' })
+    await expect(slides).toContainText(region.toUpperCase() + ' Studio 0', { timeout: 20000 })
+    await slides.getByRole('button', { name: /Studio 0/ }).click()
+    await expect(page.locator('.glory-opening-track video[controls]')).toHaveCount(2)
+    await expect(page.locator('.glory-sponsored-track video[controls]')).toHaveCount(1)
+    await expect(page.locator('.glory-sponsored-track .glory-sponsored-card')).toHaveCount(2)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    await page.getByRole('link', { name: 'Shop Brands', exact: true }).first().click()
+    await expect(page.locator('.glory-brands-feature-track .glory-sponsored-card')).toHaveCount(4)
+  }
 })

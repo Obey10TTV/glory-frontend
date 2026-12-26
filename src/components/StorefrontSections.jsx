@@ -76,7 +76,7 @@ export default function StorefrontSections({ store, items, demo, children, selle
           {key === 'products' && rows.map(row =>
             <CategoryRow key={row.category} row={row} store={store} sellerId={sellerId} demo={demo} />)}
           <section className={'glory-storefront-products glory-storefront-' + key + ' ' + sectionStyle(store, key)}
-            id={'storefront-' + key} aria-labelledby={'storefront-' + key + '-title'}>
+            id={'storefront-' + key} tabIndex={key === 'products' ? -1 : undefined} aria-labelledby={'storefront-' + key + '-title'}>
             <h2 id={'storefront-' + key + '-title'}>{storefrontSections[key]}</h2>
             {key === 'story' ? <>
               {store.storyImageUrl && <img className="glory-storefront-story-image" src={store.storyImageUrl} alt="" loading="lazy" />}

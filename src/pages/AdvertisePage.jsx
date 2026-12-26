@@ -13,8 +13,8 @@ import './AdvertisePage.css'
 
 const groups = [
   { placement: 'homepage_hero', label: 'Homepage hero carousel', copy: 'Run a reviewed image or video as a sponsored slide after the Glory opening image, with a card on Shop Brands.' },
-  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Run a large storefront card in the homepage’s second section and on Shop Brands.' },
-  { placement: 'homepage_video', label: 'Video in the sponsored row', copy: 'Show a storefront card on both pages and let shoppers watch your reviewed video on your storefront.' }
+  { placement: 'homepage_featured', label: 'Sponsored row', copy: 'Run a large product or storefront card in the homepage’s second section and on Shop Brands.' },
+  { placement: 'homepage_video', label: 'Video in the sponsored row', copy: 'Show your video in the sponsored row and on Shop Brands. Shoppers can play it directly on the card.' }
 ]
 
 export default function AdvertisePage() {

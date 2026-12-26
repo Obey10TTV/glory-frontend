@@ -177,8 +177,8 @@ export default function BrandsPage() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const campaigns = useHomepageCampaigns(market.code)
-  const feature = campaigns.find(campaign => campaign.placement === 'homepage_hero' && campaign.creative?.mediaUrl)
-  const paidCards = [...(feature ? [feature] : []), ...campaigns.filter(campaign => campaign.placement !== 'homepage_hero')]
+  const paidCards = [...campaigns.filter(campaign => campaign.placement === 'homepage_hero'),
+    ...campaigns.filter(campaign => campaign.placement !== 'homepage_hero')]
   const previews = isNigeria ? nigeriaBrandPreviews : previewBrands
   const featured = paidCards.slice(0, previews.length)
   const promoted = paidCards.slice(previews.length)

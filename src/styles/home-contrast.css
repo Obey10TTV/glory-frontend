@@ -528,3 +528,14 @@
 
 
 @media (max-width: 640px) { .glory-sponsored-track { grid-auto-columns: clamp(166px, 56vw, 238px); } }
+
+.glory-sponsored-card .glory-sponsored-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #181617;
+}
+.glory-sponsored-card:has(.glory-sponsored-video) > a { height: auto; }
+.glory-sponsored-card .glory-sponsored-video::after { pointer-events: none; }
+.glory-sponsored-video .glory-featured-brand-ad { pointer-events: none; }
