@@ -18,6 +18,7 @@ export const sitePages = {
   '/': page('Independent Beauty Marketplace', 'Discover beauty products and independent sellers across Glory’s local marketplaces.'),
   ...Object.fromEntries(Object.values(ACTIVE_MARKETS).map(market => ['/' + market.slug, homePage(market)])),
   '/products': page('Shop Beauty', 'Shop skincare, makeup, haircare, fragrance and beauty essentials from reviewed independent sellers.'),
+  '/storefront/enore': privatePage('Enore storefront preview', 'Explore a sample Glory storefront.'),
   '/brands-coming-soon': privatePage('Storefront Coming Soon', 'Discover more Glory storefronts as they open.'),
   '/brands': page('Shop Brands', 'Discover independent beauty brands and visit their Glory storefronts.'),
   '/about': page('About Glory', 'Meet Glory, a beauty marketplace for independent sellers and shoppers.'),

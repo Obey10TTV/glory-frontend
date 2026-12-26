@@ -4,7 +4,9 @@ import { FiArrowDown, FiArrowLeft, FiArrowRight } from 'react-icons/fi'
 import { getSellerStorefront } from '../api'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import ProductCard from '../components/ProductCard'
+import StorefrontSections from '../components/StorefrontSections'
+import { getProductReferenceImage } from '../utils/productImage'
+import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { StorefrontSeo } from '../components/Seo'
 import useCampaignClock from '../context/useCampaignClock'
 import { getMarket } from '../data/markets'
@@ -16,7 +18,8 @@ const SellerStorefrontPage = () => {
   const { sellerId } = useParams()
   const [params, setParams] = useSearchParams()
   const { market: activeMarket } = useMarket()
-  const market = activeMarket.code === 'NG' ? activeMarket : getMarket(params.get('market'))
+  const demo = sellerId === 'enore'
+  const market = activeMarket.code === 'NG' || !params.has('market') ? activeMarket : getMarket(params.get('market'))
   const page = Math.min(1000, Math.max(1, Number.parseInt(params.get('page'), 10) || 1))
   const requestKey = `${sellerId}:${market.code}:${page}`
   const [result, setResult] = useState(null)
@@ -28,7 +31,21 @@ const SellerStorefrontPage = () => {
 
   useEffect(() => {
     const controller = new AbortController()
-    getSellerStorefront(sellerId, { market: market.code, page }, controller.signal)
+    const request = demo
+      ? loadMarketCatalogue(market.code, controller.signal).then(products => {
+        const sampleNames = ['Curl Defining Cream', 'Rosemary Mint Hair Growth Oil', 'Jamaican Black Castor Oil', 'Deep Moisture Hair Mask']
+        const items = products.filter(item => item.category === 'Haircare' && sampleNames.includes(item.name) && getProductReferenceImage(item)).slice(0, 4)
+        return { data: {
+          store: {
+            name: 'Enore', theme: 'ivory', imageUrl: '/images/home/uk-haircare-hero.webp',
+            sections: ['picks', 'story', 'products'], featured: items.slice(0, 2),
+            story: 'Our hair edit brings together curl creams, nourishing oils and masks for wash day and the days in between.'
+          },
+          items, pagination: { total: items.length, pages: 1 }
+        } }
+      })
+      : getSellerStorefront(sellerId, { market: market.code, page }, controller.signal)
+    request
       .then(({ data }) => {
         if (!controller.signal.aborted) setResult({ ...data, key: requestKey })
       })
@@ -43,7 +60,7 @@ const SellerStorefrontPage = () => {
         }
       })
     return () => controller.abort()
-  }, [sellerId, market.code, page, requestKey])
+  }, [sellerId, market.code, page, requestKey, demo])
 
   const changePage = number => {
     setParams({ market: market.code, page: String(number) })
@@ -63,10 +80,11 @@ const SellerStorefrontPage = () => {
 
         {store && (
           <>
-            <StorefrontSeo name={store.name} />
+            {!demo && <StorefrontSeo name={store.name} />}
             <header className={`glory-storefront-banner ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}${promotion || store.imageUrl ? ' has-cover' : ''}`}>
               <div className='glory-storefront-intro'>
-                <Link to={'/' + market.slug}><FiArrowLeft aria-hidden='true' /> Glory {market.name}</Link>
+                <Link to='/brands'><FiArrowLeft aria-hidden='true' /> Shop Brands</Link>
+                {demo && <span className='glory-storefront-sponsor-label'>Example storefront · Sample products only</span>}
                 {promotion && <span className='glory-storefront-sponsor-label'>Ad · Premium storefront</span>}
                 <h1>{store.name}</h1>
                 <p>{pagination.total} {pagination.total === 1 ? 'product' : 'products'} · {market.name}</p>
@@ -82,13 +100,7 @@ const SellerStorefrontPage = () => {
               )}
             </header>
 
-            <section className='glory-storefront-products' id='storefront-products' aria-labelledby='storefront-products-title'>
-              <h2 id='storefront-products-title'>Shop {store.name}</h2>
-              {items.length > 0 ? (
-                <div className='glory-storefront-grid'>
-                  {items.map(product => <ProductCard key={product._id} product={product} compact showMarket />)}
-                </div>
-              ) : <p>No products on this page.</p>}
+            <StorefrontSections store={store} items={items} demo={demo}>
               {pagination.pages > 1 && (
                 <nav className='glory-storefront-pagination' aria-label='Storefront product pages'>
                   <button type='button' disabled={page <= 1} onClick={() => changePage(page - 1)}><FiArrowLeft aria-hidden='true' /> Previous</button>
@@ -96,7 +108,7 @@ const SellerStorefrontPage = () => {
                   <button type='button' disabled={page >= pagination.pages} onClick={() => changePage(page + 1)}>Next <FiArrowRight aria-hidden='true' /></button>
                 </nav>
               )}
-            </section>
+            </StorefrontSections>
             <aside className='glory-storefront-support'>
               <div>
                 <h2>Need help with a listing?</h2>

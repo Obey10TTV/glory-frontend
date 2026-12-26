@@ -32,7 +32,8 @@ const nigeriaBrandPreviews = [
 function PreviewBrandCard({ brand, index }) {
   return (
     <article className='glory-brand-preview-card'>
-      <Link to='/brands-coming-soon' aria-label={brand.name + ', ' + brand.product + ', storefront preview, coming soon'}>
+      <Link to={brand.name === 'Enore' ? '/storefront/enore' : '/brands-coming-soon'}
+        aria-label={brand.name === 'Enore' ? 'Enore, example storefront' : brand.name + ', ' + brand.product + ', storefront preview, coming soon'}>
         {brand.photo ? (
           <div className='glory-brand-preview-photo has-portrait'>
             <img src={'/images/home/nigeria/' + brand.photo + '.webp'} width='640' height='800' alt='' loading='lazy' />

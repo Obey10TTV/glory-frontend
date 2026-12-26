@@ -142,3 +142,13 @@
 .glory-storefront-ad-next h2 { font-size: 1.125rem; }
 .glory-storefront-ad-next p { margin-top: 5px; color: #5e5051; }
 .glory-storefront-ad-next .glory-btn { display: inline-flex; align-items: center; gap: 8px; }
+
+.glory-storefront-layout-editor { min-width: 0; }
+.glory-storefront-layout-editor > div { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.glory-storefront-layout-editor span { flex: 1; overflow-wrap: anywhere; }
+.glory-storefront-layout-editor button { min-width: 44px; min-height: 44px; border-radius: 6px; border: 1px solid #ccc; background: white; padding: 6px; }
+.glory-storefront-layout-editor label { display: block; margin: 18px 0 8px; }
+.glory-storefront-layout-editor :is(textarea, select) { width: 100%; padding: 12px; border: 1px solid #bbb; border-radius: 6px; font-size: 16px; }
+.glory-storefront-layout-editor textarea { min-height: 110px; resize: vertical; }
+.glory-storefront-builder-preview .glory-storefront-products { padding: 20px 0; }
+.glory-storefront-builder-preview .glory-storefront-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }

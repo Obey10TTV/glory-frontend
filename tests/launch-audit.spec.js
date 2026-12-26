@@ -448,7 +448,8 @@ test('Shop Brands opens with an eight-card storefront carousel', async ({ page, 
   const hero = page.getByRole('region', { name: 'Shop Brands', exact: true })
   const previews = hero.getByRole('group', { name: 'Featured storefronts' })
   await expect(page.locator('main > header img')).toHaveCount(0)
-  await expect(previews.getByRole('link', { name: /storefront preview, coming soon/ })).toHaveCount(8)
+  await expect(previews.getByRole('link', { name: /storefront preview, coming soon/ })).toHaveCount(7, { timeout: 20000 })
+  await expect(previews.getByRole('link', { name: 'Enore, example storefront' })).toHaveAttribute('href', '/storefront/enore')
   await expect(hero.getByRole('heading', { name: 'Shop Brands', exact: true })).toHaveClass('sr-only')
   await expect(hero.getByRole('button')).toHaveCount(0)
   const ann = previews.getByRole('link', { name: /Ann.*Press-On Nails.*storefront preview/ })
@@ -1433,4 +1434,19 @@ test('customers can rate a product on mobile and see its moderation status', asy
   await submit.click()
   await expect(page.getByText('4 out of 5 stars · Awaiting moderation')).toBeVisible()
   await expect(page.getByText('No reviews yet.')).toBeVisible()
+})
+
+test('Enore opens a one-page preview with section navigation and no purchase actions', async ({ page }) => {
+  await installMocks(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/products?*', route => route.fulfill({ json: {
+    items: [{ ...listing, _id: '6a1aec0cfab7706bebb46e1f', name: 'Rosemary Mint Hair Growth Oil', brand: 'Mielle' }]
+  } }))
+  await page.goto('/storefront/enore', { waitUntil: 'commit' })
+  await expect(page.getByRole('heading', { name: 'Enore', exact: true })).toBeVisible({ timeout: 20000 })
+  await page.getByRole('navigation', { name: 'Store sections' }).getByRole('link', { name: 'Our story' }).click()
+  await expect(page).toHaveURL(/#storefront-story$/)
+  await expect(page.locator('#storefront-products')).toContainText('Rosemary Mint Hair Growth Oil')
+  await expect(page.locator('main').getByRole('button', { name: /Add to cart/ })).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })

@@ -8,7 +8,8 @@ import Navbar from '../components/Navbar'
 import { useUser } from '../context/UserContext'
 import { getMarket } from '../data/markets'
 import { readAdvertisingSelection } from '../utils/advertising'
-import { sellerStorefrontPath, storefrontThemeClass, storefrontThemes } from '../utils/sellerStorefront'
+import StorefrontSections from '../components/StorefrontSections'
+import { sellerStorefrontPath, storefrontThemeClass, storefrontThemes, storefrontSections } from '../utils/sellerStorefront'
 import './SellerStorefrontPage.css'
 import './StorefrontBuilderPage.css'
 
@@ -23,7 +24,18 @@ const StorefrontBuilderPage = () => {
   const [theme, setTheme] = useState(profile.storefrontTheme || 'rose')
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState(null)
-  const [listingCount, setListingCount] = useState(null)
+  const [listings, setListings] = useState([])
+  const [listingsReady, setListingsReady] = useState(false)
+  const [story, setStory] = useState(profile.storefrontStory || '')
+  const [sections, setSections] = useState(profile.storefrontSections?.length ? profile.storefrontSections : Object.keys(storefrontSections))
+  const [picks, setPicks] = useState(profile.storefrontPicks || [])
+  const listingCount = listings.length
+  const featured = picks.map(id => listings.find(item => item._id === id)).filter(Boolean)
+  const move = (index, step) => {
+    const next = [...sections]
+    next.splice(index + step, 0, ...next.splice(index, 1))
+    setSections(next)
+  }
   const [imageEnabled, setImageEnabled] = useState(null)
   const [cover, setCover] = useState(undefined)
   const [uploading, setUploading] = useState(false)
@@ -33,9 +45,10 @@ const StorefrontBuilderPage = () => {
     getMySellerProducts()
       .then(({ data }) => {
         if (active && Array.isArray(data)) {
-          setListingCount(data.filter(listing => listing.approvalStatus === 'approved'
+          setListingsReady(true)
+          setListings(data.filter(listing => !listing.catalogueReferenceId && listing.approvalStatus === 'approved'
             && listing.marketCode === market.code
-            && listing.planVisibilityStatus !== 'paused').length)
+            && listing.planVisibilityStatus !== 'paused'))
         }
       })
       .catch(() => {})
@@ -81,6 +94,8 @@ const StorefrontBuilderPage = () => {
     try {
       const { data } = await updateSellerProfile({
         storeName, storefrontTheme: theme, storefrontPublished: publish,
+        storefrontSections: sections, storefrontStory: story.trim(),
+        ...(listingsReady ? { storefrontPicks: featured.map(item => item._id) } : {}),
         ...(cover !== undefined ? { storefrontImage: cover } : {})
       })
       login(data)
@@ -141,6 +156,30 @@ const StorefrontBuilderPage = () => {
               {bannerUrl && <button className='glory-secondary-button' type='button' onClick={() => setCover(null)}>Remove image</button>}
             </fieldset>
 
+            <fieldset className='glory-storefront-layout-editor' disabled={saving}>
+              <legend>Page sections</legend>
+              {sections.map((key, index) => (
+                <div key={key}>
+                  <span>{storefrontSections[key]}</span>
+                  <button type='button' aria-label={'Move ' + storefrontSections[key] + ' up'} disabled={!index} onClick={() => move(index, -1)}>↑</button>
+                  <button type='button' aria-label={'Move ' + storefrontSections[key] + ' down'} disabled={index === sections.length - 1} onClick={() => move(index, 1)}>↓</button>
+                </div>
+              ))}
+              <label htmlFor='storefront-story'>Our story (optional)</label>
+              <textarea id='storefront-story' maxLength={350} value={story} onChange={event => setStory(event.target.value)}
+                placeholder='Tell shoppers about your brand. Leave out links and contact details.' />
+              {listings.length > 0 && <>
+                <label htmlFor='storefront-picks'>Featured products ({featured.length}/4)</label>
+                <select id='storefront-picks' value='' disabled={featured.length >= 4} onChange={event => setPicks([...picks, event.target.value])}>
+                  <option value='' disabled>Choose a product</option>
+                  {listings.filter(item => !picks.includes(item._id) && item.countInStock > 0).map(item =>
+                    <option key={item._id} value={item._id}>{item.name}</option>)}
+                </select>
+                {featured.map(item => <div key={item._id}><span>{item.name}</span>
+                  <button type='button' onClick={() => setPicks(picks.filter(id => id !== item._id))}>Remove</button>
+                </div>)}
+              </>}
+            </fieldset>
             <label className='glory-storefront-publish'>
               <input type='checkbox' checked={publish} disabled={saving}
                 onChange={event => { setPublish(event.target.checked); setFeedback(null) }} />
@@ -164,6 +203,7 @@ const StorefrontBuilderPage = () => {
               </div>
               {bannerUrl && <div className='glory-storefront-creative'><img src={bannerUrl} alt='Storefront banner preview' /></div>}
             </div>
+            <StorefrontSections store={{ name: previewName, story: story.trim(), sections, featured }} items={listings.slice(0, 4)} demo />
             {listingCount === 0 && <p>A published storefront needs an approved listing before shoppers can visit. <Link to='/seller'>Manage products</Link></p>}
             {listingCount > 0 && <p>{listingCount} {listingCount === 1 ? 'approved product' : 'approved products'} ready for your storefront.</p>}
           </section>

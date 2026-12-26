@@ -1,3 +1,5 @@
+export const storefrontSections = { picks: 'Featured products', story: 'Our story', products: 'All products' }
+
 export const storefrontThemes = [
   { value: 'rose', label: 'Soft rose' },
   { value: 'ivory', label: 'Warm ivory' },
