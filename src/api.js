@@ -57,6 +57,7 @@ API.interceptors.response.use(
   async (error) => {
     const original = error.config
     const canRefreshCsrf = error.response?.status === 403
+      && (error.response.data?.code === 'CSRF_EXPIRED' || error.response.data?.message === 'Security token is missing or expired. Refresh and try again.')
       && original
       && !original._gloryCsrfRetried
       && mutatingMethods.has(String(original.method).toLowerCase())
@@ -94,7 +95,7 @@ API.interceptors.response.use(
 
 export const getApiErrorMessage = (error, fallback) => {
   const response = error.response?.data
-  const message = response?.message || fallback
+  const message = response?.errors?.[0]?.message || response?.message || fallback
   return response?.requestId ? `${message} Reference: ${response.requestId}` : message
 }
 

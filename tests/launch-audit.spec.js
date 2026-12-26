@@ -478,6 +478,24 @@ test('Shop Brands opens with an eight-card storefront carousel', async ({ page, 
   await expect(page).toHaveURL(/\/brands$/)
 })
 
+test('unverified email sign-in requests only one code', async ({ page }) => {
+  await installMocks(page)
+  let requests = 0
+  await page.route('**/api/users/login', route => {
+    requests++
+    return route.fulfill({ status: 403, json: {
+      requiresEmailVerification: true, email: buyer.email, message: 'We sent a new code.'
+    } })
+  })
+  await page.goto('/login', { waitUntil: 'commit' })
+  await page.getByRole('button', { name: 'Continue with Email' }).click({ timeout: 20000 })
+  await page.getByPlaceholder('you@example.com').fill(buyer.email)
+  await page.locator('input[type=password]').fill('StrongPass1!')
+  await page.locator('form button[type=submit]').click()
+  await expect(page.getByText('Email verification required')).toBeVisible()
+  expect(requests).toBe(1)
+})
+
 test('anonymous visitor can follow primary CTAs and reaches OTP-gated seller signup', async ({ page }) => {
   await installMocks(page)
   await page.setViewportSize({ width: 320, height: 568 })

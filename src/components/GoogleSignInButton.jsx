@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { FcGoogle } from 'react-icons/fc'
 import { getAuthOptions } from '../api'
 
 const GOOGLE_SCRIPT_ID = 'glory-google-identity'
@@ -118,21 +117,8 @@ const GoogleSignInButton = ({
     return () => { active = false }
   }, [configuration, text])
 
-  const label = text === 'signup_with' ? 'Sign up with Google' : 'Continue with Google'
   if (configuration.status === 'unavailable') {
-    return (
-      <button
-        type='button'
-        className='glory-google-auth-fallback'
-        disabled={disabled}
-        onClick={() => errorHandlerRef.current?.(
-          'Google sign-in is temporarily unavailable. You can continue securely with email and a one-time verification code.'
-        )}
-      >
-        <FcGoogle size={20} aria-hidden='true' />
-        <span>{label}</span>
-      </button>
-    )
+    return <p role="status">Google sign-in is unavailable. Use your email address instead.</p>
   }
 
   return (

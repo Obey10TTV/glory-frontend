@@ -202,7 +202,7 @@ const RegisterPage = () => {
       if (data?.requiresEmailVerification && data?.email) {
         setPendingVerification({ type: 'email', email: data.email, isSeller: data.isSeller })
       }
-      setError(data?.message || 'Something went wrong')
+      setError(data?.errors?.[0]?.message || data?.message || 'Could not create your account. Try again shortly.')
     } finally {
       setLoading(false)
     }
