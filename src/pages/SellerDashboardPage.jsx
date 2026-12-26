@@ -1881,23 +1881,25 @@ const SellerDashboardPage = ({ onboarding }) => {
             )}
 
             {activeSection === 'settings' && sellerPayments.payouts.setupAvailable && (
-              <section className='glory-dashboard-panel'>
-                <h2>Seller payouts</h2>
+              <section className='glory-dashboard-panel glory-seller-payouts' aria-labelledby='seller-payout-title'>
+                <h2 id='seller-payout-title'>Seller payouts</h2>
                 <p>Stripe Connect · {sellerCurrency} · {sellerPayments.payouts.status === 'active' ? 'Ready' : 'Setup required'}</p>
                 <p>Glory takes {sellerPayments.platformCommissionBps / 100}% of the product subtotal, excluding delivery.</p>
                 {!sellerPayments.directCheckoutEnabled && <p>Set up payouts ahead of buyer checkout.</p>}
                 {!activationReady && <p>Complete seller activation in Listings to set up payouts.</p>}
-                {activationReady && sellerPayments.payouts.status !== 'active' && <button type='button' className='glory-btn' disabled={Boolean(paymentAction)} onClick={async () => {
-                  setPaymentAction('payout')
-                  try {
-                    const { data } = await initializeSellerPayouts()
-                    window.location.assign(data.url)
-                  } catch (err) {
-                    setError(err.response?.data?.message || 'Payout setup could not open.')
-                    setPaymentAction('')
-                  }
-                }}>Set up payouts with Stripe</button>}
-                {activationReady && <button type='button' className='glory-outline-action' onClick={refreshPayoutStatus}>Check payout status</button>}
+                <div className='glory-seller-payout-actions'>
+                  {activationReady && sellerPayments.payouts.status !== 'active' && <button type='button' className='glory-btn' disabled={Boolean(paymentAction)} onClick={async () => {
+                    setPaymentAction('payout')
+                    try {
+                      const { data } = await initializeSellerPayouts()
+                      window.location.assign(data.url)
+                    } catch (err) {
+                      setError(err.response?.data?.message || 'Payout setup could not open.')
+                      setPaymentAction('')
+                    }
+                  }}>Set up payouts with Stripe</button>}
+                  {activationReady && <button type='button' className='glory-outline-action' onClick={refreshPayoutStatus}>Check payout status</button>}
+                </div>
               </section>
             )}
             {activeSection === 'settings' && <section id='seller-store-setup' className='glory-dashboard-panel glory-seller-profile-panel'>
