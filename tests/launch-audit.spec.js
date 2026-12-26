@@ -1481,6 +1481,12 @@ test('seller can preview and save independent storefront layouts and motion', as
   await expect(page.getByRole('button', { name: /Save and pay/ })).toContainText('£180.00')
   await expect(page.getByLabel('Publish my storefront on Glory')).toBeDisabled()
   await expect(page.getByLabel('Upload hero image')).toBeVisible({ timeout: 20000 })
+  for (const theme of ['Black', 'White', 'Cream', 'Sage', 'Gold']) {
+    await page.getByRole('radio', { name: theme, exact: true }).check()
+    await expect(page.locator('.glory-storefront-banner')).toHaveClass(new RegExp('theme-' + theme.toLowerCase()))
+    if (theme === 'Black') await expect(page.locator('.glory-storefront-banner')).toHaveCSS('background-color', 'rgb(23, 23, 23)')
+    if (theme === 'Gold') await expect(page.locator('.glory-storefront-banner')).toHaveCSS('background-color', 'rgb(250, 240, 217)')
+  }
   const photo = { name: 'banner.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64') }
   await page.getByLabel('Upload hero image').setInputFiles(photo)
   await expect.poll(() => page.getByAltText('Storefront banner preview').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
@@ -1505,6 +1511,7 @@ test('seller can preview and save independent storefront layouts and motion', as
   const saved = page.waitForRequest(request => request.url().endsWith('/users/seller-profile') && request.method() === 'PUT')
   await page.getByRole('button', { name: 'Save storefront' }).click()
   expect((await saved).postDataJSON()).toMatchObject({
+    storefrontTheme: 'gold',
     storefrontStory: 'We make small batches in London.',
     storefrontCategories: ['Skincare', 'Haircare'],
     storefrontLayouts: { hero: 'bold', Skincare: 'editorial' },

@@ -1,6 +1,11 @@
 export const storefrontSections = { picks: 'Featured products', story: 'Our story', products: 'All products' }
 
 export const storefrontThemes = [
+  { value: 'gold', label: 'Gold' },
+  { value: 'black', label: 'Black' },
+  { value: 'white', label: 'White' },
+  { value: 'cream', label: 'Cream' },
+  { value: 'sage', label: 'Sage' },
   { value: 'rose', label: 'Soft rose' },
   { value: 'ivory', label: 'Warm ivory' },
   { value: 'plum', label: 'Deep plum' },
