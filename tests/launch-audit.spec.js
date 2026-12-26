@@ -491,6 +491,9 @@ test('anonymous visitor can follow primary CTAs and reaches OTP-gated seller sig
 
   await page.goto('/register')
   await page.getByRole('button', { name: /Sell Start my store/ }).click()
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCSS('color', 'rgb(166, 44, 96)')
+  await expect(page.getByRole('button', { name: 'Next' })).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(page.getByRole('button', { name: 'Next' })).toHaveCSS('background-color', 'rgb(23, 23, 23)')
   await page.getByPlaceholder('e.g. Glow Lab Beauty').fill('New Seller Studio')
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByRole('link', { name: 'Privacy Policy', exact: true })).toHaveAttribute('href', '/privacy')
@@ -498,6 +501,8 @@ test('anonymous visitor can follow primary CTAs and reaches OTP-gated seller sig
   await page.getByPlaceholder('you@example.com').fill('new.seller@example.com')
   await page.getByLabel('Password', { exact: true }).fill('StrongPass1!')
   await page.getByLabel('Confirm password', { exact: true }).fill('StrongPass1!')
+  await page.getByRole('button', { name: 'Create Account' }).hover()
+  await expect(page.getByRole('button', { name: 'Create Account' })).toHaveCSS('background-color', 'rgb(53, 53, 53)')
   await page.getByRole('button', { name: 'Create Account' }).click()
 
   await expect(page.getByText('Email OTP required')).toBeVisible()

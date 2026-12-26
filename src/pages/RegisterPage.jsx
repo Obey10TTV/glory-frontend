@@ -599,12 +599,12 @@ const subtitleStyle = {
   fontFamily: 'inherit',
   fontSize: '20px',
   fontWeight: 700,
-  color: '#24201e',
+  color: '#171717',
   margin: '0 0 20px'
 }
 
 const verificationPanelStyle = {
-  background: '#fafaf9',
+  background: '#fafafa',
   borderRadius: '14px',
   padding: '16px',
   border: '0.5px solid #eee',
