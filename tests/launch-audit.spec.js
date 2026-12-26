@@ -1440,13 +1440,56 @@ test('Enore opens a one-page preview with section navigation and no purchase act
   await installMocks(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.route('**/api/products?*', route => route.fulfill({ json: {
-    items: [{ ...listing, _id: '6a1aec0cfab7706bebb46e1f', name: 'Rosemary Mint Hair Growth Oil', brand: 'Mielle' }]
+    items: [
+      { ...listing, _id: '6a1aec0cfab7706bebb46e1f', name: 'Rosemary Mint Hair Growth Oil', brand: 'Mielle' },
+      { ...listing, _id: '6a1aec0cfab7706bebb46e22', name: 'Curl Defining Cream', brand: 'Cantu' },
+      { ...listing, _id: '6a1aec0cfab7706bebb46e32', name: 'African Black Soap Body Wash', brand: 'Shea Moisture', category: 'Body Liquid' }
+    ]
   } }))
   await page.goto('/storefront/enore', { waitUntil: 'commit' })
   await expect(page.getByRole('heading', { name: 'Enore', exact: true })).toBeVisible({ timeout: 20000 })
   await page.getByRole('navigation', { name: 'Store sections' }).getByRole('link', { name: 'Our story' }).click()
   await expect(page).toHaveURL(/#storefront-story$/)
+  await expect(page.locator('#storefront-Haircare')).not.toContainText('Body Wash')
+  await expect(page.locator('#storefront-Body\\ Liquid')).toContainText('Body Wash')
+  const track = page.locator('#storefront-products .glory-home-product-track')
+  await expect.poll(() => track.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+  await page.locator('#storefront-products').getByRole('button', { name: 'Next products' }).click()
+  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
   await expect(page.locator('#storefront-products')).toContainText('Rosemary Mint Hair Growth Oil')
   await expect(page.locator('main').getByRole('button', { name: /Add to cart/ })).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('seller can preview and save independent storefront layouts and motion', async ({ page }) => {
+  const profile = makeSeller()
+  await installMocks(page, { profile })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/products/mine*', route => route.fulfill({ json: [
+    { ...listing, marketCode: 'GB' },
+    { ...listing, marketCode: 'GB', _id: 'another', category: 'Skincare', name: 'Moisturiser' }
+  ] }))
+  await page.route('**/api/users/seller-profile', route => route.fulfill({ json: {
+    ...profile, sellerProfile: { ...profile.sellerProfile, ...route.request().postDataJSON() }
+  } }))
+  await page.goto('/seller/storefront-builder', { waitUntil: 'commit' })
+  await page.getByText('Hero banner', { exact: false }).first().click({ timeout: 20000 })
+  await page.getByRole('group', { name: 'Hero banner layout' }).getByRole('button', { name: 'bold' }).click()
+  await page.getByLabel('Category rows').selectOption('Haircare')
+  await page.getByLabel('Category rows').selectOption('Skincare')
+  await page.getByRole('button', { name: 'Move Skincare up' }).click()
+  await page.locator('summary').filter({ hasText: 'Skincare' }).click()
+  const options = page.locator('details[open]')
+  await options.getByRole('button', { name: 'editorial' }).click()
+  await options.getByLabel('Motion').selectOption('rise')
+  await expect(page.locator('#storefront-Skincare')).toHaveClass(/layout-editorial motion-rise/)
+  await expect(page.locator('.glory-storefront-banner')).toHaveClass(/layout-bold/)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  const saved = page.waitForRequest(request => request.url().endsWith('/users/seller-profile') && request.method() === 'PUT')
+  await page.getByRole('button', { name: 'Save storefront' }).click()
+  expect((await saved).postDataJSON()).toMatchObject({
+    storefrontCategories: ['Skincare', 'Haircare'],
+    storefrontLayouts: { hero: 'bold', Skincare: 'editorial' },
+    storefrontMotion: { Skincare: 'rise' }
+  })
 })

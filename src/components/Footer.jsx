@@ -95,7 +95,7 @@ const Footer = () => {
         <div className='glory-footer-topline'>
           <div className='glory-footer-brand'>
             <Link to={`/${market.slug}`} className='glory-footer-wordmark' aria-label={`Glory ${market.name} home`}>GLORY.</Link>
-            <p>A global beauty marketplace with local context. Discover independent sellers, ask thoughtful questions and arrange every purchase with care.</p>
+            <p>Discover beauty and jewellery from independent brands. For help with a listing or an order, contact Glory support.</p>
             <div className='glory-footer-market'>
               <MarketFlag market={market} size={27} />
               <span>{market.name} marketplace<br />Prices in {market.currency} - {market.deliveryCopy}</span>

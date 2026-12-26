@@ -11,7 +11,7 @@ import { StorefrontSeo } from '../components/Seo'
 import useCampaignClock from '../context/useCampaignClock'
 import { getMarket } from '../data/markets'
 import { useMarket } from '../context/MarketContext'
-import { storefrontThemeClass } from '../utils/sellerStorefront'
+import { sectionStyle, storefrontThemeClass } from '../utils/sellerStorefront'
 import './SellerStorefrontPage.css'
 
 const SellerStorefrontPage = () => {
@@ -33,13 +33,18 @@ const SellerStorefrontPage = () => {
     const controller = new AbortController()
     const request = demo
       ? loadMarketCatalogue(market.code, controller.signal).then(products => {
-        const sampleNames = ['Curl Defining Cream', 'Rosemary Mint Hair Growth Oil', 'Jamaican Black Castor Oil', 'Deep Moisture Hair Mask']
-        const items = products.filter(item => item.category === 'Haircare' && sampleNames.includes(item.name) && getProductReferenceImage(item)).slice(0, 4)
+        const sampleNames = ['Curl Defining Cream', 'Rosemary Mint Hair Growth Oil', 'Jamaican Black Castor Oil', 'Deep Moisture Hair Mask', 'African Black Soap Body Wash']
+        const items = products.filter(item => sampleNames.includes(item.name) && getProductReferenceImage(item))
         return { data: {
           store: {
             name: 'Enore', theme: 'ivory', imageUrl: '/images/home/uk-haircare-hero.webp',
+            motion: { hero: 'fade', picks: 'rise' },
+            layouts: { hero: 'editorial', story: 'bold', picks: 'editorial', Haircare: 'bold' },
+            rows: [...new Set(items.map(item => item.category))].map(category => ({
+              category, items: items.filter(item => item.category === category)
+            })),
             sections: ['picks', 'story', 'products'], featured: items.slice(0, 2),
-            story: 'Our hair edit brings together curl creams, nourishing oils and masks for wash day and the days in between.'
+            story: 'We started with wash day. A curl cream, a few drops of oil and a little time to yourself. Our body care edit brings that same ritual to the rest of your routine.'
           },
           items, pagination: { total: items.length, pages: 1 }
         } }
@@ -81,7 +86,7 @@ const SellerStorefrontPage = () => {
         {store && (
           <>
             {!demo && <StorefrontSeo name={store.name} />}
-            <header className={`glory-storefront-banner ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}${promotion || store.imageUrl ? ' has-cover' : ''}`}>
+            <header className={`glory-storefront-banner ${sectionStyle(store, 'hero')} ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}${promotion || store.imageUrl ? ' has-cover' : ''}`}>
               <div className='glory-storefront-intro'>
                 <Link to='/brands'><FiArrowLeft aria-hidden='true' /> Shop Brands</Link>
                 {demo && <span className='glory-storefront-sponsor-label'>Example storefront · Sample products only</span>}
@@ -100,7 +105,7 @@ const SellerStorefrontPage = () => {
               )}
             </header>
 
-            <StorefrontSections store={store} items={items} demo={demo}>
+            <StorefrontSections key={requestKey} sellerId={sellerId} store={store} items={items} demo={demo}>
               {pagination.pages > 1 && (
                 <nav className='glory-storefront-pagination' aria-label='Storefront product pages'>
                   <button type='button' disabled={page <= 1} onClick={() => changePage(page - 1)}><FiArrowLeft aria-hidden='true' /> Previous</button>

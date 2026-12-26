@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import { getSellerOrders, updateSellerOrderStatus } from '../api'
 import { formatCurrency } from '../utils/currency'
@@ -41,6 +42,7 @@ export default function SellerOrders({ marketCode }) {
         const canShip = ['Processing', 'Shipped'].includes(order.status) && order.refundStatus === 'None'
         return (
           <article key={order._id} className='glory-nigeria-order'>
+            <Link to="/contact">Contact Glory support about this order</Link>
             <h3>Order {order._id.slice(-8)} · {order.status}</h3>
             <p>{formatCurrency(order.totalPrice, order.currency)} · Paid through {order.paymentMethod}</p>
             {canShip && <p>{address.fullName} · {address.address}, {address.city}, {address.state} {address.postalCode}</p>}
@@ -49,7 +51,7 @@ export default function SellerOrders({ marketCode }) {
                 <p>{item.name} × {item.quantity} · {item.fulfillmentStatus} {item.trackingNumber}</p>
                 {canShip && item.fulfillmentStatus === 'Processing' && (
                   <form onSubmit={event => dispatch(event, order, item)}>
-                    <label>Tracking number<input className='glory-input' name='tracking' minLength={3} maxLength={120} required /></label>
+                    <label>Tracking number<input className='glory-input' name='tracking' minLength={3} maxLength={64} pattern="[a-zA-Z0-9-]{3,64}" title="Use letters, digits or hyphens" required /></label>
                     <button className='glory-btn' disabled={busy}>Mark as shipped</button>
                   </form>
                 )}

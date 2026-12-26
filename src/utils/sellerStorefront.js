@@ -14,3 +14,6 @@ export const sellerStorefrontPath = (listing, fallbackMarket) => {
   const market = listing.marketCode || fallbackMarket || 'GB'
   return `/storefront/${encodeURIComponent(sellerId)}?market=${encodeURIComponent(market)}`
 }
+
+export const sectionStyle = (store, key) =>
+  'layout-' + (store.layouts?.[key] || 'classic') + ' motion-' + (store.motion?.[key] || 'none')

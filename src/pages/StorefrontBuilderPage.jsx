@@ -9,7 +9,7 @@ import { useUser } from '../context/UserContext'
 import { getMarket } from '../data/markets'
 import { readAdvertisingSelection } from '../utils/advertising'
 import StorefrontSections from '../components/StorefrontSections'
-import { sellerStorefrontPath, storefrontThemeClass, storefrontThemes, storefrontSections } from '../utils/sellerStorefront'
+import { sectionStyle, sellerStorefrontPath, storefrontThemeClass, storefrontThemes, storefrontSections } from '../utils/sellerStorefront'
 import './SellerStorefrontPage.css'
 import './StorefrontBuilderPage.css'
 
@@ -29,13 +29,43 @@ const StorefrontBuilderPage = () => {
   const [story, setStory] = useState(profile.storefrontStory || '')
   const [sections, setSections] = useState(profile.storefrontSections?.length ? profile.storefrontSections : Object.keys(storefrontSections))
   const [picks, setPicks] = useState(profile.storefrontPicks || [])
+  const [categories, setCategories] = useState(profile.storefrontCategories || [])
+  const [layouts, setLayouts] = useState(profile.storefrontLayouts || {})
+  const [motion, setMotion] = useState(profile.storefrontMotion || {})
+  const available = [...new Set(listings.map(item => item.category))]
+  const rows = categories.map(category => ({
+    category, items: listings.filter(item => item.category === category)
+  })).filter(row => row.items.length)
   const listingCount = listings.length
   const featured = picks.map(id => listings.find(item => item._id === id)).filter(Boolean)
-  const move = (index, step) => {
-    const next = [...sections]
+  const move = (index, step, list = sections, update = setSections) => {
+    const next = [...list]
     next.splice(index + step, 0, ...next.splice(index, 1))
-    setSections(next)
+    update(next)
   }
+
+  const design = (key, label) => (
+    <details className="glory-design" key={key} name="store-design">
+      <summary>{label} <span>{layouts[key] || 'classic'}</span></summary>
+      <div className={'glory-design-options ' + (key === 'hero' ? 'hero-options' : key === 'story' ? 'story-options' : 'product-options')} role="group" aria-label={label + ' layout'}>
+        {['classic', 'editorial', 'bold'].map(option => (
+          <button type="button" key={option} aria-pressed={(layouts[key] || 'classic') === option}
+            onClick={() => setLayouts({ ...layouts, [key]: option })}>
+            <span aria-hidden="true" className={'glory-design-sketch sketch-' + option} />
+            {option}
+          </button>
+        ))}
+      </div>
+      <label>Motion
+        <select value={motion[key] || 'none'} onChange={event => setMotion({ ...motion, [key]: event.target.value })}>
+          <option value="none">None</option>
+          <option value="fade">Fade in</option>
+          <option value="rise">Rise gently</option>
+        </select>
+      </label>
+      <a href={key === 'hero' ? '#storefront-preview-title' : '#storefront-' + encodeURIComponent(key)}>See preview</a>
+    </details>
+  )
   const [imageEnabled, setImageEnabled] = useState(null)
   const [cover, setCover] = useState(undefined)
   const [uploading, setUploading] = useState(false)
@@ -47,13 +77,13 @@ const StorefrontBuilderPage = () => {
         if (active && Array.isArray(data)) {
           setListingsReady(true)
           setListings(data.filter(listing => !listing.catalogueReferenceId && listing.approvalStatus === 'approved'
-            && listing.marketCode === market.code
+            && (listing.seller?._id || listing.seller) === user._id && listing.marketCode === market.code
             && listing.planVisibilityStatus !== 'paused'))
         }
       })
       .catch(() => {})
     return () => { active = false }
-  }, [market.code])
+  }, [market.code, user._id])
 
   useEffect(() => {
     let active = true
@@ -94,8 +124,9 @@ const StorefrontBuilderPage = () => {
     try {
       const { data } = await updateSellerProfile({
         storeName, storefrontTheme: theme, storefrontPublished: publish,
+        storefrontLayouts: layouts, storefrontMotion: motion,
         storefrontSections: sections, storefrontStory: story.trim(),
-        ...(listingsReady ? { storefrontPicks: featured.map(item => item._id) } : {}),
+        ...(listingsReady ? { storefrontCategories: categories, storefrontPicks: featured.map(item => item._id) } : {}),
         ...(cover !== undefined ? { storefrontImage: cover } : {})
       })
       login(data)
@@ -158,13 +189,32 @@ const StorefrontBuilderPage = () => {
 
             <fieldset className='glory-storefront-layout-editor' disabled={saving}>
               <legend>Page sections</legend>
+              {design('hero', 'Hero banner')}
               {sections.map((key, index) => (
                 <div key={key}>
-                  <span>{storefrontSections[key]}</span>
+                  {design(key, storefrontSections[key])}
                   <button type='button' aria-label={'Move ' + storefrontSections[key] + ' up'} disabled={!index} onClick={() => move(index, -1)}>↑</button>
                   <button type='button' aria-label={'Move ' + storefrontSections[key] + ' down'} disabled={index === sections.length - 1} onClick={() => move(index, 1)}>↓</button>
                 </div>
               ))}
+              {listings.length > 0 && <>
+                <label htmlFor="storefront-category">Category rows</label>
+                <select id="storefront-category" value="" disabled={available.every(item => categories.includes(item))}
+                  onChange={event => setCategories([...categories, event.target.value])}>
+                  <option value="" disabled>Add a category</option>
+                  {available.filter(item => !categories.includes(item)).map(item => <option key={item}>{item}</option>)}
+                </select>
+                {categories.map((category, index) => (
+                  <div key={category}>
+                    {design(category, category)}
+                    <button type="button" aria-label={'Move ' + category + ' up'} disabled={!index}
+                      onClick={() => move(index, -1, categories, setCategories)}>↑</button>
+                    <button type="button" aria-label={'Move ' + category + ' down'} disabled={index === categories.length - 1}
+                      onClick={() => move(index, 1, categories, setCategories)}>↓</button>
+                    <button type="button" aria-label={'Remove ' + category} onClick={() => setCategories(categories.filter(item => item !== category))}>×</button>
+                  </div>
+                ))}
+              </>}
               <label htmlFor='storefront-story'>Our story (optional)</label>
               <textarea id='storefront-story' maxLength={350} value={story} onChange={event => setStory(event.target.value)}
                 placeholder='Tell shoppers about your brand. Leave out links and contact details.' />
@@ -194,16 +244,17 @@ const StorefrontBuilderPage = () => {
           <section className='glory-storefront-builder-preview' aria-labelledby='storefront-preview-title'>
             <div className='glory-storefront-builder-preview-top'>
               <h2 id='storefront-preview-title'>Storefront preview</h2>
+              <a href='#storefront-name'>Edit</a>
               {profile.storefrontPublished && listingCount > 0 && <Link to={storefront}>View live storefront <FiArrowUpRight aria-hidden='true' /></Link>}
             </div>
-            <div className={`glory-storefront-banner ${storefrontThemeClass(theme)}${bannerUrl ? ' has-cover' : ''}`}>
+            <div className={`glory-storefront-banner ${sectionStyle({ layouts, motion }, 'hero')} ${storefrontThemeClass(theme)}${bannerUrl ? ' has-cover' : ''}`}>
               <div className='glory-storefront-intro'>
                 <h3>{previewName}</h3>
                 <p>{market.name}</p>
               </div>
               {bannerUrl && <div className='glory-storefront-creative'><img src={bannerUrl} alt='Storefront banner preview' /></div>}
             </div>
-            <StorefrontSections store={{ name: previewName, story: story.trim(), sections, featured }} items={listings.slice(0, 4)} demo />
+            <StorefrontSections store={{ name: previewName, story: story.trim(), sections, featured, rows, layouts, motion }} items={listings} demo />
             {listingCount === 0 && <p>A published storefront needs an approved listing before shoppers can visit. <Link to='/seller'>Manage products</Link></p>}
             {listingCount > 0 && <p>{listingCount} {listingCount === 1 ? 'approved product' : 'approved products'} ready for your storefront.</p>}
           </section>
