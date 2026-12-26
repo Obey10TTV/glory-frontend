@@ -197,6 +197,8 @@ export const replaceCampaignCreative = (id, data) => API.put(`/promotions/${enco
 // REGIONAL MARKETPLACE
 export const getMarketplaceMarkets = (signal) => API.get('/marketplace/markets', { signal })
 export const getMarketplaceConfig = (market) => API.get('/marketplace/config', { params: { market } })
+export const checkoutStorefront = data => API.post('/marketplace/storefront/checkout', data)
+export const verifyStorefront = reference => API.post('/marketplace/storefront/verify', { reference })
 export const getMarketplaceSellerStatus = () => API.get('/marketplace/seller/status')
 
 // SKIN GUIDE

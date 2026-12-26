@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { FiArrowLeft, FiArrowUpRight } from 'react-icons/fi'
-import { getMarketplaceSellerStatus, getMySellerProducts, updateSellerProfile, uploadSellerBanner } from '../api'
+import { checkoutStorefront, verifyStorefront, getMarketplaceSellerStatus, getMySellerProducts, updateSellerProfile, uploadSellerBanner } from '../api'
+import { formatMinorCurrency } from '../utils/currency'
 import Footer from '../components/Footer'
 import Message from '../components/Message'
 import Navbar from '../components/Navbar'
@@ -15,7 +16,8 @@ import './StorefrontBuilderPage.css'
 
 const StorefrontBuilderPage = () => {
   const { user, login } = useUser()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const reference = params.get('storefrontPayment')
   const advertisingSelection = readAdvertisingSelection(params)
   const profile = user.sellerProfile || {}
   const market = getMarket(profile.marketCode)
@@ -73,6 +75,11 @@ const StorefrontBuilderPage = () => {
     </details>
   )
   const [imageEnabled, setImageEnabled] = useState(null)
+  const [billing, setBilling] = useState(null)
+  const [term, setTerm] = useState(3)
+  const [checking, setChecking] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [paymentMessage, setPaymentMessage] = useState(params.has('storefrontCancelled') ? 'Checkout cancelled. Your design is saved.' : '')
   const [cover, setCover] = useState(undefined)
   const [uploading, setUploading] = useState(false)
 
@@ -93,11 +100,34 @@ const StorefrontBuilderPage = () => {
 
   useEffect(() => {
     let active = true
-    getMarketplaceSellerStatus()
-      .then(({ data }) => { if (active) setImageEnabled(data.storefrontImageEnabled === true) })
-      .catch(() => { if (active) setImageEnabled(false) })
+    const refresh = async () => {
+      setChecking(true)
+      try {
+        if (reference) {
+          await verifyStorefront(reference)
+          if (!active) return
+          setPaymentMessage('Payment confirmed. Choose Publish and save to make your storefront visible.')
+        }
+        const { data } = await getMarketplaceSellerStatus()
+        if (!active) return
+        setBilling(data.storefront)
+        setImageEnabled(data.storefrontImageEnabled === true)
+        if (reference) {
+          const next = new URLSearchParams(params)
+          next.delete('storefrontPayment')
+          next.delete('reference')
+          next.delete('trxref')
+          setParams(next, { replace: true })
+        }
+      } catch (err) {
+        if (active) setPaymentMessage(err.response?.data?.message || 'Could not check your storefront. Try again.')
+      } finally {
+        if (active) setChecking(false)
+      }
+    }
+    refresh()
     return () => { active = false }
-  }, [market.code])
+  }, [market.code, reference, attempt])
 
   const uploadCover = async event => {
     const file = event.target.files?.[0]
@@ -117,7 +147,7 @@ const StorefrontBuilderPage = () => {
     }
   }
 
-  const saveStorefront = async (event) => {
+  const saveStorefront = async (event, buying = false) => {
     event.preventDefault()
     const storeName = name.trim()
     if (storeName.length < 2) {
@@ -129,7 +159,7 @@ const StorefrontBuilderPage = () => {
     setFeedback(null)
     try {
       const { data } = await updateSellerProfile({
-        storeName, storefrontTheme: theme, storefrontPublished: publish,
+        storeName, storefrontTheme: theme, storefrontPublished: Boolean(publish && billing?.active),
         storefrontLayouts: layouts, storefrontMotion: motion,
         storefrontSections: sections, storefrontStory: story.trim(),
         ...(listingsReady ? { storefrontCategories: categories, storefrontPicks: featured.map(item => item._id) } : {}),
@@ -138,6 +168,11 @@ const StorefrontBuilderPage = () => {
       login(data)
       setCover(undefined)
       setName(data.sellerProfile.storeName)
+      if (buying) {
+        const result = await checkoutStorefront({ marketCode: market.code, months: term })
+        window.location.assign(result.data.url)
+        return
+      }
       const isPublished = data.sellerProfile.storefrontPublished === true
       setPublish(isPublished)
       setFeedback({ type: 'success', text: isPublished ? 'Storefront publication saved.' : 'Storefront saved. Public directory listing is off.' })
@@ -188,7 +223,7 @@ const StorefrontBuilderPage = () => {
                   <span>{bannerUrl ? 'Replace banner image' : 'Upload banner image'}</span>
                   <input type='file' accept='image/jpeg,image/png,image/webp' onChange={uploadCover} />
                 </label>
-              ) : <p>A paid seller plan or a booked ad unlocks banner uploads.</p>}
+              ) : <p>Choose a storefront term to upload your banner.</p>}
               {uploading && <p role='status'>Uploading banner…</p>}
               {bannerUrl && <button className='glory-secondary-button' type='button' onClick={() => setCover(null)}>Remove image</button>}
             </fieldset>
@@ -233,12 +268,35 @@ const StorefrontBuilderPage = () => {
                 </div>)}
               </>}
             </fieldset>
+            <fieldset className="glory-storefront-terms" disabled={saving || uploading || checking}>
+              <legend>Storefront access</legend>
+              {billing?.expiresAt && <p>{billing.active ? 'Active until' : 'Expired on'} {new Date(billing.expiresAt).toLocaleDateString(market.locale, { dateStyle: 'long' })}</p>}
+              {billing && <>
+                <p>One payment. Renew manually. Ads cost extra.</p>
+                {billing.terms.map(option => <label key={option.months}>
+                  <input type="radio" name="term" checked={term === option.months} onChange={() => setTerm(option.months)} />
+                  <span>{option.months === 12 ? '1 year' : option.months + ' months'}</span>
+                  <strong>{formatMinorCurrency(option.feeMinor, billing.currency)}</strong>
+                </label>)}
+                {!billing.enabled && <p>Checkout is currently unavailable in {market.name}.</p>}
+                <button className="glory-btn" type="button" disabled={!billing.enabled || Boolean(reference)}
+                  onClick={event => {
+                    const form = event.currentTarget.form
+                    if (form.reportValidity()) saveStorefront(event, true)
+                  }}>
+                  {billing.active ? 'Renew storefront' : 'Save and pay'} · {formatMinorCurrency(billing.terms.find(item => item.months === term).feeMinor, billing.currency)}
+                </button>
+              </>}
+              {checking && <p role="status">Checking storefront access…</p>}
+              {paymentMessage && <p role="status">{paymentMessage}</p>}
+              {!checking && (reference || !billing) && <button type="button" onClick={() => setAttempt(attempt + 1)}>Check again</button>}
+            </fieldset>
             <label className='glory-storefront-publish'>
-              <input type='checkbox' checked={publish} disabled={saving}
+              <input type='checkbox' checked={Boolean(publish && billing?.active)} disabled={saving || !billing?.active}
                 onChange={event => { setPublish(event.target.checked); setFeedback(null) }} />
               <span>Publish my storefront on Glory</span>
             </label>
-            <p className='glory-storefront-publish-help'>Your seller dashboard is available with or without a public storefront. Active ads keep your storefront visible until they end.</p>
+            <p className='glory-storefront-publish-help'>Your products remain searchable after your storefront expires. Your design stays saved.</p>
 
             {feedback && <Message type={feedback.type} text={feedback.text} />}
             <button className='glory-btn' type='submit' disabled={saving || uploading}>{saving ? 'Saving…' : 'Save storefront'}</button>
@@ -248,7 +306,7 @@ const StorefrontBuilderPage = () => {
             <div className='glory-storefront-builder-preview-top'>
               <h2 id='storefront-preview-title'>Storefront preview</h2>
               <a href='#storefront-name'>Edit</a>
-              {profile.storefrontPublished && listingCount > 0 && <Link to={storefront}>View live storefront <FiArrowUpRight aria-hidden='true' /></Link>}
+              {billing?.active && profile.storefrontPublished && listingCount > 0 && <Link to={storefront}>View live storefront <FiArrowUpRight aria-hidden='true' /></Link>}
             </div>
             <div className={`glory-storefront-banner ${sectionStyle({ layouts, motion }, 'hero')} ${storefrontThemeClass(theme)}${bannerUrl ? ' has-cover' : ''}`}>
               <div className='glory-storefront-intro'>

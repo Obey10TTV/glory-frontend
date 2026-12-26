@@ -8,10 +8,14 @@ export const storefrontThemes = [
 
 export const storefrontThemeClass = (value) => `theme-${storefrontThemes.some(theme => theme.value === value) ? value : 'rose'}`
 
+export const activeStorefront = (profile, market, now = Date.now()) =>
+  profile?.storefrontMarket === market && Date.parse(profile.storefrontExpiresAt) > now
+
 export const sellerStorefrontPath = (listing, fallbackMarket) => {
   const sellerId = listing.seller?._id || listing.seller
   if (typeof sellerId !== 'string') return `/products/${listing._id}`
   const market = listing.marketCode || fallbackMarket || 'GB'
+  if (listing.seller?.sellerProfile && !activeStorefront(listing.seller.sellerProfile, market)) return '/products/' + listing._id
   return `/storefront/${encodeURIComponent(sellerId)}?market=${encodeURIComponent(market)}`
 }
 

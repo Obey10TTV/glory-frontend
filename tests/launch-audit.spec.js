@@ -1472,7 +1472,14 @@ test('seller can preview and save independent storefront layouts and motion', as
   await page.route('**/api/users/seller-profile', route => route.fulfill({ json: {
     ...profile, sellerProfile: { ...profile.sellerProfile, ...route.request().postDataJSON() }
   } }))
+  await page.route('**/api/marketplace/seller/status', route => route.fulfill({ json: {
+    ...sellerStatus, storefront: { enabled: true, active: false, currency: 'GBP',
+      terms: [{ months: 3, feeMinor: 10000 }, { months: 6, feeMinor: 18000 }, { months: 12, feeMinor: 32000 }] }
+  } }))
   await page.goto('/seller/storefront-builder', { waitUntil: 'commit' })
+  await page.getByRole('radio', { name: /6 months/ }).check({ timeout: 20000 })
+  await expect(page.getByRole('button', { name: /Save and pay/ })).toContainText('£180.00')
+  await expect(page.getByLabel('Publish my storefront on Glory')).toBeDisabled()
   await page.getByText('Hero banner', { exact: false }).first().click({ timeout: 20000 })
   await page.getByRole('group', { name: 'Hero banner layout' }).getByRole('button', { name: 'bold' }).click()
   await page.locator('summary').filter({ hasText: 'Our story' }).click()
@@ -1501,7 +1508,7 @@ test('seller can preview and save independent storefront layouts and motion', as
 test('real storefronts replace previews and remain discoverable beyond the first eight', async ({ page }) => {
   const listings = Array.from({ length: 10 }, (_, i) => ({
     ...listing, brand: 'Brand ' + i, _id: 'item-' + i, category: i < 5 ? 'Haircare' : 'Skincare',
-    seller: { _id: 'seller-' + i, sellerProfile: { storefrontPublished: true, storeName: 'Brand ' + i } }
+    seller: { _id: 'seller-' + i, sellerProfile: { storefrontPublished: true, storefrontMarket: 'GB', storefrontExpiresAt: '2099-01-01', storeName: 'Brand ' + i } }
   }))
   await installMocks(page, { listings })
   await page.setViewportSize({ width: 390, height: 844 })

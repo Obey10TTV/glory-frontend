@@ -8,7 +8,8 @@ import { useMarket } from '../context/MarketContext'
 import useHomepageCampaigns from '../context/useHomepageCampaigns'
 import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { getProductCardImageUrls } from '../utils/productImage'
-import { sellerStorefrontPath } from '../utils/sellerStorefront'
+import useCampaignClock from '../context/useCampaignClock'
+import { activeStorefront, sellerStorefrontPath } from '../utils/sellerStorefront'
 import './BrandsPage.css'
 
 const previewBrands = [
@@ -46,7 +47,7 @@ function PreviewBrandCard({ brand, index }) {
   )
 }
 
-const collectBrands = (products, market) => {
+const collectBrands = (products, market, now) => {
   const stores = new Map()
   const catalogue = new Map()
   const addProduct = (entries, key, name, href, action, product) => {
@@ -64,7 +65,7 @@ const collectBrands = (products, market) => {
     const seller = product.seller
     const id = seller?._id || seller
     const name = seller?.sellerProfile?.storeName?.trim() || seller?.sellerProfile?.brandName?.trim()
-    const hasStore = !product.catalogueReferenceId && seller?.sellerProfile?.storefrontPublished === true && typeof id === 'string' && id.length > 0 && Boolean(name)
+    const hasStore = activeStorefront(seller?.sellerProfile, market.code, now) && !product.catalogueReferenceId && seller?.sellerProfile?.storefrontPublished === true && typeof id === 'string' && id.length > 0 && Boolean(name)
     if (hasStore) addProduct(stores, id, name, sellerStorefrontPath(product, market.code), 'Visit storefront', product)
     if (market.code !== 'NG' && product.brand && (!hasStore || product.brand.toLocaleLowerCase(market.locale) !== name.toLocaleLowerCase(market.locale))) {
       const brand = product.brand.toLocaleLowerCase(market.locale)
@@ -182,7 +183,11 @@ export default function BrandsPage() {
   const featured = paidCards.slice(0, previews.length)
   const promoted = paidCards.slice(previews.length)
   const current = result?.marketCode === market.code ? result : null
-  const { stores, catalogue } = useMemo(() => collectBrands(current?.items || [], market), [current, market])
+  const now = useCampaignClock(current?.items?.reduce((next, product) => {
+    const time = Date.parse(product.seller?.sellerProfile?.storefrontExpiresAt)
+    return time > Date.now() && time < next ? time : next
+  }, Infinity))
+  const { stores, catalogue } = useMemo(() => collectBrands(current?.items || [], market, now), [current, market, now])
   const featuredSellerIds = new Set(featured.map(campaign => campaign.listing.seller?._id || campaign.listing.seller))
   const featuredStores = stores.filter(store => !featuredSellerIds.has(store.id)).slice(0, Math.max(0, previews.length - featured.length))
   const categories = [...new Set([...stores, ...catalogue].flatMap(store => [...store.categories]))].sort()

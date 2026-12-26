@@ -94,3 +94,7 @@
 @media (max-width: 740px) {
   .glory-advertise-placement-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.glory-storefront-prices { display: flex; flex-wrap: wrap; gap: 24px 6vw; margin-block: 18px; }
+.glory-storefront-prices > div { display: grid; gap: 6px; }
+.glory-storefront-prices strong { font-size: clamp(1.25rem, 2.2vw, 1.9rem); }

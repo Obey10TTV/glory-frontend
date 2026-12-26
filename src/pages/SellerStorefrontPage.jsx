@@ -26,7 +26,9 @@ const SellerStorefrontPage = () => {
   const current = result?.key === requestKey ? result : null
   const { store, items, pagination, error } = current || {}
   const expiresAt = Date.parse(store?.promotion?.endsAt)
-  const now = useCampaignClock(expiresAt)
+  const storeExpiry = Date.parse(store?.expiresAt)
+  const now = useCampaignClock(Math.min(expiresAt || Infinity, storeExpiry || Infinity))
+  const expired = storeExpiry <= now
   const promotion = !store?.promotion?.endsAt || expiresAt > now ? store?.promotion : null
 
   useEffect(() => {
@@ -76,14 +78,14 @@ const SellerStorefrontPage = () => {
       <Navbar />
       <main>
         {!current && <p className='glory-storefront-feedback' role='status'>Loading storefront…</p>}
-        {error && (
+        {(error || expired) && (
           <div className='glory-storefront-feedback'>
-            <p role='alert'>{error}</p>
+            <p role='alert'>{error || 'This storefront is no longer open.'}</p>
             <Link to={'/' + market.slug}>Browse Glory {market.name}</Link>
           </div>
         )}
 
-        {store && (
+        {store && !expired && (
           <>
             {!demo && <StorefrontSeo name={store.name} />}
             <header className={`glory-storefront-banner ${sectionStyle(store, 'hero')} ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}${promotion || store.imageUrl ? ' has-cover' : ''}`}>

@@ -48,11 +48,23 @@ export default function AdvertisePage() {
         <header className='glory-editorial-split'>
           <div className='glory-editorial-copy'>
             <h1 className='glory-advertise-title'>Advertise on Glory</h1>
-            <p>{isNigeria ? 'Start with a free storefront. Choose a placement to reach shoppers across Nigeria.' : 'Give shoppers a direct route from the homepage and Shop Brands to your own Glory storefront.'}</p>
+            <p>{isNigeria ? 'Start with a free seller account. Choose a placement to reach shoppers across Nigeria.' : 'Give shoppers a direct route from the homepage and Shop Brands to your own Glory storefront.'}</p>
             <Link className='glory-editorial-action' to={start('choose')}>Build your storefront <FiArrowRight aria-hidden='true' /></Link>
           </div>
           <img className='glory-editorial-photo' src={isNigeria ? '/images/home/nigeria/seller.webp' : '/images/home/us-colour-panels-hero.webp'} alt='' width='1920' height='819' />
         </header>
+
+        {pricing?.data?.storefront && <section aria-labelledby="storefront-terms">
+          <h2 id="storefront-terms">Your Glory storefront</h2>
+          <p>Pay once for your chosen term. Renew manually to keep your page live. Advertising is priced separately.</p>
+          <div className="glory-storefront-prices">
+            {pricing.data.storefront.terms.map(term => <div key={term.months}>
+              <span>{term.months === 12 ? '1 year' : term.months + ' months'}</span>
+              <strong>{formatMinorCurrency(term.feeMinor, pricing.data.storefront.currency)}</strong>
+            </div>)}
+          </div>
+          {!pricing.data.storefront.enabled && <p>Storefront checkout is currently unavailable in {market.name}.</p>}
+        </section>}
 
         <section aria-labelledby='advertising-placements-title'>
           <div className='glory-advertise-placement-heading'>

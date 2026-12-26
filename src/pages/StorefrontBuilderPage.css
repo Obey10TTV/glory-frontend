@@ -213,3 +213,11 @@
 
 .glory-design textarea { display: block; }
 #story-help { margin: 6px 0 16px; font-size: .85rem; line-height: 1.5; color: #554e51; }
+
+.glory-storefront-terms { display: grid; gap: 10px; min-width: 0; }
+.glory-storefront-terms p { line-height: 1.5; font-size: .9rem; margin: 6px 0; }
+.glory-storefront-terms label { display: flex; align-items: center; min-height: 48px; gap: 10px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; }
+.glory-storefront-terms label:has(:checked) { border-color: #222; box-shadow: inset 0 0 0 1px #222; }
+.glory-storefront-terms input { accent-color: #98254d; }
+.glory-storefront-terms strong { margin-left: auto; }
+.glory-storefront-terms button { min-height: 46px; border-radius: 6px; padding: 10px; }
