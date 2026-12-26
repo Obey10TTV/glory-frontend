@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { FiArrowLeft, FiArrowUpRight } from 'react-icons/fi'
 import { checkoutStorefront, verifyStorefront, getMarketplaceSellerStatus, getMySellerProducts, updateSellerProfile, uploadSellerBanner } from '../api'
@@ -83,15 +83,40 @@ const StorefrontBuilderPage = () => {
   const [attempt, setAttempt] = useState(0)
   const [paymentMessage, setPaymentMessage] = useState(params.has('storefrontCancelled') ? 'Checkout cancelled. Your design is saved.' : '')
   const [images, setImages] = useState({})
-  const [previews, setPreviews] = useState({})
+  const readers = useRef({})
+  const [reading, setReading] = useState({})
   useEffect(() => {
-    const urls = {}
-    for (const [key, file] of Object.entries(images)) {
-      urls[key] = file ? URL.createObjectURL(file) : null
+    const pending = readers.current
+    return () => Object.values(pending).forEach(reader => reader.abort())
+  }, [])
+
+  const previewImage = (key, file) => {
+    const reader = new FileReader()
+    readers.current[key] = reader
+    setReading(current => ({ ...current, [key]: true }))
+    const finish = () => {
+      delete readers.current[key]
+      setReading(current => ({ ...current, [key]: false }))
     }
-    setPreviews(urls)
-    return () => Object.values(urls).forEach(url => { if (url) URL.revokeObjectURL(url) })
-  }, [images])
+    const fail = () => {
+      finish()
+      setFeedback({ type: 'error', text: 'This photo could not be opened. Try another JPG, PNG or WebP.' })
+    }
+    reader.onerror = fail
+    reader.onload = async () => {
+      const image = new Image()
+      image.src = reader.result
+      try {
+        await image.decode()
+        if (readers.current[key] !== reader) return
+        setImages(current => ({ ...current, [key]: { file, url: reader.result } }))
+        finish()
+      } catch {
+        if (readers.current[key] === reader) fail()
+      }
+    }
+    reader.readAsDataURL(file)
+  }
   const [uploading, setUploading] = useState(false)
 
   useEffect(() => {
@@ -144,7 +169,7 @@ const StorefrontBuilderPage = () => {
     <div className="glory-storefront-image-upload">
       <label>
         <span>{url ? 'Replace' : 'Upload'} {label}</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading}
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || reading[key]}
           onChange={event => {
             const file = event.target.files?.[0]
             event.target.value = ''
@@ -154,13 +179,14 @@ const StorefrontBuilderPage = () => {
               return
             }
             setFeedback(null)
-            setImages(current => ({ ...current, [key]: file }))
+            previewImage(key, file)
           }} />
       </label>
       <p>{key === 'hero' ? '16:10' : '4:3'} · JPG, PNG or WebP up to 5 MB.</p>
       {imageEnabled && <p>Save storefront to upload your photos.</p>}
       {!imageEnabled && <p>Preview only. Select your photo again after checkout to save it.</p>}
-      {url && <button type="button" onClick={() => setImages(current => ({ ...current, [key]: null }))}>Remove {label}</button>}
+      {reading[key] && <p role='status'>Opening photo…</p>}
+      {url && <button type="button" disabled={reading[key]} onClick={() => setImages(current => ({ ...current, [key]: null }))}>Remove {label}</button>}
     </div>
   )
 
@@ -181,7 +207,7 @@ const StorefrontBuilderPage = () => {
         if (images[key] && imageEnabled) {
           setUploading(true)
           const form = new FormData()
-          form.append('media', images[key])
+          form.append('media', images[key].file)
           media[field] = (await uploadSellerBanner(scope, form)).data
         }
       }
@@ -213,8 +239,8 @@ const StorefrontBuilderPage = () => {
   }
 
   const previewName = name.trim() || 'Your store name'
-  const bannerUrl = previews.hero === undefined ? profile.storefrontImageUrl : previews.hero
-  const storyImageUrl = previews.story === undefined ? profile.storefrontStoryImageUrl : previews.story
+  const bannerUrl = images.hero === undefined ? profile.storefrontImageUrl : images.hero?.url
+  const storyImageUrl = images.story === undefined ? profile.storefrontStoryImageUrl : images.story?.url
   const storefront = sellerStorefrontPath({ seller: user._id, marketCode: market.code })
 
   return (
@@ -284,7 +310,7 @@ const StorefrontBuilderPage = () => {
                 </div>)}
               </>}
             </fieldset>
-            <fieldset className="glory-storefront-terms" disabled={saving || uploading || checking}>
+            <fieldset className="glory-storefront-terms" disabled={saving || uploading || checking || reading.hero || reading.story}>
               <legend>Storefront access</legend>
               {billing?.expiresAt && <p>{billing.active ? 'Active until' : 'Expired on'} {new Date(billing.expiresAt).toLocaleDateString(market.locale, { dateStyle: 'long' })}</p>}
               {billing && <>
@@ -315,7 +341,7 @@ const StorefrontBuilderPage = () => {
             <p className='glory-storefront-publish-help'>Your products remain searchable after your storefront expires. Your design stays saved.</p>
 
             {feedback && <Message type={feedback.type} text={feedback.text} />}
-            <button className='glory-btn' type='submit' disabled={saving || uploading}>{uploading ? 'Uploading images…' : saving ? 'Saving…' : 'Save storefront'}</button>
+            <button className='glory-btn' type='submit' disabled={saving || uploading || reading.hero || reading.story}>{uploading ? 'Uploading images…' : saving ? 'Saving…' : 'Save storefront'}</button>
           </form>
 
           <section className='glory-storefront-builder-preview' aria-labelledby='storefront-preview-title'>
