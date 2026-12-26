@@ -11196,3 +11196,24 @@ button {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+button.glory-product-rating-summary {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.glory-review-form .glory-review-stars button {
+  flex: 0 1 44px;
+  padding: 0;
+  background: transparent;
+  color: #996615;
+}
+.glory-review-form .glory-review-stars button:hover {
+  color: #7a4c00;
+  background: #f6f3ed;
+  border-radius: 6px;
+}
+.glory-review-form textarea { font-size: 16px; }
+.glory-review-form p { overflow-wrap: anywhere; }
+.glory-review-form a { text-decoration: underline; }

@@ -1414,3 +1414,23 @@ test('keyboard users can reach the main navigation and form controls', async ({ 
   await page.keyboard.type('Keyboard User')
   await expect(page.getByPlaceholder('Your full name')).toHaveValue('Keyboard User')
 })
+
+test('customers can rate a product on mobile and see its moderation status', async ({ page }) => {
+  await installMocks(page, { profile: buyer })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/reviews/' + listing._id + '/mine', route => route.fulfill({ json: null }))
+  await page.route('**/api/reviews/' + listing._id, route => {
+    if (route.request().method() !== 'POST') return route.fulfill({ json: [] })
+    const review = route.request().postDataJSON()
+    expect(review).toEqual({ rating: 4, comment: '' })
+    return route.fulfill({ status: 201, json: { ...review, status: 'pending', _id: 'test-review' } })
+  })
+  await page.goto('/products/' + listing._id, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('tab', { name: /Reviews/ }).click()
+  const submit = page.getByRole('button', { name: 'Submit review' })
+  await expect(submit).toBeDisabled()
+  await page.getByRole('button', { name: '4 stars' }).click()
+  await submit.click()
+  await expect(page.getByText('4 out of 5 stars · Awaiting moderation')).toBeVisible()
+  await expect(page.getByText('No reviews yet.')).toBeVisible()
+})

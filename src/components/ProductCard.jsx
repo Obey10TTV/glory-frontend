@@ -91,6 +91,11 @@ const ProductCard = ({ product, showMarket = false, compact = false }) => {
         <div className='glory-product-card-category'>
           {product.category}{listingMarket && ` · ${listingMarket.name}`}
         </div>
+        {!isPreview && product.numReviews > 0 && (
+          <span className='glory-product-card-category' aria-label={Number(product.rating).toFixed(1) + ' out of 5 stars, ' + product.numReviews + ' reviews'}>
+            ★ {Number(product.rating).toFixed(1)} ({product.numReviews})
+          </span>
+        )}
         {isPreview && product.price == null ? <span className='glory-product-card-category'>Catalogue preview</span> : (
           <strong className='glory-product-card-price'>
             {isPreview && product.marketCode === 'NG' && 'Est. '}

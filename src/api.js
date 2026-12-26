@@ -174,6 +174,9 @@ export const updateSellerOrderStatus = (id, data) => API.put(`/orders/${id}/fulf
 export const payOrder = (id, data) => API.put(`/orders/${id}/pay`, data)
 
 // REVIEWS
+export const getMyReview = id => API.get('/reviews/' + id + '/mine')
+export const submitProductReview = (id, data) => API.post('/reviews/' + id, data)
+export const withdrawProductReview = id => API.delete('/reviews/' + id)
 export const getReviews = (productId) => API.get(`/reviews/${productId}`)
 export const reportReview = (reviewId, data) => API.post(`/reviews/${reviewId}/report`, data)
 

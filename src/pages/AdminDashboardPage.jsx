@@ -708,7 +708,7 @@ const ReviewsTable = ({ reviews, onDecision }) => (
           <tr key={review._id}>
             <td><div className='glory-dashboard-product-cell'>{review.listing?.image && <img src={review.listing.image} alt='' loading='lazy' width='48' height='48' />}<div><strong>{review.listing?.name || 'Removed listing'}</strong><span>{review.seller?.sellerProfile?.storeName || review.seller?.email || 'Unknown seller'}</span></div></div></td>
             <td><strong>{review.rating}/5 · {review.reviewerName}</strong><br /><span className='glory-dashboard-note'>{review.comment}</span></td>
-            <td><span className='glory-status-chip'>{review.verifiedInteraction ? 'verified interaction' : 'unverified'}</span><br /><small>{review.reviewer?.email || ''}</small></td>
+            <td><span className='glory-status-chip'>{review.verifiedPurchase ? 'Verified purchase' : review.verifiedInteraction ? 'Verified interaction' : 'Community review'}</span><br /><small>{review.reviewer?.email || ''}</small></td>
             <td>{(review.riskSignals || []).length ? <div className='glory-review-signals'>{review.riskSignals.map(signal => <span key={signal}>{signal.replaceAll('_', ' ')}</span>)}</div> : <small>No automated signals</small>}{review.reportCount > 0 && <small className='glory-review-report-count'>{review.reportCount} member report{review.reportCount === 1 ? '' : 's'}</small>}</td>
             <td><span className='glory-status-chip'>{review.status}</span></td>
             <td><div className='glory-table-actions'>

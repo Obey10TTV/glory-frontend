@@ -15,6 +15,7 @@ import Footer from '../components/Footer'
 import Loader from '../components/Loader'
 import Message from '../components/Message'
 import ProductPhotoPlaceholder from '../components/ProductPhotoPlaceholder'
+import ProductReviewForm from '../components/ProductReviewForm'
 import { getProduct, getReviews, reportListing, reportReview } from '../api'
 import { useCart } from '../context/CartContext'
 import { useMarket } from '../context/MarketContext'
@@ -300,7 +301,10 @@ const ProductDetailPage = () => {
 
             <h1>{product.name}</h1>
 
-            <div className='glory-product-rating-summary'>
+            <button type='button' className='glory-product-rating-summary' onClick={() => {
+              setActiveTab('reviews')
+              document.getElementById('product-reviews-tab')?.scrollIntoView({ block: 'center' })
+            }}>
               <span aria-hidden='true'>
                 {[1, 2, 3, 4, 5].map(star => (
                   <FiStar
@@ -313,9 +317,9 @@ const ProductDetailPage = () => {
               <small>
                 {hasReviews
                   ? `${Number(product.rating || 0).toFixed(1)} from ${product.numReviews || reviews.length} review${(product.numReviews || reviews.length) === 1 ? '' : 's'}`
-                  : 'New to Glory'}
+                  : 'Read reviews'}
               </small>
-            </div>
+            </button>
 
             {displayPrice != null && <div className='glory-product-price'>
               <strong>{formatCurrency(displayPrice, product.currency)}</strong>
@@ -417,11 +421,12 @@ const ProductDetailPage = () => {
                 key={tab}
                 type='button'
                 role='tab'
+                id={'product-' + tab + '-tab'}
                 aria-selected={activeTab === tab}
                 className={activeTab === tab ? 'active' : ''}
                 onClick={() => setActiveTab(tab)}
               >
-                {tab === 'description' ? 'Product information' : `Reviews (${reviews.length})`}
+                {tab === 'description' ? 'Product information' : `Reviews (${product.numReviews || reviews.length})`}
               </button>
             ))}
           </div>
@@ -497,20 +502,18 @@ const ProductDetailPage = () => {
 
           {activeTab === 'reviews' && (
             <div className='glory-reviews-layout' role='tabpanel'>
-              <div className='glory-review-form'>
-                <span className='glory-product-section-label'>Trust & safety</span>
-                <h2>Reviews stay accountable.</h2>
-                <p>Only buyers from a mutually confirmed Glory interaction can submit feedback. Positive and negative reviews receive the same checks before publication.</p>
-                <button type='button' className='glory-review-submit' onClick={() => navigate('/reviews-policy')}>
-                  Read the reviews policy
-                </button>
-              </div>
+              <ProductReviewForm key={id + ':' + (user?._id || 'guest')} product={product} user={user} onWithdraw={reviewId => {
+                setReviews(current => current.filter(review => review._id !== reviewId))
+                getProduct(id, nigeriaMarket ? 'NG' : undefined).then(({ data }) => setProduct(current =>
+                  current?._id === id ? { ...current, rating: data.rating, numReviews: data.numReviews } : current
+                )).catch(() => {})
+              }} />
 
               <div className='glory-review-list'>
                 {reviews.length === 0 ? (
                   <div className='glory-review-empty'>
                     <strong>No reviews yet.</strong>
-                    <span>A buyer with a confirmed Glory interaction can be the first to share an experience.</span>
+                    <span>Published ratings and reviews will appear here.</span>
                   </div>
                 ) : reviews.map((review) => (
                   <article key={review._id}>
@@ -531,9 +534,9 @@ const ProductDetailPage = () => {
                         ))}
                       </span>
                     </header>
-                    <p>{review.comment}</p>
+                    {review.comment && <p>{review.comment}</p>}
                     <footer className='glory-review-card-footer'>
-                      <span><FiShield size={13} /> Verified interaction</span>
+                      {review.verifiedPurchase || review.verifiedInteraction ? <span><FiShield size={13} /> {review.verifiedPurchase ? 'Verified purchase' : 'Verified interaction'}</span> : <span>Community review</span>}
                       <button type='button' onClick={() => openReviewReport(review)}><FiFlag size={13} /> Report review</button>
                     </footer>
                   </article>
