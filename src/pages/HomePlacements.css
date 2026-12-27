@@ -131,8 +131,8 @@
 }
 
 .glory-home-category-track a:focus-visible {
-  outline: 2px solid #9a3159;
-  outline-offset: -2px;
+  outline: 2px solid #281b23;
+  outline-offset: 2px;
 }
 
 .glory-home-category-media {
@@ -244,7 +244,22 @@
 .glory-home-categories.is-seasonal .glory-home-category-media { height: 100%; aspect-ratio: auto; border-radius: 0; }
 .glory-home-categories.is-seasonal .glory-home-category-name { padding-inline: clamp(8px, 1.2vw, 18px); }
 
-.glory-home-category-track a:is(:hover, :focus-visible) .glory-home-category-media,
+@media (hover: hover) {
+  .glory-home-category-track a:hover .glory-home-category-media {
+    filter: brightness(1.06) saturate(1.04);
+    box-shadow: 0 4px 12px rgb(55 39 28 / 16%);
+  }
+
+  .glory-home-category-track a:hover .glory-home-category-name svg {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glory-home-category-media { transition: filter 180ms ease, box-shadow 180ms ease; }
+  .glory-home-category-name svg { transition: transform 180ms ease; }
+}
+
 .glory-sponsored-track a:is(:hover, :focus-visible) .glory-sponsored-card-media {
   outline: 3px solid #a63a64;
   outline-offset: -3px;

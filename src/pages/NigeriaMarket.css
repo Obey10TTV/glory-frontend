@@ -63,11 +63,6 @@
   padding: 6px 2px;
 }
 
-.glory-home-categories.is-nigeria a:hover .glory-home-category-name {
-  text-decoration: underline;
-  text-underline-offset: .25em;
-}
-
 .glory-home-v3[data-market='ng'] .glory-home-new-in { background: #eaf0fa; }
 .glory-home-v3[data-market='ng'] .glory-home-stories { background: #fff; }
 
