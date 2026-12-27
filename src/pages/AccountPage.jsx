@@ -16,6 +16,7 @@ import {
   confirmTwoFactorDisable,
   confirmTwoFactorEnable,
   exportMyData,
+  getApiErrorMessage,
   getMyOrders,
   getSessions,
   openOrderDispute,
@@ -139,7 +140,7 @@ const AccountPage = () => {
       setSecurityStep(mode)
       setSecurityMessage(data.message)
     } catch (error) {
-      setSecurityError(error.response?.data?.message || 'Could not start the security check')
+      setSecurityError(getApiErrorMessage(error, 'Could not start the security check'))
     } finally {
       setSecurityLoading(false)
     }
