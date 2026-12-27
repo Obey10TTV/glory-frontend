@@ -1,6 +1,5 @@
 .glory-auth-page.glory-register-page {
   --signup-ink: #171717;
-  --signup-heading: #505050;
   --signup-sign-in: #a62c60;
   --signup-muted: #575757;
   --signup-border: #d2d2d2;
@@ -92,10 +91,10 @@
 
 .glory-signup-step-title {
   margin: 0;
-  color: var(--signup-heading);
+  color: var(--signup-ink);
   font: inherit;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 500;
   scroll-margin-block: 18px;
 }
 

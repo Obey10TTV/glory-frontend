@@ -598,8 +598,8 @@ const subtitleStyle = {
   textAlign: 'center',
   fontFamily: 'inherit',
   fontSize: '20px',
-  fontWeight: 700,
-  color: 'var(--signup-heading)',
+  fontWeight: 500,
+  color: '#171717',
   margin: '0 0 20px'
 }
 
