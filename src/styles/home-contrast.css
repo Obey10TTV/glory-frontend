@@ -81,6 +81,10 @@
   --glory-product-gutter: clamp(14px, 2vw, 32px);
 }
 
+.glory-home-product-section.glory-home-category-products {
+  padding-top: 0;
+}
+
 .glory-home-product-section > .glory-home-shell-v3 {
   width: 100%;
 }

@@ -52,6 +52,7 @@ const categoryPath = ({ category, type, query }) => '/products?' + new URLSearch
 })
 
 const HOME_PRODUCT_LIMIT = 12
+const homeCategories = ['Lashes', 'Haircare']
 
 const editorialStories = [
   {
@@ -275,6 +276,30 @@ const HomePage = () => {
             )}
           </div>
         </section>
+
+        {!loading && !catalogError && homeCategories.map(category => {
+          const items = sortedProducts.filter(product => product.category === category)
+          if (!items.length) return null
+          const headingId = 'glory-home-' + category.toLowerCase() + '-title'
+          return (
+            <section
+              key={category}
+              className={`glory-home-section-v3 glory-home-product-section glory-home-new-in glory-home-category-products is-${market.code.toLowerCase()}`}
+              aria-labelledby={headingId}
+            >
+              <div className='glory-home-shell-v3'>
+                <div className='glory-home-section-heading-v3'>
+                  <h2 id={headingId}>{category}</h2>
+                  <Link className='glory-home-text-link' to={'/products?category=' + category} aria-label={'Browse all ' + category}>
+                    Browse all
+                    <FiArrowRight size={16} aria-hidden='true' />
+                  </Link>
+                </div>
+                <HomeProductRail key={market.code} products={items} label={category + ' products'} />
+              </div>
+            </section>
+          )
+        })}
 
         <section className='glory-home-section-v3 glory-home-stories' aria-labelledby='glory-stories-title'>
           <div className='glory-home-shell-v3'>
