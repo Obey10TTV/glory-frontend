@@ -24,6 +24,10 @@ module.exports = defineConfig({
       },
     },
     {
+      name: 'firefox-fluid',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
       name: 'webkit-iphone',
       use: {
         ...devices['iPhone 6 Plus'],
@@ -31,7 +35,7 @@ module.exports = defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
+    command: process.env.PLAYWRIGHT_PRODUCTION ? 'npm run preview' : 'npm run dev',
     url: baseURL,
     reuseExistingServer: true,
     timeout: 120000,

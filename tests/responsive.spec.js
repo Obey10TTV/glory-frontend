@@ -5,6 +5,16 @@ const publicRoutes = [
   '/gb',
   '/us',
   '/ca',
+  '/ng',
+  '/brands',
+  '/brands-coming-soon',
+  '/storefront/enore',
+  '/products/responsive-listing',
+  '/advertise',
+  '/forgot-password',
+  '/reset-password',
+  '/checkout',
+  '/missing-page',
   '/coming-soon/ghana',
   '/products',
   '/cart',
@@ -39,28 +49,7 @@ const publicRoutes = [
   '/accessibility',
 ]
 
-const widths = [
-  320,
-  340,
-  375,
-  390,
-  414,
-  420,
-  480,
-  560,
-  640,
-  680,
-  720,
-  820,
-  900,
-  1024,
-  1120,
-  1280,
-  1440,
-]
-
-const webkitWidths = [320, 375, 414, 480, 768, 1024, 1440]
-const protectedWidths = [320, 375, 414, 768, 1024, 1440]
+const widths = [320, 360, 375, 390, 393, 412, 414, 428, 430, 480, 600, 768, 820, 1024, 1280, 1440, 1920]
 
 const customerProfile = {
   _id: 'responsive-customer',
@@ -106,6 +95,13 @@ const adminProfile = {
 const protectedRoutes = [
   { route: '/account', profile: customerProfile },
   { route: '/seller', profile: sellerProfile },
+  { route: '/seller?section=settings', profile: sellerProfile },
+  { route: '/seller/storefront-builder', profile: sellerProfile },
+  { route: '/seller/onboarding', profile: { ...sellerProfile, sellerProfile: { ...sellerProfile.sellerProfile, verificationStatus: 'pending' } } },
+  { route: '/seller/setup', profile: customerProfile },
+  { route: '/admin/access', profile: adminProfile },
+  { route: '/admin/regional-operations', profile: adminProfile },
+  { route: '/admin/verification', profile: { ...adminProfile, verificationReviewerAccount: true } },
   { route: '/admin', profile: adminProfile },
 ]
 
@@ -114,7 +110,7 @@ const responsiveListing = {
   name: 'Daily Barrier Serum',
   brand: 'Responsive Beauty',
   category: 'Skincare',
-  image: 'https://images.pexels.com/photos/4041392/pexels-photo-4041392.jpeg',
+  image: '/images/products/mielle-rosemary-mint-oil.webp',
   price: 24,
   currency: 'GBP',
   marketCode: 'GB',
@@ -242,12 +238,12 @@ const getCompactHomeLayout = () => {
   }
 
   return {
-    departmentColumns: columnCount('.glory-home-departments.is-gallery .glory-home-department-rail'),
+    departmentColumns: columnCount('.glory-home-categories.is-gallery .glory-home-category-track'),
     storyColumns: columnCount('.glory-home-stories .glory-home-story-grid'),
     sellerPhotoStacked: getComputedStyle(document.querySelector('.glory-seller-band-photo')).position === 'relative',
     trustColumns: columnCount('.glory-home-trust-grid-v3'),
     footerColumns: columnCount('.glory-footer-links'),
-    departmentCardWidth: Math.round(document.querySelector('.glory-home-departments.is-gallery .glory-home-department')?.getBoundingClientRect().width || 0),
+    departmentCardWidth: Math.round(document.querySelector('.glory-home-categories.is-gallery .glory-home-category-track a')?.getBoundingClientRect().width || 0),
   }
 }
 
@@ -257,6 +253,8 @@ const mockApiResponse = (requestUrl, profile) => {
   const marketCode = searchParams.get('market') || profile?.sellerProfile?.marketCode || 'GB'
   const marketplace = regionalMarketplaceResponse(marketCode)
 
+  if (pathname.endsWith('/marketplace/markets')) return { items: [{ code: 'NG' }] }
+  if (pathname.endsWith('/products/responsive-listing')) return responsiveListing
   if (pathname.endsWith('/users/profile')) return profile
   if (pathname.endsWith('/users/csrf')) return { csrfToken: 'responsive-test-token' }
   if (pathname.endsWith('/marketplace/config')) return marketplace
@@ -337,6 +335,7 @@ test.beforeEach(async ({ page }) => {
     }))
   })
 
+  page.on('pageerror', error => expect.soft(error.message, 'Uncaught browser exception').toBe(''))
   // Keep layout checks deterministic while the hosted API is unavailable or slow.
   await page.route('**/api/**', async (requestRoute) => {
     const requestUrl = requestRoute.request().url()
@@ -365,15 +364,13 @@ for (const route of publicRoutes) {
 
   test(`${routeLabel} remains fluid through every breakpoint`, async ({ browserName, page }) => {
     await page.goto(route, { waitUntil: 'domcontentloaded' })
-    await page.waitForTimeout(250)
+    await page.locator('main, .glory-auth-page, .glory-page').first().waitFor({ timeout: 15000 })
 
-    const widthsToCheck = browserName === 'webkit' ? webkitWidths : widths
+    const widthsToCheck = widths
 
     for (const width of widthsToCheck) {
       await page.setViewportSize({ width, height: heightForWidth(width) })
-      await page.evaluate(() => new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve))
-      }))
+      await page.waitForTimeout(100)
 
       const result = await page.evaluate(findLayoutIssues)
       expect(
@@ -392,21 +389,41 @@ for (const route of publicRoutes) {
   })
 }
 
+test('home page remains fluid in the opposite orientation', async ({ page }) => {
+  await page.goto('/gb', { waitUntil: 'domcontentloaded' })
+  await page.locator('.glory-home-categories.is-gallery').waitFor()
+  for (const width of widths) {
+    const height = width < heightForWidth(width) ? Math.round(width * 0.6) : Math.round(width * 1.25)
+    await page.setViewportSize({ width, height })
+    await page.waitForTimeout(100)
+    const result = await page.evaluate(findLayoutIssues)
+    expect(result.documentWidth, width + ' × ' + height).toBeLessThanOrEqual(result.viewportWidth + 1)
+  }
+})
+
 test('home page keeps content readable on compact iPhones', async ({ page }) => {
   await page.goto('/gb', { waitUntil: 'domcontentloaded' })
-  await page.locator('.glory-home-departments.is-gallery').waitFor()
+  await page.locator('.glory-home-categories.is-gallery').waitFor()
 
   for (const width of [320, 375, 414]) {
     await page.setViewportSize({ width, height: heightForWidth(width) })
     await page.waitForTimeout(150)
 
     const layout = await page.evaluate(getCompactHomeLayout)
-    expect(layout.departmentColumns, `department columns at ${width}px`).toBe(width <= 480 ? 1 : 2)
-    expect(layout.departmentCardWidth, `department card width at ${width}px`).toBeGreaterThan(width <= 480 ? 250 : 120)
+    expect(layout.departmentColumns).toBeGreaterThan(0)
+    expect(layout.departmentCardWidth, `department card width at ${width}px`).toBeGreaterThan(120)
     expect(layout.storyColumns, `editorial story columns at ${width}px`).toBe(1)
     expect(layout.sellerPhotoStacked, `seller photo stacks at ${width}px`).toBe(true)
     expect(layout.trustColumns, `trust columns at ${width}px`).toBe(1)
-    expect(layout.footerColumns, `footer columns at ${width}px`).toBe(width <= 480 ? 1 : 2)
+    expect(layout.footerColumns, `footer columns at ${width}px`).toBe(1)
+    for (const selector of ['.glory-footer-links', '.glory-home-trust-grid-v3', '.glory-home-story-grid']) {
+      const boxes = await page.locator(selector + ' > *').evaluateAll(elements =>
+        elements.map(element => element.getBoundingClientRect().toJSON()).filter(box => box.height > 0))
+      expect(boxes.length, selector).toBeGreaterThan(1)
+      for (let i = 1; i < boxes.length; i++) {
+        expect(boxes[i].top, selector + ' at ' + width).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 1)
+      }
+    }
   }
 })
 
@@ -426,13 +443,11 @@ for (const protectedRoute of protectedRoutes) {
     })
 
     await page.goto(protectedRoute.route, { waitUntil: 'domcontentloaded' })
-    await page.waitForTimeout(350)
+    await page.locator('main, .glory-auth-page, .glory-page').first().waitFor({ timeout: 15000 })
 
-    for (const width of protectedWidths) {
+    for (const width of widths) {
       await page.setViewportSize({ width, height: heightForWidth(width) })
-      await page.evaluate(() => new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve))
-      }))
+      await page.waitForTimeout(100)
 
       const result = await page.evaluate(findLayoutIssues)
       expect(

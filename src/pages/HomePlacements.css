@@ -146,7 +146,7 @@
 
 .glory-home-category-track [data-category='nails'] img { object-position: center 70%; }
 
-.glory-home-category-media:has(img[src*="/illustrations/"]) img {
+.glory-home-category-media img[src*="/illustrations/"] {
   object-fit: contain;
   padding: 10px;
 }

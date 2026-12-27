@@ -17,10 +17,10 @@ const defaultMarkets = Object.values(ACTIVE_MARKETS)
 const readInitialMarket = (pathname) => {
   if (typeof window === 'undefined') return DEFAULT_MARKET_CODE
   const saved = window.localStorage.getItem(MARKET_STORAGE_KEY)
-  if (saved === 'NG' || Object.hasOwn(ACTIVE_MARKETS, saved)) return saved
+  if (saved === 'NG' || Object.prototype.hasOwnProperty.call(ACTIVE_MARKETS, saved)) return saved
   // Vercel serves the visitor's regional homepage at the bare domain.
   const detected = pathname === '/' ? document.querySelector('meta[name="glory-home-market"]')?.content : null
-  return detected === 'NG' || Object.hasOwn(ACTIVE_MARKETS, detected) ? detected : DEFAULT_MARKET_CODE
+  return detected === 'NG' || Object.prototype.hasOwnProperty.call(ACTIVE_MARKETS, detected) ? detected : DEFAULT_MARKET_CODE
 }
 
 export const MarketProvider = ({ children }) => {

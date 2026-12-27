@@ -1,5 +1,6 @@
 .glory-brand-coming-soon {
   display: grid;
+  min-height: max(320px, calc(100vh - 150px));
   min-height: max(320px, calc(100svh - 150px));
   place-content: center;
   justify-items: center;

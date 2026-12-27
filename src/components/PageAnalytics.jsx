@@ -21,7 +21,7 @@ function pageCategory(path) {
   if (/^\/storefront\/[a-f0-9]{24}$/i.test(path)) return 'storefront'
   if (path === '/advertise') return 'advertising'
   if (path === '/seller-pricing') return 'seller_pricing'
-  if (path === '/about' || Object.hasOwn(infoPages, path.slice(1)) && path !== '/sell-on-glory') return 'help'
+  if (path === '/about' || Object.prototype.hasOwnProperty.call(infoPages, path.slice(1)) && path !== '/sell-on-glory') return 'help'
   return null
 }
 

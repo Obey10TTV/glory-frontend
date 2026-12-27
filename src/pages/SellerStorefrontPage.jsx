@@ -100,7 +100,7 @@ const SellerStorefrontPage = () => {
         {store && !expired && (
           <>
             {!demo && <StorefrontSeo name={store.name} />}
-            <header className={`glory-storefront-banner ${sectionStyle(store, 'hero')} ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}${promotion || store.imageUrl ? ' has-cover' : ''}`}>
+            <header className={`glory-storefront-banner ${sectionStyle(store, 'hero')} ${storefrontThemeClass(store.theme)}${promotion ? ' is-premium' : ''}${promotion?.mediaType === 'video' ? ' has-video' : ''}${promotion || store.imageUrl ? ' has-cover' : ''}`}>
               <div className='glory-storefront-intro'>
                 <Link to='/brands'><FiArrowLeft aria-hidden='true' /> Shop Brands</Link>
                 {demo && <span className='glory-storefront-sponsor-label'>Example storefront · Sample products only</span>}

@@ -32,7 +32,7 @@
   color: #842f55;
 }
 
-.glory-navbar .glory-desktop-department:has(.glory-department-trigger) .glory-department-link {
+.glory-navbar .glory-desktop-department.has-trigger .glory-department-link {
   padding-right: 0;
 }
 
@@ -70,6 +70,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(145px, .45fr) clamp(238px, 28vw, 370px);
   align-items: start;
   gap: clamp(16px, 2.5vw, 36px);
+  max-height: calc(100vh - 140px);
   max-height: calc(100dvh - 140px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -220,11 +221,11 @@
 
 .glory-mobile-department-panel .glory-department-pictures p { grid-column: 1 / -1; }
 
-.glory-mobile-department-panel .glory-department-pictures:has(a:nth-of-type(3)) {
+.glory-mobile-department-panel .glory-department-pictures.has-three-pictures {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.glory-mobile-department-panel .glory-department-pictures:has(a:nth-of-type(3)) a {
+.glory-mobile-department-panel .glory-department-pictures.has-three-pictures a {
   flex-direction: column;
   gap: 5px;
   text-align: center;

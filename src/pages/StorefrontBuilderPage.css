@@ -195,10 +195,10 @@
 .sketch-bold::before { background: white; width: 55%; }
 .glory-design a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
 .glory-design select { margin-top: 6px; }
-.glory-storefront-layout-editor > div:has(details[open]) { flex-wrap: wrap; }
+.glory-storefront-layout-editor > div { flex-wrap: wrap; }
 .glory-storefront-layout-editor > div details[open] { flex-basis: 100%; }
 @media (min-width: 940px) {
-  .glory-storefront-builder-preview { position: sticky; top: 165px; max-height: calc(100dvh - 185px); overflow-y: auto; }
+  .glory-storefront-builder-preview { position: sticky; top: 165px; max-height: calc(100vh - 185px); max-height: calc(100dvh - 185px); overflow-y: auto; }
 }
 
 .product-options .glory-design-sketch { align-items: stretch; justify-content: center; background: none; }

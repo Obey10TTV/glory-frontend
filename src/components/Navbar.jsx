@@ -128,7 +128,7 @@ const Navbar = () => {
             View all <FiArrowRight size={14} aria-hidden='true' />
           </Link>
         </div>
-        <div className='glory-department-pictures'>
+        <div className={'glory-department-pictures' + (pictures.length >= 3 ? ' has-three-pictures' : '')}>
           <p>Explore</p>
           {pictures.map(([label, type, image, material]) => (
             <Link key={label} to={getDepartmentPath(category, type, material)} onClick={onSelect}>
@@ -478,7 +478,7 @@ const Navbar = () => {
               return (
                 <div
                   key={item}
-                  className='glory-desktop-department'
+                  className={'glory-desktop-department' + (menu ? ' has-trigger' : '')}
                   data-open={isOpen}
                   onPointerEnter={event => {
                     if (event.pointerType === 'mouse') setActiveDrop(menu ? item : null)
@@ -558,7 +558,7 @@ const Navbar = () => {
             }}
           />
           <div className='glory-mobile-drawer' style={{
-            position: 'fixed', top: 0, left: 0, height: '100dvh',
+            position: 'fixed', top: 0, left: 0, height: CSS.supports('height', '100dvh') ? '100dvh' : '100vh',
             width: '86%', maxWidth: '360px', background: '#fff',
             zIndex: 1999, overflowY: 'auto',
             boxShadow: '2px 0 24px rgba(0,0,0,0.15)',

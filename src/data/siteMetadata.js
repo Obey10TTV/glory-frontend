@@ -55,7 +55,7 @@ export const missingPage = privatePage('Page not found', 'This Glory page may ha
 
 export function routeMetadata(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/'
-  if (Object.hasOwn(sitePages, path)) return sitePages[path]
+  if (Object.prototype.hasOwnProperty.call(sitePages, path)) return sitePages[path]
   if (/^\/products\/[^/]+$/.test(path)) return page('Beauty Product', sitePages['/products'].description, { type: 'product' })
   if (/^\/brands\/[^/]+$/.test(path)) return page('Shop by Brand', sitePages['/products'].description)
   if (/^\/storefront\/[^/]+$/.test(path)) return page('Seller Storefront', 'Browse an independent seller’s products on Glory.')
@@ -72,7 +72,7 @@ export const storefrontMetadata = name => page(name, `Browse beauty products fro
 export function canonicalFor(pathname, search = '', origin = siteOrigin) {
   const url = new URL(pathname, origin)
   const market = new URLSearchParams(search).get('market')
-  if (pathname.startsWith('/storefront/') && (market === 'NG' || Object.hasOwn(ACTIVE_MARKETS, market))) url.searchParams.set('market', market)
+  if (pathname.startsWith('/storefront/') && (market === 'NG' || Object.prototype.hasOwnProperty.call(ACTIVE_MARKETS, market))) url.searchParams.set('market', market)
   return url.href
 }
 

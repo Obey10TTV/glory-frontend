@@ -21,7 +21,11 @@ export default function CardCheckout({ items, market }) {
   const [quote, setQuote] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const key = useRef(crypto.randomUUID())
+  const key = useRef(null)
+  if (!key.current) {
+    key.current = crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, '0')).join('')
+  }
   const basket = JSON.stringify(items.map(item => ({
     product: item._id, quantity: item.quantity, variantId: item.variantId
   })))

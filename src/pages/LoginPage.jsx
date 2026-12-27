@@ -453,7 +453,7 @@ const Divider = ({ text, extraStyle = {} }) => (
 )
 
 const pageStyle = {
-  minHeight: '100dvh',
+  minHeight: CSS.supports('height', '100dvh') ? '100dvh' : '100vh',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

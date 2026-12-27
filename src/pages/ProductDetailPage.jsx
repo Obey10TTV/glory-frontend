@@ -182,6 +182,7 @@ const ProductDetailPage = () => {
     const nextPhoto = gallery[gallery.indexOf(activePhoto) + (horizontal < 0 ? 1 : -1)]
     if (nextPhoto) setSelectedImage(nextPhoto.sources[0])
   }
+  const purchaseUnavailable = product.marketCode === 'NG' && (!nigeriaCheckout || !product.seller || product.catalogueReferenceId || product.currency !== 'NGN')
   const displayPrice = selectedVariant?.price ?? product.price
   const hasReviews = Number(product.numReviews || reviews.length) > 0
   const sellerProfile = product.seller?.sellerProfile || {}
@@ -193,7 +194,7 @@ const ProductDetailPage = () => {
   }
 
   return (
-    <div className='glory-page glory-product-page-v2'>
+    <div className={'glory-page glory-product-page-v2' + (!purchaseUnavailable && availableStock > 0 ? ' has-purchase-actions' : '')}>
       <ProductSeo product={product} />
       <Navbar />
 
@@ -360,7 +361,7 @@ const ProductDetailPage = () => {
                 </fieldset>
               )}
 
-              {product.marketCode === 'NG' && (!nigeriaCheckout || !product.seller || product.catalogueReferenceId || product.currency !== 'NGN') ? <p>{product.catalogueReferenceId ? 'Catalogue preview. Local stock is unavailable.' : 'Online purchasing is unavailable for this listing.'}</p> : <div className='glory-product-actions-v2 glory-listing-actions'>
+              {purchaseUnavailable ? <p>{product.catalogueReferenceId ? 'Catalogue preview. Local stock is unavailable.' : 'Online purchasing is unavailable for this listing.'}</p> : <div className='glory-product-actions-v2 glory-listing-actions'>
                 <button
                   type='button'
                   className='is-primary'

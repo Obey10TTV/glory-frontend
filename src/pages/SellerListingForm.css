@@ -7,6 +7,7 @@
   width: min(820px, calc(100% - 2 * var(--listing-inset)));
   max-width: none;
   max-height: calc(100vh - 2 * var(--listing-inset));
+  max-height: calc(100vh - 2 * var(--listing-inset));
   max-height: calc(100dvh - 2 * var(--listing-inset));
   padding: 0;
   overflow: hidden;
@@ -58,7 +59,7 @@
 .glory-listing-dialog .glory-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .glory-listing-dialog .glory-form-grid > * { min-width: 0; }
 
-.glory-listing-dialog :is(label:not(:has(input)), #listing-gallery-title) {
+.glory-listing-dialog :is(label:not(.glory-upload-box, .glory-gallery-uploader > label), #listing-gallery-title) {
   display: block;
   margin-bottom: 6px;
   font-weight: 650;

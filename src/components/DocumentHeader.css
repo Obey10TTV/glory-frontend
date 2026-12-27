@@ -116,7 +116,7 @@
 }
 
 @media (min-width: 840px) {
-  .glory-document-layout:has(.glory-document-contents) {
+  .glory-document-layout.has-contents {
     grid-template-columns: minmax(185px, 228px) minmax(0, 1fr);
   }
 }

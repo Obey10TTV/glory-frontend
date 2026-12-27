@@ -1688,7 +1688,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   }
 
   if (onboarding) {
-    const returnPath = '/seller/onboarding' + (searchParams.size ? '?' + searchParams : '')
+    const returnPath = '/seller/onboarding' + (searchParams.toString() ? '?' + searchParams : '')
     return (
       <div className='glory-page glory-seller-workspace'>
         <Navbar />

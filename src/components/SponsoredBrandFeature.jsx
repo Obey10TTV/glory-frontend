@@ -10,7 +10,7 @@ export default function SponsoredBrandFeature({ campaign, market }) {
   const storefront = sellerStorefrontPath(listing, market.code)
 
   return (
-    <article className='glory-brand-feature' aria-label='Sponsored storefront feature'>
+    <article className={'glory-brand-feature' + (creative.type === 'image' ? ' has-image' : '')} aria-label='Sponsored storefront feature'>
       <div className='glory-brand-feature-media'>
         {creative.type === 'image' ? (
           <Link to={storefront} aria-label={'Visit ' + name + ' storefront'}>

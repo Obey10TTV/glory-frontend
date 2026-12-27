@@ -150,7 +150,7 @@ const MarketplaceDocument = ({ page }) => {
       <Navbar />
       <main>
         <DocumentHeader title={page.title} intro={page.intro} />
-        <div className='glory-document-shell glory-document-layout'>
+        <div className={'glory-document-shell glory-document-layout' + (sections.length > 3 ? ' has-contents' : '')}>
           {sections.length > 3 && (
             <nav className='glory-document-contents' aria-label='On this page'>
               <p>On this page</p>

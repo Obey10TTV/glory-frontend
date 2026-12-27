@@ -109,7 +109,7 @@ const ChatBot = () => {
           className='glory-chat-window'
           style={{
             position: 'fixed', bottom: '96px', right: '28px', width: 'min(360px, calc(100vw - 32px))',
-            height: 'min(520px, calc(100dvh - 116px))', background: '#fff', borderRadius: '12px',
+            height: CSS.supports('height', '100dvh') ? 'min(520px, calc(100dvh - 116px))' : 'min(520px, calc(100vh - 116px))', background: '#fff', borderRadius: '12px',
             boxShadow: '0 12px 42px rgba(25, 19, 22, 0.2)', display: 'flex', flexDirection: 'column',
             zIndex: 9999, overflow: 'hidden', border: '1px solid #e7e0e2', fontFamily: "'Inter', sans-serif"
           }}
