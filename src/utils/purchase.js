@@ -5,6 +5,7 @@ export const productCartItem = (product, variant) => {
   const reference = getProductReferenceImage(product)
   return {
     _id: product._id,
+    catalogueReferenceId: product.catalogueReferenceId,
     name: product.name,
     brand: product.brand,
     category: product.category,

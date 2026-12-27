@@ -3,15 +3,18 @@ import { Link } from 'react-router'
 import { FiMinus, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { formatCurrency, formatMinorCurrency } from '../utils/currency'
 import { orderSubtotals } from '../utils/purchase'
+import { getProductReferenceImage } from '../utils/productImage'
 import ProductPhotoPlaceholder from './ProductPhotoPlaceholder'
 
 const PurchasePhoto = ({ item }) => {
-  const [failedImage, setFailedImage] = useState(null)
-  const showImage = item.image && item.image !== failedImage
+  const [failedImages, setFailedImages] = useState([])
+  const reference = getProductReferenceImage(item)
+  const image = [item.image, reference?.image].find(url => url && !failedImages.includes(url))
+  const label = image === reference?.image && reference ? (reference.illustration ? 'AI illustration' : 'Reference photo') : item.imageLabel
   return (
     <div className='glory-order-image'>
-      {showImage
-        ? <img src={item.image} alt={item.imageLabel ? `${item.name}, ${item.imageLabel}` : item.name} onError={() => setFailedImage(item.image)} />
+      {image
+        ? <img src={image} alt={label ? `${item.name}, ${label}` : item.name} onError={() => setFailedImages(current => [...current, image])} />
         : <ProductPhotoPlaceholder />}
     </div>
   )

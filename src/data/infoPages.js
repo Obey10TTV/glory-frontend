@@ -159,15 +159,49 @@ export const infoPages = {
   },
   careers: {
     group: 'About',
-    eyebrow: 'Careers',
     title: 'Careers at Glory',
-    intro: 'Learn about the work behind Glory and how to get in touch about opportunities.',
-    primaryAction: { label: 'Email careers', href: supportLink },
-    secondaryAction: { label: 'Our story', to: '/about' },
-    cards: [
-      { title: 'Product and design', text: 'Craft storefront, marketplace and seller workflows that feel premium and practical.' },
-      { title: 'Operations', text: 'Help sellers onboard, list products and build reliable fulfilment habits.' },
-      { title: 'Growth', text: 'Shape partnerships, creator programs and community-led brand discovery.' },
+    intro: 'We’re building a beauty marketplace with independent brands. Our first priority is Nigeria, with regional teams for the UK, Canada and the US. These are roles we expect to need as we grow. You can register your interest now.',
+    sections: [
+      {
+        title: 'Regional marketplace lead',
+        body: 'Lead operations in one country. Bring local sellers on board, coordinate product reviews and resolve escalated complaints. Share a weekly report on seller approvals, outstanding cases and customer experience with the founder.',
+        items: ['Experience managing a marketplace, retail operation or local team.', 'Knowledge of the beauty industry and the region you want to lead.'],
+      },
+      {
+        title: 'Seller onboarding specialist',
+        body: 'Help independent brands prepare their first listings, photograph products and set up their storefronts. Walk sellers through campaign options and explain how to track orders and payouts.',
+        items: ['Experience supporting small businesses or managing an online shop.', 'Clear written communication and patience with first-time sellers.'],
+      },
+      {
+        title: 'Trust and safety reviewer',
+        body: 'Review seller evidence and product listings, check claims against supporting records and flag suspected counterfeits. Document decisions and escalate safety reports or recalls to the regional lead.',
+        items: ['Experience with verification, quality assurance or product compliance.', 'Careful handling of private information and consistent decision-making.'],
+      },
+      {
+        title: 'Customer support specialist',
+        body: 'Help shoppers and sellers through Glory’s support channels. Investigate delivery issues, explain refund steps and keep both parties updated without sharing private contact details.',
+        items: ['Experience resolving customer complaints and managing support cases.', 'Strong writing skills and familiarity with local delivery services.'],
+      },
+      {
+        title: 'Brand partnerships and marketing coordinator',
+        body: 'Find beauty brands and creators for local campaigns. Plan product shoots, secure permission to use creative material and track how campaigns turn visits into store views and sales.',
+        items: ['Experience running social campaigns or creator partnerships.', 'A portfolio showing your contribution and the results of a campaign.'],
+      },
+      {
+        title: 'Marketplace payments specialist',
+        body: 'Reconcile seller payouts, campaign fees and refunds against Stripe or Paystack records. Investigate discrepancies and prepare a monthly report for each market.',
+        items: ['Experience with payment reconciliation or marketplace accounts.', 'Confidence working with transaction reports and spreadsheets.'],
+      },
+      {
+        title: 'Full-stack engineer',
+        body: 'Improve the mobile shopping experience, seller tools and checkout. Work on Glory’s React storefront and Node.js API, with a focus on secure account access, reliable payments and testing across regions.',
+        items: ['Experience shipping React and Node.js applications.', 'Examples of work on authentication, payments or accessible interfaces.'],
+      },
+      {
+        title: 'Register your interest',
+        body: 'Email Glory with the role and country in the subject line. Include a short introduction, your CV or portfolio and an example of relevant work. We’ll contact you if a suitable opening becomes available. Please leave out identity documents and bank details.',
+        links: [{ label: 'Email Glory careers', href: supportLink + '?subject=Glory%20careers%20%E2%80%94%20Role%20and%20country' }],
+      },
     ],
   },
   press: {
