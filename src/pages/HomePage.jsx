@@ -85,24 +85,47 @@ const getProductTime = (product) => {
   return Number.isNaN(time) ? 0 : time
 }
 
-const SkincareFilm = ({ poster, reducedMotion }) => {
-  const mediaRef = useRef(null)
-  const [visible, setVisible] = useState(false)
+const SkincareFilm = ({ reducedMotion }) => {
+  const videoRef = useRef(null)
+  const [manualPlayback, setManualPlayback] = useState(false)
 
   useEffect(() => {
-    if (reducedMotion || !mediaRef.current || typeof IntersectionObserver === 'undefined') return undefined
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
-    observer.observe(mediaRef.current)
+    const video = videoRef.current
+    if (reducedMotion) {
+      video.pause()
+      return
+    }
+
+    const play = () => video.play().catch(error => {
+      if (error.name === 'NotAllowedError') setManualPlayback(true)
+    })
+    if (typeof IntersectionObserver === 'undefined') {
+      play()
+      return
+    }
+
+    // Start the film before the section enters view and retain its frame on scroll back.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) play()
+      else video.pause()
+    }, { rootMargin: '600px 0px' })
+    observer.observe(video)
     return () => observer.disconnect()
   }, [reducedMotion])
 
   return (
-    <div className='glory-home-motion-media' ref={mediaRef}>
-      {visible && !reducedMotion ? (
-        <video muted loop playsInline autoPlay preload='none' poster={poster} aria-label='A woman practising a skincare ritual'>
-          <source src='https://videos.pexels.com/video-files/8154464/8154464-sd_960_506_25fps.mp4' type='video/mp4' />
-        </video>
-      ) : <img src={poster} alt='' loading='lazy' width='1440' height='720' />}
+    <div className='glory-home-motion-media'>
+      <video
+        ref={videoRef}
+        muted
+        loop
+        playsInline
+        controls={reducedMotion || manualPlayback}
+        preload={reducedMotion ? 'none' : 'metadata'}
+        aria-label='A woman practising a skincare ritual'
+      >
+        <source src='https://videos.pexels.com/video-files/8154464/8154464-sd_960_506_25fps.mp4' type='video/mp4' />
+      </video>
     </div>
   )
 }
@@ -340,7 +363,7 @@ const HomePage = () => {
         <section className='glory-home-motion' aria-labelledby='glory-motion-title'>
           <div className='glory-home-motion-frame'>
             {isNigeria ? <div className='glory-home-motion-media'><img src={market.hero.media} alt='' loading='lazy' width='1200' height='800' /></div>
-              : <SkincareFilm poster={market.hero.media} reducedMotion={reducedMotion} />}
+              : <SkincareFilm reducedMotion={reducedMotion} />}
             <div className='glory-home-motion-copy'>
               {!isNigeria && <span className='glory-home-kicker'>Glory in motion</span>}
               <h2 id='glory-motion-title'>{isNigeria ? 'Take it easy.' : 'Take your time with it.'}</h2>
