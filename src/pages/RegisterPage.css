@@ -128,9 +128,12 @@
 
 .glory-signup-account-icon {
   display: grid;
-  flex: 0 0 25px;
+  flex: 0 0 34px;
+  height: 34px;
   place-items: center;
-  color: var(--signup-ink);
+  border-radius: 50%;
+  background: #fceef4;
+  color: #9b3561;
 }
 
 .glory-register-account-type strong,
