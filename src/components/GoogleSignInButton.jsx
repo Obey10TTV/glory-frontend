@@ -73,6 +73,7 @@ const GoogleSignInButton = ({
     }
 
     let active = true
+    let observer
     setReady(false)
 
     loadGoogleIdentity()
@@ -91,20 +92,26 @@ const GoogleSignInButton = ({
           }
         })
 
-        const width = Math.min(
-          400,
-          Math.max(200, Math.floor(buttonRef.current.getBoundingClientRect().width))
-        )
-        buttonRef.current.replaceChildren()
-        google.accounts.id.renderButton(buttonRef.current, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          text,
-          shape: 'pill',
-          logo_alignment: 'left',
-          width
-        })
+        const container = buttonRef.current
+        let renderedWidth
+        const render = () => {
+          const width = Math.min(400, Math.floor(container.getBoundingClientRect().width))
+          if (!active || !width || width === renderedWidth) return
+          renderedWidth = width
+          container.replaceChildren()
+          google.accounts.id.renderButton(container, {
+            type: 'standard',
+            theme: 'outline',
+            size: 'large',
+            text,
+            shape: 'pill',
+            logo_alignment: 'left',
+            width
+          })
+        }
+        render()
+        observer = new ResizeObserver(render)
+        observer.observe(container)
         setReady(true)
       })
       .catch((error) => {
@@ -114,7 +121,10 @@ const GoogleSignInButton = ({
         }
       })
 
-    return () => { active = false }
+    return () => {
+      active = false
+      observer?.disconnect()
+    }
   }, [configuration, text])
 
   if (configuration.status === 'unavailable') {

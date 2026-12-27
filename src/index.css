@@ -7139,20 +7139,23 @@ select:focus-visible,
   position: relative;
   width: 100%;
   min-height: 44px;
-  overflow: hidden;
+  min-width: 0;
   display: grid;
   place-items: center;
 }
 
 .glory-google-auth > div {
   width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 44px;
   display: grid;
   place-items: center;
 }
 
 .glory-google-auth iframe {
-  max-width: 100%;
+  /* Google offsets its iframe by 10px on each side of the visible button. */
+  max-width: calc(100% + 20px);
 }
 
 .glory-google-auth > span {
