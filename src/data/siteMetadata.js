@@ -27,7 +27,7 @@ export const sitePages = {
   '/community': page('Community', 'Discover independent beauty brands, save products you love, and share your ideas with the Glory team.', {
     image: '/images/editorial/community-beauty-table.webp'
   }),
-  '/advertise': page('Advertise on Glory', 'Compare sponsored placements on the homepage and Shop Brands.'),
+  '/advertise': page('Advertise on Glory', 'Compare sponsored placements on the homepage, Shop Brands and Fragrance designers.'),
   '/seller-pricing': page('Seller Plans and Pricing', 'Compare Glory seller plans, activation fees and paid visibility options.'),
   '/sell-on-glory': privatePage('Sell on Glory', 'Start a seller account or build your Glory storefront.'),
   '/wishlist': privatePage('Your Wishlist', 'Return to the beauty products you saved on Glory.'),

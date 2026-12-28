@@ -100,3 +100,46 @@
   .glory-directory-tools { margin: 18px 0 12px; }
   .glory-directory-links { gap: 6px; }
 }
+
+.glory-fragrance-sponsored { margin-top: 32px; }
+.glory-fragrance-sponsored h2 { font-size: clamp(1.25rem, 2vw, 1.7rem); font-weight: 650; }
+.glory-fragrance-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--tile-width);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding-block: 16px 8px;
+}
+.glory-fragrance-track::-webkit-scrollbar { display: none; }
+.glory-fragrance-track .glory-sponsored-card {
+  min-width: 0;
+  scroll-snap-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.glory-fragrance-track .glory-sponsored-card-media { height: var(--tile-height); }
+.glory-fragrance-track .glory-sponsored-card a { text-decoration: none; }
+.glory-fragrance-track .glory-sponsored-card-media img { object-fit: contain; }
+.glory-fragrance-track .glory-sponsored-card-media .glory-featured-brand-ad {
+  inset: 12px auto auto 12px;
+  padding: 4px 8px;
+  color: white;
+  background: #241c1a;
+}
+.glory-designer-more {
+  display: block;
+  margin: 32px auto 0;
+  padding: 12px 24px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (min-width: 600px) {
+  .glory-fragrance-track { grid-auto-columns: calc((100% - 40px) / 3); --tile-height: clamp(220px, 24vw, 360px); --tile-gap: 20px; }
+}

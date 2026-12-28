@@ -322,6 +322,7 @@ export const infoPages = {
       { title: 'Plans and renewal', body: 'Studio, Scale and Brand Partner are billed in advance through Stripe and renew monthly until cancelled. Checkout shows the current price and payment terms before payment.' },
       { title: 'Cancel a paid seller plan', body: 'Open the seller dashboard, go to Grow on Glory, and select Cancel paid plan. Stripe shows the effective date before you confirm. If the cancellation page cannot open, contact Glory support.' },
       { title: 'Choose a placement', items: [
+        'Fragrance spotlight gives an approved fragrance a seven-day sponsored card on Fragrance designers. Each region has seven spaces. The directory remains free.',
         'Regular gives one approved listing a seven-day block in the sponsored row on the homepage and Shop Brands.',
         'Basic gives one approved listing a 30-day block in the sponsored row on the homepage and Shop Brands.',
         'Premium gives a reviewed sponsored slide in the homepage hero carousel and a card on Shop Brands for seven days or a reviewed video campaign with a sponsored card on both pages for seven or 30 days. The campaign links to a premium storefront while it is active.'

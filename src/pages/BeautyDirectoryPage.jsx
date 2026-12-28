@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import { FiArrowRight, FiMapPin, FiSearch } from 'react-icons/fi'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { useFragranceCampaigns } from '../context/useHomepageCampaigns'
+import SponsoredCampaignCard from '../components/SponsoredCampaignCard'
 import { useMarket } from '../context/MarketContext'
 import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { getProductCardImageUrls } from '../utils/productImage'
@@ -77,6 +79,7 @@ function HaircareDirectory({ market }) {
 }
 
 function FragranceDirectory({ market }) {
+  const campaigns = useFragranceCampaigns(market.code).filter(item => item.placement === 'fragrance_featured' && item.listing.category === 'Fragrance')
   const [brands, setBrands] = useState(null)
   const [failed, setFailed] = useState(false)
   const [search, setSearch] = useState('')
@@ -100,6 +103,7 @@ function FragranceDirectory({ market }) {
     return () => controller.abort()
   }, [market.code])
 
+  const [limit, setLimit] = useState(12)
   const matches = brands?.filter(brand => brand.name.toLowerCase().includes(search.trim().toLowerCase()))
   return (
     <>
@@ -111,15 +115,25 @@ function FragranceDirectory({ market }) {
         </div>
         <img src='/images/editorial/fragrance-designers.webp' alt='Three glass perfume bottles and a white magnolia' />
       </header>
+      {campaigns.length > 0 && (
+        <section aria-labelledby='fragrance-sponsored-title' className='glory-fragrance-sponsored'>
+          <h2 id='fragrance-sponsored-title'>Sponsored designers</h2>
+          <div className='glory-brand-tiles glory-fragrance-track' role='group' aria-labelledby='fragrance-sponsored-title' tabIndex={0}>
+            {campaigns.slice(0, 7).map(campaign => (
+              <SponsoredCampaignCard key={campaign.id} campaign={campaign} featured />
+            ))}
+          </div>
+        </section>
+      )}
       <div className='glory-directory-tools'>
-        {brands?.length > 4 && <label><FiSearch aria-hidden='true' /><input type='search' placeholder='Search designers' aria-label='Search designers' value={search} onChange={event => setSearch(event.target.value)} /></label>}
+        {brands?.length > 4 && <label><FiSearch aria-hidden='true' /><input type='search' placeholder='Search designers' aria-label='Search designers' value={search} onChange={event => { setSearch(event.target.value); setLimit(12) }} /></label>}
         <Link to='/products?category=Fragrance'>Shop all fragrances <FiArrowRight /></Link>
       </div>
       {failed ? <p role='alert'>We couldn’t load the designers. Please try again shortly.</p>
         : !brands ? <p role='status'>Loading designers…</p>
           : !matches.length ? <p>{search ? 'No designers match your search.' : 'No fragrance designers in this marketplace yet.'}</p>
             : <div className='glory-designer-grid glory-brand-tiles'>
-              {matches.map(({ name, images }) => (
+              {matches.slice(0, limit).map(({ name, images }) => (
                 <Link key={name} to={'/products?' + new URLSearchParams({ category: 'Fragrance', brand: name })}>
                   <div className='glory-designer-photo glory-tile-photo'>
                     {images.length > 0 && <img alt='' src={images[0]} loading='lazy' onError={event => {
@@ -133,6 +147,9 @@ function FragranceDirectory({ market }) {
                 </Link>
               ))}
             </div>}
+      {matches?.length > limit && (
+        <button type='button' className='glory-designer-more' onClick={() => setLimit(current => current + 12)}>Load more</button>
+      )}
     </>
   )
 }

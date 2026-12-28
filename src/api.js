@@ -185,6 +185,7 @@ export const reportReview = (reviewId, data) => API.post(`/reviews/${reviewId}/r
 export const getPromotionPlans = (params) => API.get('/promotions/plans', { params })
 export const getSellerStorefront = (id, params, signal) => API.get(`/promotions/storefront/${encodeURIComponent(id)}`, { params, signal })
 export const getHomepagePromotions = (params, signal) => API.get('/promotions/homepage', { params, signal })
+export const getFragrancePromotions = (params, signal) => API.get('/promotions/fragrance', { params, signal })
 export const getPromotionAvailability = (params) => API.get('/promotions/availability', { params })
 export const getMyPromotions = () => API.get('/promotions/mine')
 export const initializeHomepagePromotion = (data) => API.post(data.marketCode === 'NG' ? '/paystack/promotions' : '/stripe/seller/promotions/homepage', data)

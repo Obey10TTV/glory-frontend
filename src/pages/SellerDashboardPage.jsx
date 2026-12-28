@@ -258,6 +258,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     || 'listings'
   const [selectedPromotionPlanCode, setSelectedPromotionPlanCode] = useState(() => requestedCampaign || '')
   const [promotionStartDates, setPromotionStartDates] = useState([])
+  const [availabilityRefresh, setAvailabilityRefresh] = useState(0)
   const [selectedPromotionStartDate, setSelectedPromotionStartDate] = useState('')
   const [acceptedPromotionTerms, setAcceptedPromotionTerms] = useState('')
   const [promotionAvailabilityLoading, setPromotionAvailabilityLoading] = useState(false)
@@ -368,16 +369,20 @@ const SellerDashboardPage = ({ onboarding }) => {
     }
   }, [userId, userIsSeller, onboarding, navigate, fetchProducts, refreshPromotions])
 
-  useEffect(() => {
-    const eligibleListings = products.filter((product) => (
+  const fragranceCampaign = selectedPromotionPlanCode === 'fragrance_spotlight_7'
+  const promotableProducts = useMemo(() => products.filter((product) => (
       product.approvalStatus === 'approved'
       && Number(product.countInStock || 0) > 0
       && product.marketCode === sellerPayments.marketCode
-    ))
-    if (!eligibleListings.some((product) => product._id === selectedPromotionListingId)) {
-      setSelectedPromotionListingId(eligibleListings[0]?._id || '')
+      && product.planVisibilityStatus !== 'paused'
+      && (!fragranceCampaign || product.category === 'Fragrance')
+    )), [products, sellerPayments.marketCode, fragranceCampaign])
+
+  useEffect(() => {
+    if (!promotableProducts.some((product) => product._id === selectedPromotionListingId)) {
+      setSelectedPromotionListingId(promotableProducts[0]?._id || '')
     }
-  }, [products, selectedPromotionListingId, sellerPayments.marketCode])
+  }, [promotableProducts, selectedPromotionListingId])
 
   useEffect(() => {
     if (onboarding || !userIsSeller || !selectedPromotionPlanCode || !selectedPromotionListingId) {
@@ -407,7 +412,7 @@ const SellerDashboardPage = ({ onboarding }) => {
     return () => {
       active = false
     }
-  }, [onboarding, userIsSeller, selectedPromotionPlanCode, selectedPromotionListingId, sellerPayments.marketCode])
+  }, [onboarding, userIsSeller, selectedPromotionPlanCode, selectedPromotionListingId, sellerPayments.marketCode, availabilityRefresh])
 
   useEffect(() => {
     if (!userIsSeller) return
@@ -1123,7 +1128,7 @@ const SellerDashboardPage = ({ onboarding }) => {
   const handleHomepagePromotion = async () => {
     const plan = promotionPlans.find((item) => item.code === selectedPromotionPlanCode)
     if (!plan || !selectedPromotionListingId) {
-      setError('Choose an approved, in-stock listing before starting a homepage promotion.')
+      setError('Choose an approved, in-stock listing before starting a promotion.')
       return
     }
 
@@ -1172,14 +1177,19 @@ const SellerDashboardPage = ({ onboarding }) => {
       if (data.alreadyActive) {
         await refreshPromotions()
         setSuccess(data.promotion?.status === 'scheduled'
-          ? 'This listing already has a booked homepage campaign.'
-          : 'This listing already has an active sponsored homepage placement.')
+          ? 'This listing already has a booked campaign.'
+          : 'This listing already has an active sponsored placement.')
         setPaymentAction('')
         return
       }
       if (!data.url) throw new Error('Regional campaign billing is not available yet.')
       window.location.assign(data.url)
     } catch (err) {
+      if (err.response?.status === 409 || plan.placement === 'fragrance_featured') {
+        setSelectedPromotionStartDate('')
+        setPromotionStartDates([])
+        setAvailabilityRefresh(current => current + 1)
+      }
       setError(err.response?.data?.message || 'Could not start the sponsored placement payment')
       setPaymentAction('')
     }
@@ -1209,9 +1219,6 @@ const SellerDashboardPage = ({ onboarding }) => {
   }
 
   const approvedProducts = products.filter(product => product.approvalStatus === 'approved' && product.planVisibilityStatus !== 'paused')
-  const promotableProducts = approvedProducts.filter(product => (
-    Number(product.countInStock || 0) > 0 && product.marketCode === sellerPayments.marketCode
-  ))
   const pendingProducts = products.filter(product => product.approvalStatus === 'pending' || !product.approvalStatus)
   const rejectedProducts = products.filter(product => product.approvalStatus === 'rejected')
   const inventoryValue = products.reduce((sum, product) => sum + Number(product.price || 0) * Number(product.countInStock || 0), 0)
@@ -2046,8 +2053,8 @@ const SellerDashboardPage = ({ onboarding }) => {
                   <div className='glory-commerce-card-heading'>
                     <span><FiTrendingUp size={18} /></span>
                     <div>
-                      <strong>Homepage advertising</strong>
-                      <small>Hero slides, storefront cards and reviewed video campaigns</small>
+                      <strong>Advertising</strong>
+                      <small>Homepage, Shop Brands and fragrance placements</small>
                     </div>
                   </div>
                   {homepagePromotionPlan ? (
@@ -2061,7 +2068,9 @@ const SellerDashboardPage = ({ onboarding }) => {
                           ? homepagePromotionPlan.placement === 'homepage_hero'
                             ? `Upload one 16:9 image or silent video for a labelled slide in the homepage hero carousel and a card on Shop Brands for ${homepagePromotionPlan.durationDays} days.`
                             : `Submit a video for review, then run it as a clearly labelled Sponsored campaign for ${homepagePromotionPlan.durationDays} days.`
-                          : `Feature one approved listing in the sponsored row below the homepage hero and on Shop Brands for ${homepagePromotionPlan.durationDays} days.`}
+                          : fragranceCampaign
+                            ? 'Show one approved fragrance on Fragrance designers for 7 days. Seven spots per region. Choose an available start date.'
+                            : `Feature one approved listing in the sponsored row below the homepage hero and on Shop Brands for ${homepagePromotionPlan.durationDays} days.`}
                         {' '}Paid placement never changes your verification status or organic ranking.
                       </p>
                       {activeHomepagePromotion && (
@@ -2079,6 +2088,8 @@ const SellerDashboardPage = ({ onboarding }) => {
                         <span>Campaign</span>
                         <select value={selectedPromotionPlanCode} disabled={videoUploading || paymentAction === 'promotion'} onChange={event => {
                           setSelectedPromotionPlanCode(event.target.value)
+                          setSelectedPromotionStartDate('')
+                          setPromotionStartDates([])
                           setCustomAdImage(false)
                           setVideoCreative(emptyCreative)
                         }}>
@@ -2111,7 +2122,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                           </label>
                         </div>
                       ) : (
-                        <small className='glory-dashboard-note'>You can compare campaigns now. Add an approved, in-stock listing before booking.</small>
+                        <small className='glory-dashboard-note'>{fragranceCampaign ? 'Add an approved, in-stock fragrance before booking.' : 'Add an approved, in-stock listing before booking.'}</small>
                       )}
                       {homepagePromotionPlan.placement === 'homepage_featured' && !selectedVideoPromotion && !bookedCampaign && promotableProducts.length > 0 && (
                         <label className='glory-promotion-consent'>
@@ -2224,7 +2235,7 @@ const SellerDashboardPage = ({ onboarding }) => {
                       </button>}
                     </>
                   ) : (
-                    <p>Homepage advertising will appear here once Glory&apos;s promotion plans are available.</p>
+                    <p>Advertising will appear here once Glory&apos;s promotion plans are available.</p>
                   )}
                   {sellerPayments.marketCode === 'NG' && promotions.filter(campaign => ['pending_review', 'pending_payment', 'approved_for_payment'].includes(campaign.status)).map(campaign => (
                     <div key={campaign._id} className='glory-nigeria-order'>

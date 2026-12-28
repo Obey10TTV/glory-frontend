@@ -106,13 +106,14 @@ const SellerPricingPage = () => {
             <div className='glory-pricing-shell'>
               <div className='glory-pricing-heading'>
                 <div>
-                  <h2 id='visibility-title'>Homepage advertising</h2>
+                  <h2 id='visibility-title'>Advertising</h2>
                 </div>
                 <p>Every paid placement is reviewed, market-specific and visibly labelled Sponsored. Paying never creates a verification badge.</p>
               </div>
               <div className='glory-promotion-price-groups'>
                 <PromotionGroup icon={<FiTrendingUp />} title='Homepage listings' plans={listingPromotions} market={market} />
                 <PromotionGroup icon={<FiTrendingUp />} title='Homepage hero' plans={config.promotionPlans?.filter(plan => plan.placement === 'homepage_hero') || []} market={market} />
+                <PromotionGroup icon={<FiTrendingUp />} title='Fragrance designers' plans={config.promotionPlans?.filter(plan => plan.placement === 'fragrance_featured') || []} market={market} />
                 <PromotionGroup icon={<FiShield />} title='Reviewed video campaigns' plans={videoPromotions} market={market} />
               </div>
             </div>
