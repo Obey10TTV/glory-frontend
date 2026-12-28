@@ -28,7 +28,7 @@ const SponsoredCampaignCard = ({ campaign, featured = false }) => {
           {featured && <span className='glory-featured-brand-ad'>Ad</span>}
         </div>}
         {featured
-          ? <h2 className='glory-featured-brand-name'>{name}</h2>
+          ? <h2 className='glory-featured-brand-name glory-tile-label'>{name} <FiArrowRight aria-hidden='true' /></h2>
           : (
             <div className='glory-sponsored-card-content'>
               <span>Ad</span>

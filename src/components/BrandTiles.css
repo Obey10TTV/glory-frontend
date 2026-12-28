@@ -1,0 +1,57 @@
+.glory-brand-tiles {
+  --tile-gap: 22px;
+  --tile-height: clamp(260px, 29vw, 440px);
+  --tile-gutter: clamp(18px, 4vw, 72px);
+  --tile-width: calc((100% - var(--tile-gap)) / 2);
+  gap: 32px var(--tile-gap);
+}
+
+.glory-tile-photo {
+  display: grid;
+  place-items: center;
+  height: var(--tile-height);
+  background-color: #f4eee7;
+  overflow: hidden;
+}
+:is(.glory-designer-grid a, .glory-brands-grid article, .glory-brands-category-track article):nth-child(even) .glory-tile-photo { background-color: #f0e7e9; }
+.glory-tile-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  padding: 24px;
+  transition: transform .3s ease;
+}
+.glory-brand-tiles a:hover .glory-tile-photo img { transform: scale(1.045); }
+.glory-brand-tiles .glory-tile-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(1.2rem, 1.7vw, 1.65rem);
+  margin: 14px 0 0;
+  font-weight: 600;
+  gap: 8px;
+  text-align: left;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.glory-tile-label svg { flex-shrink: 0; }
+.glory-brand-tiles .glory-tile-photo {
+  grid-template-rows: minmax(0, 1fr);
+  position: relative;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.glory-brand-tiles .glory-tile-photo.has-portrait img {
+  padding: 0;
+  object-fit: cover;
+}
+@media (max-width: 700px) {
+  .glory-brand-tiles { --tile-gap: 12px; --tile-height: clamp(155px, 49vw, 280px); row-gap: 22px; }
+  .glory-brand-tiles .glory-tile-photo img { padding: 10px; }
+  .glory-brand-tiles .glory-tile-photo.has-portrait img { padding: 0; }
+  .glory-brand-tiles .glory-tile-label { font-size: 1rem; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glory-tile-photo img { transition: none; }
+}

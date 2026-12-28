@@ -10,6 +10,7 @@ import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { getProductCardImageUrls } from '../utils/productImage'
 import useCampaignClock from '../context/useCampaignClock'
 import { activeStorefront, sellerStorefrontPath } from '../utils/sellerStorefront'
+import '../components/BrandTiles.css'
 import './BrandsPage.css'
 
 const previewBrands = [
@@ -36,12 +37,12 @@ function PreviewBrandCard({ brand, index }) {
       <Link to={brand.name === 'Enore' ? '/storefront/enore' : '/brands-coming-soon'}
         aria-label={brand.name === 'Enore' ? 'Enore, example storefront' : brand.name + ', ' + brand.product + ', storefront preview, coming soon'}>
         {brand.photo ? (
-          <div className='glory-brand-preview-photo has-portrait'>
+          <div className='glory-brand-preview-photo glory-tile-photo has-portrait'>
             <img src={'/images/home/nigeria/' + brand.photo + '.webp'} width='640' height='800' alt='' loading='lazy' />
             <span className='glory-featured-brand-ad'>Preview</span>
           </div>
-        ) : <div className={'glory-brand-preview-photo is-preview-' + index} aria-hidden='true' />}
-        <h2 className='glory-featured-brand-name'>{brand.name}</h2>
+        ) : <div className={'glory-brand-preview-photo glory-tile-photo is-preview-' + index} aria-hidden='true' />}
+        <h2 className='glory-featured-brand-name glory-tile-label'>{brand.name} <FiArrowRight aria-hidden='true' /></h2>
       </Link>
     </article>
   )
@@ -83,16 +84,12 @@ function BrandCard({ store, featured = false }) {
   return (
     <article className={featured ? 'glory-brand-card is-featured' : 'glory-brand-card'}>
       <Link to={store.href}>
-        <div className='glory-brand-card-photo'>
+        <div className='glory-brand-card-photo glory-tile-photo'>
           {photo
             ? <img src={photo} alt='' loading='lazy' onError={() => setPhotoIndex(index => index + 1)} />
             : <span aria-hidden='true'>{store.name.trim().charAt(0)}</span>}
         </div>
-        {featured ? <h2 className='glory-featured-brand-name'>{store.name}</h2> : <div className='glory-brand-card-copy'>
-          <h3>{store.name}</h3>
-          {store.categories.size > 0 && <p>{[...store.categories].slice(0, 3).join(' · ')}</p>}
-          <span>{store.action} <FiArrowRight aria-hidden='true' /></span>
-        </div>}
+        <h3 className='glory-tile-label'>{store.name} <FiArrowRight aria-hidden='true' /></h3>
       </Link>
     </article>
   )
@@ -100,7 +97,7 @@ function BrandCard({ store, featured = false }) {
 
 function BrandGrid({ entries, market }) {
   return (
-    <div className='glory-brands-grid'>
+    <div className='glory-brands-grid glory-brand-tiles'>
       {entries.map(store => <BrandCard store={store} key={market + ':' + store.id} />)}
     </div>
   )
@@ -157,7 +154,7 @@ function BrandCarousel({ children, title = 'Sponsored storefronts', category }) 
         )}
       </div>
       <div
-        className={category ? 'glory-brands-ad-track glory-brands-category-track' : 'glory-brands-ad-track'}
+        className={category ? 'glory-brands-ad-track glory-brands-category-track glory-brand-tiles' : 'glory-brands-ad-track'}
         ref={trackRef}
         role='group'
         aria-labelledby={headingId}
@@ -223,7 +220,7 @@ export default function BrandsPage() {
         <section className='glory-brands-feature-section' aria-labelledby='brands-hero-title'>
           <h1 id='brands-hero-title' className='sr-only'>{isNigeria ? 'Shop Nigerian brands' : 'Shop Brands'}</h1>
           {((current && !current.error) || featured.length > 0) && (
-            <div className='glory-brands-feature-track' role='group' aria-label='Featured storefronts' tabIndex={0}>
+            <div className='glory-brands-feature-track glory-brand-tiles' role='group' aria-label='Featured storefronts' tabIndex={0}>
               {featured.map(campaign => <SponsoredCampaignCard key={campaign.id} campaign={campaign} featured />)}
               {featuredStores.map(store => <BrandCard key={store.id} store={store} featured />)}
               {!stores.length && !featured.length && previews.map((brand, index) => (

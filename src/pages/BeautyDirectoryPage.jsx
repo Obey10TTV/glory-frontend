@@ -6,6 +6,7 @@ import Footer from '../components/Footer'
 import { useMarket } from '../context/MarketContext'
 import { loadMarketCatalogue } from '../utils/marketCatalogue'
 import { getProductCardImageUrls } from '../utils/productImage'
+import '../components/BrandTiles.css'
 import './BeautyDirectoryPage.css'
 
 // Publish only verified locations, with public business details and coordinates.
@@ -117,10 +118,10 @@ function FragranceDirectory({ market }) {
       {failed ? <p role='alert'>We couldn’t load the designers. Please try again shortly.</p>
         : !brands ? <p role='status'>Loading designers…</p>
           : !matches.length ? <p>{search ? 'No designers match your search.' : 'No fragrance designers in this marketplace yet.'}</p>
-            : <div className='glory-designer-grid'>
+            : <div className='glory-designer-grid glory-brand-tiles'>
               {matches.map(({ name, images }) => (
                 <Link key={name} to={'/products?' + new URLSearchParams({ category: 'Fragrance', brand: name })}>
-                  <div className='glory-designer-photo'>
+                  <div className='glory-designer-photo glory-tile-photo'>
                     {images.length > 0 && <img alt='' src={images[0]} loading='lazy' onError={event => {
                       const image = event.currentTarget
                       const next = images[images.indexOf(image.getAttribute('src')) + 1]
@@ -128,7 +129,7 @@ function FragranceDirectory({ market }) {
                       else image.hidden = true
                     }} />}
                   </div>
-                  <h2>{name} <FiArrowRight aria-hidden='true' /></h2>
+                  <h2 className="glory-tile-label">{name} <FiArrowRight aria-hidden='true' /></h2>
                 </Link>
               ))}
             </div>}
