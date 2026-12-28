@@ -45,7 +45,7 @@ function HaircareDirectory({ market }) {
           <h1>Haircare near you</h1>
           <p>Find salons and haircare stores partnered with Glory.</p>
         </div>
-        <img src={market.code === 'NG' ? '/images/home/nigeria/editorial-edit-hair.webp' : '/images/home/uk-haircare-hero.webp'} alt='' />
+        <img src='/images/editorial/haircare-salon.webp' alt='Two stylists braiding and blow-drying hair in a salon' />
       </header>
       <div className='glory-directory-tools'>
         <label><FiSearch aria-hidden='true' /><input type='search' aria-label='Search by city' placeholder='Search by city' value={city}
@@ -108,7 +108,7 @@ function FragranceDirectory({ market }) {
           <h1>Fragrance designers</h1>
           <p>Explore perfumes and body mists by brand.</p>
         </div>
-        <img src='/images/home/fragrance-film-poster.webp' alt='' />
+        <img src='/images/editorial/fragrance-designers.webp' alt='Three glass perfume bottles and a white magnolia' />
       </header>
       <div className='glory-directory-tools'>
         {brands?.length > 4 && <label><FiSearch aria-hidden='true' /><input type='search' placeholder='Search designers' aria-label='Search designers' value={search} onChange={event => setSearch(event.target.value)} /></label>}
