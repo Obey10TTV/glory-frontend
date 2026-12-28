@@ -335,7 +335,7 @@ test('homepage clearly labels active paid placement as sponsored', async ({ page
 
 test('homepage feature and second-section ads open the seller storefront with Glory-only support', async ({ page, baseURL }) => {
   await page.route(url => url.origin !== new URL(baseURL).origin, route => route.abort())
-  const listing = { ...approvedListing, seller: { _id: '605bcca50301b661a8a5d930', sellerProfile: { storeName: 'Ava Beauty', storefrontPublished: true } } }
+  const listing = { ...approvedListing, seller: { _id: '605bcca50301b661a8a5d930', sellerProfile: { storeName: 'Ava Beauty', storefrontPublished: true, storefrontMarket: 'GB', storefrontExpiresAt: '2099-01-01T00:00:00Z' } } }
   await installApiMocks(page, customer, [
     { id: 'regular', tier: 'regular', placement: 'homepage_featured', listing },
     { id: 'basic', tier: 'basic', placement: 'homepage_featured', listing: { ...listing, name: 'Rose Face Mist' } },
@@ -412,11 +412,16 @@ test('homepage feature and second-section ads open the seller storefront with Gl
   await expect.poll(() => adTiles.evaluate(track => track.scrollLeft)).toBeGreaterThan(0)
   await expect(adTiles.getByRole('link').first()).toHaveAttribute('href', '/storefront/605bcca50301b661a8a5d930?market=GB')
   const category = directory.getByRole('combobox', { name: 'Beauty category' })
-  await expect(category.locator('option').first()).toHaveText('All categories')
+  await expect(category).toHaveText('All categories')
   expect(await category.evaluate(select => (
     select.getBoundingClientRect().right - select.parentElement.querySelector('svg').getBoundingClientRect().right
   ))).toBeCloseTo(16, 0)
-  await category.selectOption('Skincare')
+  await category.click()
+  const options = directory.getByRole('listbox', { name: 'Beauty category' })
+  await expect(options).toBeVisible()
+  const field = await category.boundingBox()
+  expect((await options.boundingBox()).y).toBeGreaterThanOrEqual(field.y + field.height)
+  await options.getByRole('option', { name: 'Skincare' }).click()
   const storeLink = directory.getByRole('link', { name: /Ava Beauty.*Visit storefront/ })
   await expect(storeLink).toHaveCount(1)
   await expect(directory.getByRole('link', { name: /Catalogue Beauty.*Browse products/ })).toBeVisible()

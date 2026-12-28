@@ -83,7 +83,7 @@ function BrandCard({ store, featured = false }) {
   const photo = [...store.photos][photoIndex]
   return (
     <article className={featured ? 'glory-brand-card is-featured' : 'glory-brand-card'}>
-      <Link to={store.href}>
+      <Link to={store.href} aria-label={store.name + ', ' + store.action}>
         <div className='glory-brand-card-photo glory-tile-photo'>
           {photo
             ? <img src={photo} alt='' loading='lazy' onError={() => setPhotoIndex(index => index + 1)} />
@@ -92,6 +92,79 @@ function BrandCard({ store, featured = false }) {
         <h3 className='glory-tile-label'>{store.name} <FiArrowRight aria-hidden='true' /></h3>
       </Link>
     </article>
+  )
+}
+
+function CategoryFilter({ categories, value, onChange }) {
+  const id = useId()
+  const root = useRef(null)
+  const menu = useRef(null)
+  const [active, setActive] = useState(null)
+  const options = ['', ...categories]
+  const open = active !== null
+  const selected = options.indexOf(value)
+
+  useEffect(() => {
+    if (!open) return
+    menu.current.scrollIntoView({ block: 'nearest' })
+    const dismiss = event => {
+      if (!root.current.contains(event.target)) setActive(null)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [open])
+
+  useEffect(() => {
+    if (open) menu.current.children[active]?.scrollIntoView({ block: 'nearest' })
+  }, [active, open])
+
+  const choose = index => {
+    onChange(options[index])
+    setActive(null)
+  }
+
+  const handleKey = event => {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      setActive(null)
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      setActive(open ? Math.max(0, Math.min(options.length - 1, active + step)) : selected)
+    } else if (open && ['Home', 'End'].includes(event.key)) {
+      event.preventDefault()
+      setActive(event.key === 'Home' ? 0 : options.length - 1)
+    } else if (open && ['Enter', ' '].includes(event.key)) {
+      event.preventDefault()
+      choose(active)
+    }
+  }
+
+  return (
+    <div className='glory-brands-category-filter' ref={root} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setActive(null)
+    }}>
+      <span id={id + '-label'}>Beauty category</span>
+      <div className='glory-brands-select'>
+        <button type='button' role='combobox' aria-labelledby={id + '-label'} aria-expanded={open}
+          aria-controls={open ? id : undefined} aria-activedescendant={open ? id + '-' + active : undefined}
+          onClick={() => setActive(open ? null : selected)} onKeyDown={handleKey}>
+          {value || 'All categories'}
+        </button>
+        <FiChevronDown size={17} aria-hidden='true' />
+        {open && (
+          <ul ref={menu} id={id} role='listbox' aria-labelledby={id + '-label'}>
+            {options.map((item, index) => (
+              <li key={item} id={id + '-' + index} role='option' aria-selected={item === value}
+                className={index === active ? 'is-active' : ''}
+                onPointerDown={event => event.preventDefault()} onClick={() => choose(index)}>
+                {item || 'All categories'}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -246,16 +319,7 @@ export default function BrandsPage() {
               <span>Find a brand</span>
               <span className='glory-brands-search'><FiSearch aria-hidden='true' /><input type='search' value={search} onChange={event => setSearch(event.target.value)} placeholder='Search by brand or storefront' /></span>
             </label>
-            <label>
-              <span>Beauty category</span>
-              <span className='glory-brands-select'>
-                <select value={selectedCategory} onChange={event => setCategory(event.target.value)}>
-                  <option value=''>All categories</option>
-                  {categories.map(item => <option key={item} value={item}>{item}</option>)}
-                </select>
-                <FiChevronDown size={17} aria-hidden='true' />
-              </span>
-            </label>
+            <CategoryFilter categories={categories} value={selectedCategory} onChange={setCategory} />
           </div>
           {!current ? <p role='status'>Loading storefronts…</p> : current.error ? (
             <p role='alert'>The brand directory could not load. <button type='button' onClick={() => { setResult(null); setAttempt(value => value + 1) }}>Try again</button></p>

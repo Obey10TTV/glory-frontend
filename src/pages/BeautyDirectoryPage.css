@@ -55,6 +55,14 @@
   border-radius: 6px;
   width: min(100%, 460px);
 }
+.glory-directory-tools label:focus-within {
+  border-color: #494842;
+  box-shadow: 0 0 0 1px #494842;
+}
+.glory-directory-tools label:focus-within input { outline: none; }
+@media (forced-colors: active) {
+  .glory-directory-tools label:focus-within { outline: 2px solid Highlight; }
+}
 .glory-directory-tools input {
   min-width: 0;
   flex: 1;
