@@ -66,7 +66,7 @@ const editorialStories = [
   },
   {
     title: 'Texture has a story',
-    copy: 'Haircare for wash days, protective styles and the little rituals that make a good day better.',
+    copy: 'Find a Glory partner for your next wash, braid or treatment.',
     label: 'Haircare',
     category: 'Haircare',
     image: 'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=1200',
@@ -76,7 +76,7 @@ const editorialStories = [
 ]
 
 const nigeriaStories = [
-  { title: 'Wash day to braid day', copy: 'Haircare for coils, braids and everything in between.', label: 'Haircare', category: 'Haircare', image: nigeriaEditorial + 'editorial-edit-hair.webp', imagePosition: 'center 40%', tone: 'paper' },
+  { title: 'Wash day to braid day', copy: 'Explore local haircare partners for coils, braids and treatments.', label: 'Haircare', category: 'Haircare', image: nigeriaEditorial + 'editorial-edit-hair.webp', imagePosition: 'center 40%', tone: 'paper' },
   { title: 'Smell good, feel good', copy: 'Find a scent for everyday and for stepping out.', label: 'Fragrance', category: 'Fragrance', image: nigeriaEditorial + 'editorial-edit-scent.webp', imagePosition: 'center', tone: 'ink' },
 ]
 
@@ -268,7 +268,7 @@ const HomePage = () => {
               const tile = categoryTiles[category]
               const image = isNigeria ? nigeriaEditorial + 'editorial-' + nigeriaCategoryArt[category] + '.webp' : tile.regionalImages?.[market.code] || tile.image
               return (
-                <Link key={category} data-category={category} to={categoryPath(tile)} aria-label={'Shop ' + tile.name}>
+                <Link key={category} data-category={category} to={category === 'fragrance' ? '/fragrance' : categoryPath(tile)} aria-label={'Shop ' + tile.name}>
                   <span className={'glory-home-category-media' + (!isNigeria && tile.art ? ' is-' + tile.art : '')}>
                     {image && <img src={image} alt='' loading='lazy' />}
                   </span>
@@ -342,7 +342,7 @@ const HomePage = () => {
                   key={story.title}
                   type='button'
                   className={`glory-home-story is-${story.tone}`}
-                  onClick={() => shopCategory(story.category)}
+                  onClick={() => navigate(story.category === 'Fragrance' ? '/fragrance' : '/haircare-nearby')}
                 >
                   <img src={story.image} alt='' loading='lazy' width='1200' height='860' style={{ objectPosition: story.imagePosition }} />
                   <span className='glory-home-story-copy'>
@@ -350,7 +350,7 @@ const HomePage = () => {
                     <strong>{story.title}</strong>
                     <small>{story.copy}</small>
                     <b>
-                      Shop {story.category}
+                      {story.category === 'Fragrance' ? 'Shop Fragrance' : 'Find Haircare Near You'}
                       <FiArrowRight size={16} aria-hidden='true' />
                     </b>
                   </span>

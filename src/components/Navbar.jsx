@@ -102,7 +102,8 @@ const Navbar = () => {
   const navItems = ['NEW IN', 'SKINCARE', 'HAIRCARE', 'MAKEUP', 'NAILS & FEET', 'LASHES', 'BODY CARE', 'FRAGRANCE', 'CANDLES', 'JEWELLERY', 'ABOUT', 'SELL ON GLORY']
 
   const getNavPath = (item) => {
-    const category = departmentMenus[item]?.category || { FRAGRANCE: 'Fragrance', CANDLES: 'Scented Candles' }[item]
+    if (item === 'FRAGRANCE') return '/fragrance'
+    const category = departmentMenus[item]?.category || { CANDLES: 'Scented Candles' }[item]
     if (category) return getDepartmentPath(category)
     return { ABOUT: '/about', 'SELL ON GLORY': '/sell-on-glory' }[item] || '/products'
   }

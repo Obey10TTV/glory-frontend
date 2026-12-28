@@ -11,7 +11,7 @@ const footerGroups = [
       { label: 'Skincare', to: '/products?category=Skincare' },
       { label: 'Haircare', to: '/products?category=Haircare' },
       { label: 'Makeup', to: '/products?category=Makeup' },
-      { label: 'Fragrance', to: '/products?category=Fragrance' },
+      { label: 'Fragrance', to: '/fragrance' },
       { label: 'All beauty', to: '/products' },
     ],
   },

@@ -28,6 +28,7 @@ const AdminAccessPage = lazy(() => import('./pages/AdminAccessPage'))
 const RegionalOperationsPage = lazy(() => import('./pages/RegionalOperationsPage'))
 const VerificationReviewPage = lazy(() => import('./pages/VerificationReviewPage'))
 const BrandComingSoonPage = lazy(() => import('./pages/BrandComingSoonPage'))
+const BeautyDirectoryPage = lazy(() => import('./pages/BeautyDirectoryPage'))
 const BrandsPage = lazy(() => import('./pages/BrandsPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const CommunityPage = lazy(() => import('./pages/CommunityPage'))
@@ -141,6 +142,8 @@ function AppContent() {
             <Route path='/coming-soon/:marketSlug' element={<ComingSoonPage />} />
             <Route path='/products' element={<ProductsPage />} />
             <Route path='/brands-coming-soon' element={<BrandComingSoonPage />} />
+            <Route path='/fragrance' element={<BeautyDirectoryPage />} />
+            <Route path='/haircare-nearby' element={<BeautyDirectoryPage nearby />} />
             <Route path='/brands' element={<BrandsPage />} />
             <Route path='/brands/:brand' element={<ProductsPage />} />
             <Route path='/storefront/:sellerId' element={<SellerStorefrontPage />} />
