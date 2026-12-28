@@ -96,6 +96,18 @@
 }
 
 .glory-brands-catalogue { margin-top: clamp(24px, 4vw, 44px); }
+@media (min-width: 600px) {
+  .glory-brands-catalogue .glory-brands-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --tile-gap: 20px;
+    --tile-height: clamp(220px, 24vw, 360px);
+  }
+
+  .glory-brands-catalogue .glory-tile-label {
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+  }
+}
+
 .glory-brands-catalogue > p { margin: -6px 0 18px; color: #594b52; }
 
 .glory-brand-card { min-width: 0; }
