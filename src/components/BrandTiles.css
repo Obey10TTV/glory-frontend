@@ -55,3 +55,15 @@
 @media (prefers-reduced-motion: reduce) {
   .glory-tile-photo img { transition: none; }
 }
+
+@media (min-width: 600px) {
+  :is(.glory-brands-catalogue .glory-brands-grid, .glory-designer-grid) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --tile-gap: 20px;
+    --tile-height: clamp(220px, 24vw, 360px);
+  }
+
+  :is(.glory-brands-catalogue, .glory-designer-grid) .glory-tile-label {
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+  }
+}

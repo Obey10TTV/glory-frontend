@@ -87,7 +87,7 @@
 }
 .glory-designer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .glory-designer-grid > a { color: inherit; text-decoration: none; min-width: 0; }
 .glory-directory svg { flex-shrink: 0; }
@@ -99,5 +99,4 @@
   .glory-directory-intro img { height: 210px; }
   .glory-directory-tools { margin: 18px 0 12px; }
   .glory-directory-links { gap: 6px; }
-  .glory-designer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
